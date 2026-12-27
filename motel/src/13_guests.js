@@ -130,7 +130,9 @@ function suitcasePut(it,a){if(it.d.own||it.d.done)return;const i=it.d.room;if(it
 function investigate(i,a){const g=guestIn(i);if(!ghBusy()&&CHANCE(S.day===1?0:.3)){say(g,'い、いま動きませんでした！？');spawnGhost(PICK(S.day>1?['polter','obake','slime']:['polter']),i);solve(i,'noise',a)}else{fx('creak',at3(RXL(i,3.6),-7.6));solve(i,'noise',a);note('古い配管のきしみだった')}}
 
 /* ---------- 毎フレーム ---------- */
-function guestsTick(dt){for(const id in S.guests){const g=S.guests[id];if(g.sayT>0&&(g.sayT-=dt)<=0)g.say='';if(g.req){g.req.t+=dt;if(g.req.t>140){g.sat.serve-=.9;g.ev.push('late');if(g.req.k==='bulb'||g.req.k==='tv')g.sat.equip-=1;say(g,'もう結構です……。');if(S.phone?.g===id)S.phone=null;g.req=null}}if(g.fear>0&&T-(g.lastScare||0)>9)g.fear=Math.max(0,g.fear-dt*.55);if(!S.power&&g.inr&&g.ph==='stay'&&g.an!=='lie'){g.dk=(g.dk||0)+dt;if(g.dk>9){g.dk=0;scare(g,6,'dark')}}
+/* 鳴りっぱなしにしない:30秒で切れる。かけた客の用が済んだり、いなくなったりしたときも切れる */
+let phRef=null,phT=0;function phoneTick(dt){const p=S.phone;if(!p){phRef=null;return}if(p!==phRef){phRef=p;phT=0}phT+=dt;const g=p.g&&S.guests[p.g];if(phT>30||p.g&&(!g||!g.req||g.panic))S.phone=null}
+function guestsTick(dt){phoneTick(dt);for(const id in S.guests){const g=S.guests[id];if(g.sayT>0&&(g.sayT-=dt)<=0)g.say='';if(g.req){g.req.t+=dt;if(g.req.t>140){g.sat.serve-=.9;g.ev.push('late');if(g.req.k==='bulb'||g.req.k==='tv')g.sat.equip-=1;say(g,'もう結構です……。');if(S.phone?.g===id)S.phone=null;g.req=null}}if(g.fear>0&&T-(g.lastScare||0)>9)g.fear=Math.max(0,g.fear-dt*.55);if(!S.power&&g.inr&&g.ph==='stay'&&g.an!=='lie'){g.dk=(g.dk||0)+dt;if(g.dk>9){g.dk=0;scare(g,6,'dark')}}
   try{const r=g.co.next(dt);if(r.done&&S.guests[id]&&!g.fin){g.fin=1}}catch(e){console.error('guest',e);g.co=leave(g)}}
  for(const id in S.guests){const g=S.guests[id];g.ry??=RR(-.02,.02)}}
 /* 見た目 */
