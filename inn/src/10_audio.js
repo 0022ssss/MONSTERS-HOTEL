@@ -2,7 +2,7 @@
    07 AUDIO — すべて合成音(素材ファイルなし・オリジナル)。位置つき再生に対応
    ============================================================ */
 let AC=null,master,amb={},OUT=null,VOL=.6;
-function audioInit(){if(AC)return;try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){return}
+function audioInit(){if(AC)return;try{AC=new ENV.AC()}catch(e){return}
  master=AC.createGain();master.gain.value=VOL;const cp=AC.createDynamicsCompressor();master.connect(cp).connect(AC.destination);OUT=master;{const n=AC.sampleRate*2.4|0,ir=AC.createBuffer(2,n,AC.sampleRate);for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,2.6)}const cv=AC.createConvolver();cv.buffer=ir;const g=AC.createGain();g.gain.value=.5;amb.rev=AC.createGain();amb.rev.connect(cv).connect(g).connect(master)}
  const nb=AC.createBuffer(1,AC.sampleRate*3,AC.sampleRate),d=nb.getChannelData(0);let l=0;for(let i=0;i<d.length;i++){l=l*.97+(Math.random()*2-1)*.03;d[i]=l*6}amb.brown=nb;
  const wb=AC.createBuffer(1,AC.sampleRate,AC.sampleRate),w=wb.getChannelData(0);for(let i=0;i<w.length;i++)w[i]=Math.random()*2-1;amb.white=wb;
@@ -65,5 +65,5 @@ window.__amb=amb;
 /* 電話に出たら、鳴っている途中の音もその場で切る */
 window.__ringOff=()=>{ringP?.disconnect();ringP=null};
 /* 画面を離れている間は、鳴っている途中の音もすべて止める */
-document.addEventListener('visibilitychange',()=>{if(AC)document.hidden?AC.suspend():AC.resume()});
+ENV.on(document,'visibilitychange',()=>{if(AC)document.hidden?AC.suspend():AC.resume()});
 let AMB_ON=true;try{AMB_ON=localStorage.getItem('mh_amb')!=='0'}catch(e){}

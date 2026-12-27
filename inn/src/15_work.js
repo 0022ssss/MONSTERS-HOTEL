@@ -24,8 +24,19 @@ function take(a,it){if(!it||it.by||a.held||a.cart)return false;it.by=a.id;it.at=
 function give(a,t,d){const it=spawn(t,a.x,a.y+1,a.z,d||{});return take(a,it)?it:null}
 function consume(a){const it=heldOf(a);if(it)delete S.items[it.id];a.held=null}
 function release(a){const it=heldOf(a);a.held=null;if(it)it.by=null;return it}
+/* 置く場所に別の物があれば、同じ面のすぐ横の空いた所へずらす。半径は物の大きさから決める */
+const IRAD={};const iRad=t=>IRAD[t]??=(()=>{if(/^(mop|vacuum)$/.test(t))return .16;try{const s=new THREE.Box3().setFromObject(IT[t].mk({n:1,k:0})).getSize(new THREE.Vector3());return clamp(Math.max(s.x,s.z)*.5,.03,.34)}catch(e){return .1}})();
+const _pv3=new THREE.Vector3(),_qA=new THREE.Vector3(),_qB=new THREE.Vector3(),_qC=new THREE.Vector3();
+/* まわりの面を一度だけ集める。F=同じ高さの上向きの面(置ける所) O=その上に出ている物(よける所) */
+function around(x,y,z){const F=[],O=[],W=1.15;root.traverseVisible(m=>{if(!m.isMesh||m.isInstancedMesh||m.userData.fx||m.userData.batch||m.name==='HitBox')return;const g=m.geometry;if(!g.boundingBox)g.computeBoundingBox();const bb=_b3.copy(g.boundingBox).applyMatrix4(m.matrixWorld);if(bb.min.x>x+W||bb.max.x<x-W||bb.min.z>z+W||bb.max.z<z-W||bb.min.y>y+.3||bb.max.y<y-.03)return;
+  const p=g.attributes.position,ix=g.index,n=(ix||p).count;for(let i=0;i<n;i+=3){const a=_qA.fromBufferAttribute(p,ix?ix.getX(i):i).applyMatrix4(m.matrixWorld),b=_qB.fromBufferAttribute(p,ix?ix.getX(i+1):i+1).applyMatrix4(m.matrixWorld),c=_qC.fromBufferAttribute(p,ix?ix.getX(i+2):i+2).applyMatrix4(m.matrixWorld);
+   const x0=Math.min(a.x,b.x,c.x),x1=Math.max(a.x,b.x,c.x),z0=Math.min(a.z,b.z,c.z),z1=Math.max(a.z,b.z,c.z),y0=Math.min(a.y,b.y,c.y),y1=Math.max(a.y,b.y,c.y);if(x0>x+W||x1<x-W||z0>z+W||z1<z-W||y0>y+.25||y1<y-.02)continue;if(y1<y+.02){if(y1-y0<.012)F.push([a.x,a.z,b.x,b.z,c.x,c.z])}else if(y1>y+.028)O.push([x0,x1,z0,z1])}});return{F,O}}
+const inTri=(t,u,v)=>{const s=(a,b,c,d)=>(u-c)*(b-d)-(a-c)*(v-d),p=s(t[0],t[1],t[2],t[3]),q=s(t[2],t[3],t[4],t[5]),r=s(t[4],t[5],t[0],t[1]);return!((p<-1e-9||q<-1e-9||r<-1e-9)&&(p>1e-9||q>1e-9||r>1e-9))};
+function freeSpot(it,x,y,z,a){const R0=iRad(it.t),L=Object.values(S.items).filter(q=>q!==it&&!q.by&&Math.abs(q.y-y)<.22&&Math.hypot(q.x-x,q.z-z)<1.6),hit=(u,v)=>L.some(q=>Math.hypot(q.x-u,q.z-v)<R0+iRad(q.t)+.012);
+ const{F,O}=around(x,y,z),on=(u,v)=>F.some(t=>inTri(t,u,v)),bump=(u,v,r)=>O.some(b=>Math.hypot(Math.max(b[0]-u,0,u-b[1]),Math.max(b[2]-v,0,v-b[3]))<r),ok=(u,v,k)=>{const r=R0*k;return!hit(u,v)&&!bump(u,v,r)&&on(u,v)&&on(u+r,v)&&on(u-r,v)&&on(u,v+r)&&on(u,v-r)};
+ for(const k of[.85,.4]){if(ok(x,z,k))return[x,z];for(let r=.04;r<=.9;r+=.05)for(let i=0,n=Math.ceil(6+r*18);i<n;i++){const t=i/n*2*PI,u=x+Math.cos(t)*r,v=z+Math.sin(t)*r;if(Math.hypot(u-a.x,v-a.z)<2.6&&ok(u,v,k))return[u,v]}}return[x,z]}
 function putDown(a,x,y,z,r){const it=heldOf(a);if(!it)return;const d=Math.hypot(x-a.x,z-a.z);let bad=!isFinite(x+y+z)||d>2.7||Math.abs(y-a.y)>2.3||blocked(a.x,a.y+1.2,a.z,x,y+.12,z,.02);if(!bad)for(const c of near_(x,z))if((c.tag==='wall'||c.tag==='party')&&x>c.x0-.02&&x<c.x1+.02&&z>c.z0-.02&&z<c.z1+.02&&y<c.y1&&y>=c.y0-.1)bad=true;
- if(bad){x=a.x;z=a.z;y=FYat(a.x,a.z,a.y)}release(a);normH(a);const rm=roomAt(x,z,y);Object.assign(it,{x:+x.toFixed(3),y:+y.toFixed(3),z:+z.toFixed(3),r:+(r||0).toFixed(2),at:null,room:rm>=0?rm:null});fx('set',at3(x,z,y),it.t);if(it.t==='suitcase')suitcasePut(it,a)}
+ if(bad){x=a.x;z=a.z;y=FYat(a.x,a.z,a.y)}if(a.kind!=='bot'||it.t!=='tray')[x,z]=freeSpot(it,x,y,z,a);release(a);normH(a);const rm=roomAt(x,z,y);Object.assign(it,{x:+x.toFixed(3),y:+y.toFixed(3),z:+z.toFixed(3),r:+(r||0).toFixed(2),at:null,room:rm>=0?rm:null});fx('set',at3(x,z,y),it.t);if(it.t==='suitcase')suitcasePut(it,a)}
 
 /* ---------- 料理 ---------- */
 const DISH={toast:{n:'トースト',it:'toast',c:'main',p:5},egg:{n:'目玉焼き',it:'fegg',c:'main',p:7},bacon:{n:'ベーコン',it:'fbacon',c:'main',p:8},cake:{n:'パンケーキ',it:'pancake',c:'main',p:10},salad:{n:'サラダ',it:'salad',c:'side',p:7},coffee:{n:'コーヒー',it:'coffee',c:'drink',p:5},juice:{n:'ジュース',it:'juice',c:'drink',p:5}};

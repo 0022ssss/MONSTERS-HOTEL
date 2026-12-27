@@ -4,7 +4,7 @@
    ============================================================ */
 const IA=[];                    // {k:'種類:引数', o:Object3D|配列}
 const ia=(k,...o)=>{const e={k,o:o.length===1?o[0]:o};if(!o[0])console.warn('no object for',k);IA.push(e);return e};
-const N=n=>root.getObjectByName(n);
+const _nc={};const N=n=>_nc[n]||(_nc[n]=root.getObjectByName(n));
 const actors=[];                // {id,kind,name,x,y,z,yaw,pitch,held,use,torch,cart,work}
 const actorOf=id=>actors.find(a=>a.id===id);
 const mkActor=(id,kind,name,look=0)=>({id,kind,name,look,x:0,y:FY,z:0,yaw:0,pitch:0,sp:0,held:null,held2:null,use:false,torch:false,cart:false,work:false});
@@ -26,8 +26,20 @@ function take(a,it){if(!it||it.by||a.held||a.cart)return false;it.by=a.id;it.at=
 function give(a,t,d){const it=spawn(t,a.x,a.y+1,a.z,d||{});return take(a,it)?it:null}
 function consume(a){const it=heldOf(a);if(it)delete S.items[it.id];a.held=null}
 function release(a){const it=heldOf(a);a.held=null;if(it)it.by=null;return it}
+/* 置く場所に別の物があれば、同じ面のすぐ横の空いた所へずらす。半径は物の大きさから決める */
+const IRAD={};const iRad=t=>IRAD[t]??=(()=>{if(/^(mop|vacuum)$/.test(t))return .16;try{const s=new THREE.Box3().setFromObject(IT[t].mk({n:1,k:0})).getSize(new THREE.Vector3());return clamp(Math.max(s.x,s.z)*.5,.03,.34)}catch(e){return .1}})();
+const _pv3=new THREE.Vector3(),_qA=new THREE.Vector3(),_qB=new THREE.Vector3(),_qC=new THREE.Vector3();
+/* まわりの面を一度だけ集める。F=同じ高さの上向きの面(置ける所) O=その上に出ている物(よける所) */
+function around(x,y,z){const F=[],O=[],W=1.15;root.traverseVisible(m=>{if(!m.isMesh||m.isInstancedMesh||m.userData.fx||m.userData.batch||m.name==='HitBox')return;const g=m.geometry;if(!g.boundingBox)g.computeBoundingBox();const bb=_b3.copy(g.boundingBox).applyMatrix4(m.matrixWorld);if(bb.min.x>x+W||bb.max.x<x-W||bb.min.z>z+W||bb.max.z<z-W||bb.min.y>y+.3||bb.max.y<y-.03)return;
+  const p=g.attributes.position,ix=g.index,n=(ix||p).count;for(let i=0;i<n;i+=3){const a=_qA.fromBufferAttribute(p,ix?ix.getX(i):i).applyMatrix4(m.matrixWorld),b=_qB.fromBufferAttribute(p,ix?ix.getX(i+1):i+1).applyMatrix4(m.matrixWorld),c=_qC.fromBufferAttribute(p,ix?ix.getX(i+2):i+2).applyMatrix4(m.matrixWorld);
+   const x0=Math.min(a.x,b.x,c.x),x1=Math.max(a.x,b.x,c.x),z0=Math.min(a.z,b.z,c.z),z1=Math.max(a.z,b.z,c.z),y0=Math.min(a.y,b.y,c.y),y1=Math.max(a.y,b.y,c.y);if(x0>x+W||x1<x-W||z0>z+W||z1<z-W||y0>y+.25||y1<y-.02)continue;if(y1<y+.02){if(y1-y0<.012)F.push([a.x,a.z,b.x,b.z,c.x,c.z])}else if(y1>y+.028)O.push([x0,x1,z0,z1])}});return{F,O}}
+const inTri=(t,u,v)=>{const s=(a,b,c,d)=>(u-c)*(b-d)-(a-c)*(v-d),p=s(t[0],t[1],t[2],t[3]),q=s(t[2],t[3],t[4],t[5]),r=s(t[4],t[5],t[0],t[1]);return!((p<-1e-9||q<-1e-9||r<-1e-9)&&(p>1e-9||q>1e-9||r>1e-9))};
+function freeSpot(it,x,y,z,a){const R0=iRad(it.t),L=Object.values(S.items).filter(q=>q!==it&&!q.by&&Math.abs(q.y-y)<.22&&Math.hypot(q.x-x,q.z-z)<1.6),hit=(u,v)=>L.some(q=>Math.hypot(q.x-u,q.z-v)<R0+iRad(q.t)+.012);
+ const{F,O}=around(x,y,z),on=(u,v)=>F.some(t=>inTri(t,u,v)),bump=(u,v,r)=>O.some(b=>Math.hypot(Math.max(b[0]-u,0,u-b[1]),Math.max(b[2]-v,0,v-b[3]))<r),ok=(u,v,k)=>{const r=R0*k;return!hit(u,v)&&!bump(u,v,r)&&on(u,v)&&on(u+r,v)&&on(u-r,v)&&on(u,v+r)&&on(u,v-r)};
+ for(const k of[.85,.4]){if(ok(x,z,k))return[x,z];for(let r=.04;r<=.9;r+=.05)for(let i=0,n=Math.ceil(6+r*18);i<n;i++){const t=i/n*2*PI,u=x+Math.cos(t)*r,v=z+Math.sin(t)*r;if(Math.hypot(u-a.x,v-a.z)<2.6&&ok(u,v,k))return[u,v]}}return[x,z]}
 function putDown(a,x,y,z,r){const it=heldOf(a);if(!it)return;const d=Math.hypot(x-a.x,z-a.z);let bad=!isFinite(x+y+z)||d>2.7||y<-.1||y>2.2||blocked(a.x,a.y+1.2,a.z,x,y+.12,z,.02);if(!bad)for(const c of colliders)if((c.tag==='wall'||c.tag==='party')&&x>c.x0-.02&&x<c.x1+.02&&z>c.z0-.02&&z<c.z1+.02&&y<c.y1&&y>=c.y0-.1)bad=true;
  if(bad){x=a.x;z=a.z;y=groundAt(a.x,a.z,a.y)}
+ if(a.kind!=='bot'||it.t!=='tray')[x,z]=freeSpot(it,x,y,z,a);
  release(a);normH(a);Object.assign(it,{x:+x.toFixed(3),y:+y.toFixed(3),z:+z.toFixed(3),r:+(r||0).toFixed(2),at:null,room:roomAt(x,z)>=0?roomAt(x,z):null});fx('set',at3(x,z,y),it.t);
  if(it.t==='suitcase')suitcasePut(it,a)}
 
@@ -188,7 +200,7 @@ function workView(dt){
   if(v.spread<1){v.spread=Math.min(1,v.spread+dt/1.1);const k=v.spread,e=1-(1-k)*(1-k);v.beds.forEach(b=>{b.sheet.scale.set(lerp(.55,1,e),1,Math.max(.04,e));b.sheet.position.set(0,Math.sin(k*PI)*.34,-(1-e)*.98);b.sheet.rotation.x=Math.sin(k*PI)*-.16})}
   if(v.st.m!==r.made){v.st.m=r.made;v.beds.forEach(b=>b.b.userData.setMade(r.made))}
   v.beds.forEach(b=>{b.duv.visible=!(r.sheet==='none')||true;b.duv.position.y=r.sheet==='none'?.0:0})}
- if((_wv-=dt)<=0){_wv=.12;stainsView();const s=S.stock,shw=(n,c)=>{for(let i=1;i<=c;i++){const o=N_(n+i);o.userData.hide=i>(({Food_Fruit_:s.fruit,Dining_StackBowl_:s.bowl,Linen_Towel_:s.towel,Linen_Sheet_:s.sheet,Linen_Pillow_:s.pillow,Dining_Mug_:s.mug,Supply_BulbBox_:s.bulb})[n]);if(o.userData.hide)o.visible=false}};shw('Linen_Towel_',12);shw('Linen_Sheet_',8);shw('Linen_Pillow_',3);shw('Dining_Mug_',6);shw('Supply_BulbBox_',2);shw('Food_Fruit_',5);shw('Dining_StackBowl_',4);RM.batter.visible=s.batter>0;RM.batter.scale.y=.4+s.batter/6;FIX.fridge.bacon.children.forEach((c,i)=>c.visible=i<Math.ceil(s.bacon/3));FIX.fridge.milk.children.forEach((c,i)=>c.visible=i<Math.ceil(s.milk/3));menuBoard();
+ if((_wv-=dt)<=0){_wv=.12;stainsView();propView();const s=S.stock,shw=(n,c)=>{for(let i=1;i<=c;i++){const o=N_(n+i);o.userData.hide=i>(({Food_Fruit_:s.fruit,Dining_StackBowl_:s.bowl,Linen_Towel_:s.towel,Linen_Sheet_:s.sheet,Linen_Pillow_:s.pillow,Dining_Mug_:s.mug,Supply_BulbBox_:s.bulb})[n]);if(o.userData.hide)o.visible=false}};shw('Linen_Towel_',12);shw('Linen_Sheet_',8);shw('Linen_Pillow_',3);shw('Dining_Mug_',6);shw('Supply_BulbBox_',2);shw('Food_Fruit_',5);shw('Dining_StackBowl_',4);RM.batter.visible=s.batter>0;RM.batter.scale.y=.4+s.batter/6;FIX.fridge.bacon.children.forEach((c,i)=>c.visible=i<Math.ceil(s.bacon/3));FIX.fridge.milk.children.forEach((c,i)=>c.visible=i<Math.ceil(s.milk/3));menuBoard();
   FIX.fridge.water.children.forEach((c,i)=>c.visible=i<s.water);FIX.fridge.juice.children.forEach((c,i)=>c.visible=i<s.juice);FIX.fridge.egg.children.forEach((c,i)=>c.visible=!i||i<=s.egg);{const l=N_('Food_BreadLoaf');l.scale.x=clamp(s.bread/CAP().bread,.02,1)*.9+.1;if(!s.bread)l.visible=false}
   FIX.fill.visible=!!(S.wash||S.washT_);const k=JSON.stringify(S.upg);if(k!==upgSeen){upgSeen=k;upgView()}drawPC()}
  const c=S.cook,cap=S.upg.toaster?4:2;RM.toast.forEach((o,i)=>{const q=c.toast[i];o.visible=!!q;if(q){o.position.set(cap===4?(i<2?-.12:.12):0,(cap===4?.03:0)+(q.t>=TOAST[0]?.19:.12),(i%2?1:-1)*(cap===4?.045:.035));const b=q.t>TOAST[1]?.18:q.t>10?.6:1;if(o.userData.b!==b){o.userData.b=b;o.traverse(m=>{if(m.isMesh){m.material=b===1?M.fabric:(RM['burn'+b]||(RM['burn'+b]=(()=>{const z=patch(M.fabric.clone());z.color.setScalar(b);return z})()))}})}}});
@@ -200,7 +212,7 @@ function workView(dt){
  window.__cctv.mat.color.setRGB(...(S.upg.cctv&&S.power?[1.7,2.1,1.85]:[.02,.03,.025]))}
 /* 黒板のメニューは解禁に合わせて書き換わる */
 let _mb='';function menuBoard(){const m=MENU(),k=m.join();if(k===_mb)return;_mb=k;const t=N_('Dining_MenuBoard').material.map,c=t.image,a=c.getContext('2d'),w=c.width,h=c.height;a.fillStyle='#26332c';a.fillRect(0,0,w,h);a.fillStyle='#f0e6c8';a.textAlign='center';a.font=`700 ${h*.13}px Georgia,serif`;a.fillText('BREAKFAST',w/2,h*.17);a.font=`${h*.085}px sans-serif`;a.textAlign='left';m.forEach((q,i)=>{a.fillStyle=DISH[q].d===S.day&&S.day>1?'#ffd27a':'#e9e2cc';a.fillText(DISH[q].n,w*(i%2?.54:.08),h*(.34+Math.floor(i/2)*.125))});a.fillStyle='#e0a070';a.textAlign='center';a.fillText('※ 生肉は前日までに',w/2,h*.95);t.needsUpdate=true}
-const _nc={};const N_=n=>_nc[n]||(_nc[n]=root.getObjectByName(n));
+const N_=N;
 function drawPC(){const g=RM.pcC;RM.pcS.material.color.setScalar(S.power?1:.02);g.fillStyle='#020a05';g.fillRect(0,0,160,120);g.fillStyle='#5dff94';g.font='700 13px monospace';g.fillText('HOTEL MANAGER',12,20);g.font='11px monospace';g.fillText('$'+S.money,12,38);S.rooms.forEach((r,i)=>{g.fillStyle={ready:'#5dff94',occupied:'#28b252',dirty:'#0e5c26'}[r.st];g.fillRect(12+i*36,52,30,22);g.fillStyle='#0c1c16';g.fillText(101+i,16+i*36,67)});g.fillStyle='#5dff94';g.fillText(Math.floor(T*2)%2?'> SHOP _':'> SHOP',12,98);RM.pcT.needsUpdate=true}
 /* 設備を買うと実際に見た目が変わる */
 function upgView(){const u=S.upg;for(const n of[1,2,3])N('SecurityCamera_'+n).visible=!!u.cctv;

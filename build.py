@@ -5,7 +5,7 @@ os.makedirs('dist', exist_ok=True)
 
 def page(game):
     js = ''.join(open(f, encoding='utf-8').read() + '\n' for f in sorted(glob.glob(f'{game}/src/[0-9]*.js')))
-    return open(f'{game}/src/index.tpl.html', encoding='utf-8').read().replace('/*__SRC__*/', js)
+    return open(f'{game}/src/index.tpl.html', encoding='utf-8').read().replace('/*__DIR__*/', open('motel/src/director.js', encoding='utf-8').read()).replace('/*__SRC__*/', js)
 
 def write(name, text):
     open(f'dist/{name}', 'w', encoding='utf-8').write(text)

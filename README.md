@@ -22,6 +22,8 @@ python3 -m http.server -d dist
 
 ブラウザで http://localhost:8000 を開きます。`index.html` を直接開くと、宿屋への移動が動きません。
 
+ランクアップすると、モーテルの前の道を西へ歩いて宿屋へ行けます（宿屋からは東へ歩くと戻れます）。
+
 `python3 -m http.server` では1人とBOTだけで遊べます。友達との協力プレーには、下のサーバーか Claude 上のページを使います。
 
 ## 協力プレー用サーバー（Render）

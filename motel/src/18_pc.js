@@ -1,6 +1,6 @@
 const UP=k=>+S.upg[k]||0;
 /* 次の建物への条件(1日の売上は1人で約$230、4人分の手で約$450。数日分にあたる額) */
-const RANKUP={star:4.2,cost:1200,open:true,floors:2,title:'次の建物：ランク2「MONSTERS INN」',text:'2階建て、全8室の山荘。部屋ごとの好み、調理、天井を這う霊が増えます。',go:'ランク2の宿屋へ移る',note:'残った所持金は次の建物へ持っていけます。買った設備はこの建物に残ります。'};
+const RANKUP={star:4.2,cost:1200,open:true,floors:2,title:'次の建物：ランク2「MONSTERS INN」',text:'2階建て、全8室の山荘。部屋ごとの好み、調理、天井を這う霊が増えます。',go:'宿屋へ向かう',note:'ランクアップ後は、前の道を西へ歩くと宿屋に着きます。所持金は持っていけます。買った設備はこの建物に残ります。'};
 /* ============================================================
    PC — フロントの管理用パソコン(黒と緑の画面)
    設備の購入とランクアップ。商品写真はゲーム内の実物モデルを撮影して緑のドット画にする
@@ -8,10 +8,10 @@ const RANKUP={star:4.2,cost:1200,open:true,floors:2,title:'次の建物：ラン
 const PCQ=[];/* 撮影待ち */const PCI={};
 const snapOf=(o,all)=>{if(!o)return null;o.updateWorldMatrix(true,true);const inv=new THREE.Matrix4().copy(o.matrixWorld).invert(),g=new THREE.Group();const walk_=(q,top)=>{if(!top&&((!q.visible&&!all)||q.userData.fx))return;if(q.isMesh&&!q.isInstancedMesh&&!q.isSkinnedMesh&&q.geometry?.attributes.position){const m=new THREE.Mesh(q.geometry,PCM[q.geometry.attributes.color?'c':'p']);m.matrixAutoUpdate=false;m.matrix.multiplyMatrices(inv,q.matrixWorld);g.add(m)}q.children.forEach(c=>walk_(c))};walk_(o,true);return g.children.length?g:null};
 const PCM={c:new THREE.MeshLambertMaterial({name:'PC_photo',vertexColors:true,side:THREE.DoubleSide}),p:new THREE.MeshLambertMaterial({name:'PC_plain',color:0xb8b8b8,side:THREE.DoubleSide})};
-const pcM=f=>{const b=new B();f(b);return b.build('PC_Item')},byName=(...n)=>{for(const k of n){const o=root.getObjectByName(k);if(o)return snapOf(o)}return null};
+const pcM=f=>{const b=new B();f(b);return b.build('PC_Item')},byName=(...n)=>{for(const k of n){const o=byN(k);if(o)return snapOf(o)}return null};
 /* 商品 → 写真に使うモデルと、撮る向き */
 const PCMODEL={
- cart:[()=>snapOf(RM.cart||root.getObjectByName('Storage_CleaningCart')),.7,.3],mop:[()=>snapOf(IT.mop.mk({})),.6,.2,.85],vacuum:[()=>snapOf(IT.vacuum.mk({})),.9,.2,.85],
+ cart:[()=>snapOf(RM.cart||byN('Storage_CleaningCart')),.7,.3],mop:[()=>snapOf(IT.mop.mk({})),.6,.2,.85],vacuum:[()=>snapOf(IT.vacuum.mk({})),.9,.2,.85],
  bed:[()=>byName('Room101_Bed'),.75,.5],toaster:[()=>byName('Dining_Toaster','Kitchen_Toaster'),.55,.35],fridge:[()=>byName('Kitchen_Fridge'),.5,.12],
  glight:[()=>snapOf(IT.glight.mk({})),1.1,.35],det:[()=>snapOf(IT.detector.mk({})),.6,.4],washer:[()=>byName('Laundry_Washer_1'),.5,.25],stove:[()=>byName('Kitchen_Range'),.45,.35],dish:[()=>byName('Kitchen_Dishwasher'),.5,.25],
  sofa:[()=>pcM(b=>{b.box('fabric',0xa04a34,[1.9,.3,.8],[0,.3,0],{ch:.05}).box('fabric',0xa04a34,[1.9,.62,.22],[0,.62,-.34],{ch:.08}).box('fabric',0x8a3a28,[.24,.52,.84],[-.95,.42,0],{ch:.08}).box('fabric',0x8a3a28,[.24,.52,.84],[.95,.42,0],{ch:.08});for(const x of[-.41,.41])b.box('fabric',0xc86a4c,[.78,.16,.62],[x,.5,.06],{ch:.05});for(const x of[-.85,.85])for(const z of[-.3,.32])b.cyl('wood',0x5a3a22,.04,.03,.15,[x,.075,z],{seg:8})}),.45,.3],
@@ -52,7 +52,5 @@ document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{shopTab=b.datase
 /* 次の建物の絵(ドット画) */
 function lodgeArt(n){const c=document.createElement('canvas');c.width=160;c.height=120;const g=c.getContext('2d'),A='#0e5c26',Bc='#28b252',C='#84ffa4',r=(x,y,w,h,k)=>{g.fillStyle=k;g.fillRect(x,y,w,h)};for(let i=0;i<34;i++)r((i*47)%160,(i*31)%46,1,1,i%3?A:C);for(let y=-7;y<=7;y++)for(let x=-7;x<=7;x++)if(x*x+y*y<50&&(x-3)*(x-3)+(y+2)*(y+2)>38)r(132+x,18+y,1,1,C);const tree=(x,y,h)=>{for(let i=0;i<h;i++)r(x-(i%9)/1.6-i/9,y-h+i,1+(i%9)*1.25+i/4.5,1,i%2?A:'#0a4a1e');r(x-1,y,3,4,A)};tree(12,104,46);tree(30,106,34);tree(150,104,52);tree(136,106,32);const x0=44,w=78,fh=20,b=104,h=fh*n;r(x0,b-h,w,h,'#062e12');for(let f=0;f<n;f++){const y=b-h+f*fh;r(x0,y,w,1,Bc);for(let i=0;i<5;i++){const x=x0+6+i*15;if(f===n-1&&i===2){r(x-1,y+5,10,15,Bc);r(x+1,y+7,6,13,'#020a05');continue}const on=(i*7+f*3)%3;r(x,y+5,8,9,on?C:A);r(x+4,y+5,1,9,'#062e12');r(x,y+9,8,1,'#062e12')}}for(let i=0;i<20;i++)r(x0-7+i*2.2,b-h-i,w+14-i*4.4,1,i%4===0?C:Bc);r(x0+12,b-h-24,7,14,Bc);r(x0+14,b-h-32,2,4,A);r(x0+17,b-h-38,2,4,A);r(0,b,160,1,Bc);for(let i=0;i<40;i++)r((i*53)%160,b+3+(i*7)%12,3,1,A);return c}
 
-/* ---------- 建物の移動(同じページの中で切り替える) ---------- */
-function moveStage(n){const w=(k,v)=>{localStorage.setItem(k,v)};try{if(n===2&&NET.role!=='client'&&S.rank&&S.money>0){w('mh_carry',String(S.money));S.money=0;saveGame()}w('mh_rank','1');w('mh_go',JSON.stringify({t:Date.now(),role:NET.role,code:NET.role==='solo'?'':NET.code}));w('mh_stage',String(n));if(localStorage.getItem('mh_stage')!==String(n))throw 0;location.reload()}catch(e){toast('このブラウザでは移動の記録を保存できません','bad')}}
-{let r=0;try{r=localStorage.getItem('mh_rank')==='1'}catch(e){}if(r||sv?.rank){const b=$('to2');b.hidden=false;b.onclick=()=>{try{localStorage.setItem('mh_stage','2');location.reload()}catch(e){}}}}
+function moveStage(n){if(shopOpen)closeShop();$('cert').hidden=true;leaveTo(n)}
 $('certX').onclick=()=>{$('cert').hidden=true;lock()};$('certG').onclick=()=>moveStage(2);

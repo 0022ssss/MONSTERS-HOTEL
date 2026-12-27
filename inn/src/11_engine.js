@@ -79,9 +79,11 @@ const doorsOf={};for(const d of DOORS){const k=Object.keys(zones).find(q=>zones[
 const openD=k=>(doorsOf[k]||[]).some(d=>d.leaf.userData.hinge.open||Math.abs(d.leaf.rotation.y)>.05);
 const MAINZ=Object.keys(zones).filter(k=>!zones[k].bath);const VIS=new Set();const dist2Box=(p,b)=>Math.hypot(Math.max(b[0][0]-p.x,0,p.x-b[1][0]),Math.max(b[0][1]-p.y,0,p.y-b[1][1])*1.5,Math.max(b[0][2]-p.z,0,p.z-b[1][2]));
 const smalls=[];root.traverse(o=>{if(o.userData.small)smalls.push([o,o.getWorldPosition(new THREE.Vector3()),o.parent])});
+const BSM=[];/* 名前で物を取り出す。まとめて描いている物なら、その分だけ元に戻してから渡す */
+const byN=n=>{const o=root.getObjectByName(n);return window.__batch?unbatch(o):o};
 function cull(p,all){VIS.clear();const cur=zone?(zones[zone].bath||zone):null;if(all)MAINZ.forEach(k=>VIS.add(k));else if(cur){const add=k=>{for(const q of PUBLIC[k]||[k])VIS.add(q)};add(cur);VIS.add(cur);for(const k in LINK)if(openD(k)){if(k===cur)LINK[k].forEach(add);else if(LINK[k].some(q=>VIS.has(q)))VIS.add(k)}}
  else for(const k of MAINZ){const d=dist2Box(p,zones[k].box);if(d<(/^Room/.test(k)?17:30))VIS.add(k)}
- for(const k of MAINZ){const v=VIS.has(k);zones[k].f.visible=v;zones[k].i.visible=v}const D=Q==='low'?9:all?24:cur?17:13;for(const [o,w] of smalls)o.visible=!o.userData.hide&&w.distanceTo(p)<D}
+ for(const k of MAINZ){const v=VIS.has(k);zones[k].f.visible=v;zones[k].i.visible=v}/* 描いていない部屋の明かりのにじみは、壁越しに見えないので描かない */for(const L of lights)if(L.sprite&&L._z){L._off=!VIS.has(L._z);L.sprite.visible=!L._off&&L.level>.004}const D=Q==='low'?9:all?24:cur?17:13;for(const [o,w] of smalls)o.visible=!o.userData.hide&&w.distanceTo(p)<D;for(const b of BSM)b.visible=b.userData.c.distanceTo(p)<D+b.userData.r}
 
 /* ---------- 毎フレームのライト割り当て ---------- */
 for(const L of lights){L._z=null;if(L.box&&!L.virtual||L.box){for(const k of MAINZ)if(inB(L.pos,zones[k].box)){L._z=k;break}if(!L._z&&L.pos.y>3.4&&Math.abs(L.pos.x)<6)L._z='Lobby'}}

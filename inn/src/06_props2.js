@@ -18,7 +18,7 @@ function chandelier(id,R_=1.05,drop=2.2,n=10){const g=G(id),b=new B(),c=0xa9803c
  for(let i=0;i<4;i++){const a=i*PI/2+.4;b.rod('metal',c,[0,y+.35,0],[Math.cos(a)*R_,y-.28,Math.sin(a)*R_],.006,5)}
  g.add(b.build(id+'_Frame'));const geo=new THREE.SphereGeometry(.034,8,8);geo.scale(1,1.6,1);const k=new THREE.InstancedMesh(geo,m,bl.length),M4=new THREE.Matrix4();bl.forEach((p,i)=>k.setMatrixAt(i,M4.makeTranslation(...p)));k.name=id+'_Bulbs';k.castShadow=false;g.add(k);g.userData.glow=[m];g.userData.y=y-.2;return slot(g,'chandelier',[2*R_,drop+.7,2*R_])}
 /* 石積みの暖炉。奥行きは壁から手前へ */
-const FIRE=[];
+const FIRE=window.__FIRE=[];
 function fireplace(id,H){const g=G(id),b=new B(),c=0xb3a890;const w=2.5,d=.75;b.box('stone',c,[.62,1.35,d],[-w/2+.31,.675,-d/2],{ch:.02,j:0}).box('stone',c,[.62,1.35,d],[w/2-.31,.675,-d/2],{ch:.02,j:0}).box('stone',c,[w,.62,d],[0,1.66,-d/2],{ch:.02,j:0}).box('stone',c,[1.9,H-1.9,d-.12],[0,1.9+(H-1.9)/2,-d/2-.06],{ch:.03,j:0});for(const s of[-1,1])b.prism('stone',c,[[0,0],[.3,0],[0,.55]],d-.12,[s*.95,1.96,-d/2-.06],s<0?{r:[0,PI]}:{});
  b.box('brick',0x7a4a3a,[1.3,1.3,.06],[0,.7,-d+.03],{ch:0,j:0}).box('brick',0x7a4a3a,[.05,1.3,d-.06],[-.62,.7,-d/2],{ch:0,j:0}).box('brick',0x7a4a3a,[.05,1.3,d-.06],[.62,.7,-d/2],{ch:0,j:0}).box('brick',0x6a4034,[1.3,.1,d],[0,.05,-d/2],{ch:0,j:0});
  b.box('concrete',0x9a9284,[2.9,.1,.6],[0,.05,.3],{ch:.02,wear:.3}).box('wood',0x5e3a22,[2.9,.15,.42],[0,1.5,.08],{ch:.025,wear:.5});for(const s of[-1,1])b.box('wood',0x5e3a22,[.16,.3,.26],[s*1.02,1.29,.08],{ch:.02,wear:.4});

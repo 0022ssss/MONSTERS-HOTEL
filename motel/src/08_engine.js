@@ -76,8 +76,10 @@ function assignLights(p,all){
  order.sort((a,b)=>a._s-b._s);const n=Math.min(NL,order.length);for(let i=0;i<n;i++){const L=order[i],k=L.intensity*L.level*(!zone&&!all&&L.box&&!L.sky?1+E.night*1.1:1);U.uLP.value[i].set(L.pos.x,L.pos.y,L.pos.z,L.radius);U.uLC.value[i].set(L.c.r*k,L.c.g*k,L.c.b*k,L.bounce);U.uLA.value[i].copy(L.A);U.uLB.value[i].copy(L.Bx);U.uEA.value[i].copy(L.EA);U.uEB.value[i].copy(L.EB)}U.uLN.value=n}
 /* 見えない部屋の内装を描かない */
 const interiors=[...new Set(Object.values(zones).map(z=>z.g))];const smalls=[];root.traverse(o=>{if(o.userData.small)smalls.push(o)});
+const BSM=[];/* 名前で物を取り出す。まとめて描いている物なら、その分だけ元に戻してから渡す */
+const byN=n=>{const o=root.getObjectByName(n);return window.__batch?unbatch(o):o};
 function cull(p,all){const cur=zone?zones[zone].g:null;for(const g of interiors){if(all){g.visible=true;continue}if(cur)g.visible=g===cur;else{const x=g===zones.Lobby.g?clamp(p.x,FHX,0):clamp(p.x,g.parent.position.x,g.parent.position.x+ROOMW);g.visible=Math.hypot(p.x-x,p.z-clamp(p.z,-8,0))<26}}
- const v=new THREE.Vector3();for(const o of smalls){o.getWorldPosition(v);o.visible=!o.userData.hide&&(all||v.distanceTo(p)<(Q==='low'?8:15))}}
+ const v=new THREE.Vector3();for(const o of smalls){o.getWorldPosition(v);o.visible=!o.userData.hide&&(all||v.distanceTo(p)<(Q==='low'?8:15))}for(const b of BSM)b.visible=!!all||b.userData.c.distanceTo(p)<(Q==='low'?8:15)+b.userData.r}
 
 /* ---------- 監視カメラ ---------- */
 const cctv={rt:new THREE.WebGLRenderTarget(320,236),i:0,t:0,cams:[[[-13.55,2.24,2.05],[-5,.2,8]],[[17.6,2.25,1.7],[4,.9,1.0]],[[.5,2.72,-8.72],[-9,0,-10.4]],[[-7.3,2.5,-.5],[-11.5,.8,-3.4]]].map(([p,t])=>{const c=new THREE.PerspectiveCamera(70,320/236,.1,120);c.position.set(...p);c.lookAt(...t);return c})};window.__cctv.mat.map=cctv.rt.texture;window.__cctv.mat.color.setRGB(1.7,2.1,1.85);window.__cctvNext=()=>{cctv.i=(cctv.i+1)%cctv.cams.length;cctv.t=0};

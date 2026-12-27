@@ -7,7 +7,7 @@ const RANKUP={star:4.3,cost:2500,open:false,floors:3,title:'次の建物：ラ�
 const PCQ=[];/* 撮影待ち */const PCI={};
 const snapOf=(o,all)=>{if(!o)return null;o.updateWorldMatrix(true,true);const inv=new THREE.Matrix4().copy(o.matrixWorld).invert(),g=new THREE.Group();const walk_=(q,top)=>{if(!top&&((!q.visible&&!all)||q.userData.fx))return;if(q.isMesh&&!q.isInstancedMesh&&!q.isSkinnedMesh&&q.geometry?.attributes.position){const m=new THREE.Mesh(q.geometry,PCM[q.geometry.attributes.color?'c':'p']);m.matrixAutoUpdate=false;m.matrix.multiplyMatrices(inv,q.matrixWorld);g.add(m)}q.children.forEach(c=>walk_(c))};walk_(o,true);return g.children.length?g:null};
 const PCM={c:new THREE.MeshLambertMaterial({name:'PC_photo',vertexColors:true,side:THREE.DoubleSide}),p:new THREE.MeshLambertMaterial({name:'PC_plain',color:0xb8b8b8,side:THREE.DoubleSide})};
-const pcM=f=>{const b=new B();f(b);return b.build('PC_Item')},byName=(...n)=>{for(const k of n){const o=root.getObjectByName(k);if(o)return snapOf(o)}return null};
+const pcM=f=>{const b=new B();f(b);return b.build('PC_Item')},byName=(...n)=>{for(const k of n){const o=byN(k);if(o)return snapOf(o)}return null};
 /* 商品 → 写真に使うモデルと、撮る向き */
 const PCMODEL={
  cart:[()=>null,.7,.3],mop:[()=>snapOf(IT.mop.mk({})),.6,.2,.85],vacuum:[()=>snapOf(IT.vacuum.mk({})),.9,.2,.85],
@@ -51,6 +51,4 @@ document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{shopTab=b.datase
 /* 次の建物の絵(ドット画) */
 function lodgeArt(n){const c=document.createElement('canvas');c.width=160;c.height=120;const g=c.getContext('2d'),A='#0e5c26',Bc='#28b252',C='#84ffa4',r=(x,y,w,h,k)=>{g.fillStyle=k;g.fillRect(x,y,w,h)};for(let i=0;i<34;i++)r((i*47)%160,(i*31)%46,1,1,i%3?A:C);for(let y=-7;y<=7;y++)for(let x=-7;x<=7;x++)if(x*x+y*y<50&&(x-3)*(x-3)+(y+2)*(y+2)>38)r(132+x,18+y,1,1,C);const tree=(x,y,h)=>{for(let i=0;i<h;i++)r(x-(i%9)/1.6-i/9,y-h+i,1+(i%9)*1.25+i/4.5,1,i%2?A:'#0a4a1e');r(x-1,y,3,4,A)};tree(12,104,46);tree(30,106,34);tree(150,104,52);tree(136,106,32);const x0=44,w=78,fh=20,b=104,h=fh*n;r(x0,b-h,w,h,'#062e12');for(let f=0;f<n;f++){const y=b-h+f*fh;r(x0,y,w,1,Bc);for(let i=0;i<5;i++){const x=x0+6+i*15;if(f===n-1&&i===2){r(x-1,y+5,10,15,Bc);r(x+1,y+7,6,13,'#020a05');continue}const on=(i*7+f*3)%3;r(x,y+5,8,9,on?C:A);r(x+4,y+5,1,9,'#062e12');r(x,y+9,8,1,'#062e12')}}for(let i=0;i<20;i++)r(x0-7+i*2.2,b-h-i,w+14-i*4.4,1,i%4===0?C:Bc);r(x0+12,b-h-24,7,14,Bc);r(x0+14,b-h-32,2,4,A);r(x0+17,b-h-38,2,4,A);r(0,b,160,1,Bc);for(let i=0;i<40;i++)r((i*53)%160,b+3+(i*7)%12,3,1,A);return c}
 function moveStage(){}
-/* モーテルのページから来たとき:持ってきた所持金と、友達との合言葉を引き継ぐ */
-if(window.__from1){const b=$('to1');b.hidden=false;b.onclick=()=>{try{localStorage.setItem('mh_stage','1');location.reload()}catch(e){}};
- try{const g=JSON.parse(localStorage.getItem('mh_go')||'null'),c=+localStorage.getItem('mh_carry')||0,m=[];if(c>0)m.push(`モーテルから $${c.toLocaleString()} を持ってきました。`);if(g&&g.code&&Date.now()-g.t<3e5){sel='friend';if(g.role==='client'){$('jc').value=g.code;m.push('ホストが営業を始めたら「合言葉で参加」を押してください。')}else{window.__code=g.code;m.push(`営業を始めると、同じ合言葉 ${g.code} で部屋ができます。`)}menu()}localStorage.removeItem('mh_go');$('msg').textContent=m.join(' ')}catch(e){}}
+

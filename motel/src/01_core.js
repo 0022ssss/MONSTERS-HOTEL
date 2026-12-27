@@ -45,8 +45,8 @@ _lfb+=`
   #endif
   IncidentLight dl; dl.visible=true;
   for(int i=0;i<${NL};i++){ if(i>=uLN)break;
+    vec3 d=uLP[i].xyz-vWPos; float l=dot(d,d); if(l>uLP[i].w*uLP[i].w)continue; l=sqrt(l);
     if(!inBox(p,uLA[i],uLB[i]))continue; if(inBox(p,uEA[i],uEB[i]))continue;
-    vec3 d=uLP[i].xyz-vWPos; float l=length(d); if(l>uLP[i].w)continue;
     float a=fallOff(l,uLP[i].w); vec3 c=uLC[i].rgb;
     dl.color=c*a; dl.direction=normalize((viewMatrix*vec4(d,0.)).xyz);
     RE_Direct( dl, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );

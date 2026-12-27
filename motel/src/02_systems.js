@@ -33,8 +33,8 @@ function hinge(leaf,label,ang,{sound='door',col=false,dur=.55}={}){
  return act(leaf,()=>label+(leaf.userData.hinge.open?'を閉める':'を開ける'),()=>leaf.userData.toggle());
 }
 /* 直線移動(引き出し・引き違い窓) */
-function slide(o,label,axis,dist,sound='drawer'){o.userData.slide={axis,dist,open:false};const base=o.position[axis];
- return act(o,()=>label+(o.userData.slide.open?'を閉める':'を開ける'),()=>{const s=o.userData.slide;s.open=!s.open;const a=o.position[axis],b=base+(s.open?dist:0);sfx(sound,o);tween(.4,k=>{o.position[axis]=lerp(a,b,sstep(0,1,k));shadowDirty=true})})}
+function slide(o,label,axis,dist,sound='drawer'){o.userData.slide={axis,dist,open:false};let base=null;/* 置いたあとの位置を基準にする */
+ return act(o,()=>label+(o.userData.slide.open?'を閉める':'を開ける'),()=>{const s=o.userData.slide;base??=o.position[axis];s.open=!s.open;const a=o.position[axis],b=base+(s.open?dist:0);sfx(sound,o);tween(.4,k=>{o.position[axis]=lerp(a,b,sstep(0,1,k));shadowDirty=true})})}
 
 /* ---------- 配電と照明器具 ---------- */
 const power={main:true,circuits:{}};
@@ -57,7 +57,7 @@ class LightFixture{
  update(dt){const gd=this.gf>T?1-this.gd*(.55+.45*Math.sin(T*3.1+this.pos.x)):1;const tgt=(this.powered()&&!this.broken&&this.wants())?gd*this.gain()*(this.mode==='steady'?1:this.flicker(dt)):0;
   this.level+=(tgt-this.level)*Math.min(1,dt*(this.mode==='steady'?14:40));if(this.level<.002)this.level=0;
   const dk=.03+.24*(window.__env?window.__env.day:0),sg=this.level+dk*9;if(this._l!==sg){this._l=sg;for(const g of this.glow){const b=g.userData.base,k=Math.min(1,this.level);if(g.userData.off)g.color.copy(g.userData.off).lerp(b,k);else g.color.copy(b).multiplyScalar(lerp(dk,1,k))}
-   if(this.sprite)this.sprite.material.opacity=this.halo*this.level}}
+   if(this.sprite){this.sprite.material.opacity=this.halo*this.level;this.sprite.visible=this.level>.004}}}
 }
 const isDusk=()=>window.__env?window.__env.night>.25:true;
 const INBOX={a:[FHX+.1,.1,-DEPTH+.1],b:[EAST-.1,CEIL+.3,-.1]};

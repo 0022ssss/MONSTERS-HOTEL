@@ -120,7 +120,7 @@ function guestExec(g,a){const h=heldOf(a);g.yaw=g.an==='sit'||g.an==='cower'?g.y
  if(g.ph==='pay'){settle(g,a);return}
  if(g.ph==='panic'){g.calmed=1;g.fear=Math.max(20,g.fear-38);g.sat.safe+=1.1;g.sat.serve+=.5;fx('ok',at3(g.x,g.z));return}
  if(g.req&&h&&h.t===g.req.k){consume(a);solve(g.room,g.req.k,a);return}
- if(g.order&&h?.t==='tray'){const f=h.d.food||{},miss=g.order.filter(q=>!f[q]);if(miss.length){fx('no',at3(g.x,g.z));say(g,miss.map(q=>DISH[q].n).join('と')+'がまだのようです。');return}release(a);Object.assign(h,{x:g.tb[0],y:g.tb[1],z:g.tb[2],r:0,at:'table',room:null});g.trayId=h.id;g.got=f;fx('dish',at3(g.x,g.z));rate('food',4.6,.05);fx('!done',null,['朝食を届けた',Object.values(f).includes(2)?'焦げた料理が混ざっていた……':g.order.map(q=>DISH[q].n).join('・')]);return}
+ if(g.order&&h?.t==='tray'){const f=h.d.food||{},miss=g.order.filter(q=>!f[q]);if(miss.length){fx('no',at3(g.x,g.z));say(g,miss.map(q=>DISH[q].n).join('と')+'がまだのようです。');return}release(a);Object.assign(h,{x:g.tb[0],y:g.tb[1],z:g.tb[2],r:0,at:'table',room:null});g.trayId=h.id;g.got=f;plateTip(g,h);fx('dish',at3(g.x,g.z));rate('food',4.6,.05);fx('!done',null,['朝食を届けた',Object.values(f).includes(2)?'焦げた料理が混ざっていた……':g.order.map(q=>DISH[q].n).join('・')]);return}
  say(g,g.req?RQ[g.req.k]?.[1]||'……':g.fear>30?PICK(['このホテル、何かいませんか……？','さっき廊下で音がしました。']):PICK(['いい部屋ですね。','静かで落ち着きます。','朝食、楽しみにしています。','森の匂いがしますね。']))}
 /* 依頼 */
 const guestIn=i=>S.guests[S.rooms[i]?.guest];
