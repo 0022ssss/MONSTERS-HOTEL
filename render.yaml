@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: monsters-hotel-0022ssss
+    runtime: node
+    plan: free
+    region: singapore
+    branch: main
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /health

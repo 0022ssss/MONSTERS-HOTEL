@@ -1,0 +1,8 @@
+{
+  "name":"monsters-hotel",
+  "version":"1.0.0",
+  "private":true,
+  "scripts":{"start":"node server.cjs"},
+  "engines":{"node":"24.x"},
+  "dependencies":{"ws":"^8.18.3","three":"0.170.0"}
+}
