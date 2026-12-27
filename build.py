@@ -11,10 +11,11 @@ def write(name, text):
     open(f'dist/{name}', 'w', encoding='utf-8').write(text)
 
 write('index.html', page('motel'))
-inn = page('inn')
-write('inn-standalone.html', inn)
-# モーテルからランクアップしたときに、同じページの中で読み込む2ファイル
-m = re.search(r'<script type="module">\n(.*)</script></body></html>', inn, re.S)
-write('inn.js', m.group(1))
-write('inn.html', inn[:m.start()] + '</body></html>')
+# ランクアップしたときに、同じページの中で読み込むファイル(建物ごとに .html と .js)
+for game in ('inn', 'hotel'):
+    text = page(game)
+    write(f'{game}-standalone.html', text)
+    m = re.search(r'<script type="module">\n(.*)</script></body></html>', text, re.S)
+    write(f'{game}.js', m.group(1))
+    write(f'{game}.html', text[:m.start()] + '</body></html>')
 print('dist/ を更新しました')

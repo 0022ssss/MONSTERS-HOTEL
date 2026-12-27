@@ -1,17 +1,20 @@
 # MONSTERS HOTEL
 
 森の中の小さなモーテルを経営しながら、夜に現れる霊を祓う、一人称視点の3Dブラウザゲーム（three.js）。
-モーテルで評価★4.2以上と$1,200を用意すると、2階建ての宿屋「MONSTERS INN」へランクアップできます。
+モーテルで評価★4.2以上と$1,200を用意すると、2階建ての宿屋「MONSTERS INN」へ、
+宿屋で評価★4.3以上と$2,500を用意すると、海辺の3階建て「MONSTERS HOTEL」へランクアップできます。
 
 | 場所 | 内容 |
 |---|---|
 | `motel/src` | ランク1 モーテル |
 | `inn/src` | ランク2 宿屋 |
+| `hotel/src` | ランク3 海辺の3階建てホテル |
 | `server.cjs` `render.yaml` | 協力プレー用サーバーと設定 |
 | `build.py` | `src` をまとめて `dist` を作る |
 | `dist/index.html` | ゲーム本体（モーテルから開始） |
 | `dist/inn.html` `dist/inn.js` | ランクアップ後に読み込む宿屋 |
-| `dist/inn-standalone.html` | 宿屋だけで遊ぶ単独版 |
+| `dist/hotel.html` `dist/hotel.js` | ランク3へ移るときに読み込むホテル |
+| `dist/inn-standalone.html` `dist/hotel-standalone.html` | その建物だけで遊ぶ単独版 |
 
 ## 動かし方
 
@@ -23,6 +26,10 @@ python3 -m http.server -d dist
 ブラウザで http://localhost:8000 を開きます。`index.html` を直接開くと、宿屋への移動が動きません。
 
 ランクアップすると、モーテルの前の道を西へ歩いて宿屋へ行けます（宿屋からは東へ歩くと戻れます）。
+
+ランク3へは、宿屋のフロントのパソコンから向かいます。ホテルのパソコンから、前の建物へいつでも戻れます。費用がかかるのは最初の1回だけです。
+
+`?stage=hotel` を付けて開くと、ランク3を直接始められます（動作確認用。通常の記録とは別に保存されます）。
 
 `python3 -m http.server` では1人とBOTだけで遊べます。友達との協力プレーには、下のサーバーか Claude 上のページを使います。
 
