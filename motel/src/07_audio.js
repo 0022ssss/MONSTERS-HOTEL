@@ -40,7 +40,7 @@ const SND={done(){for(const [i,f] of[[0,523],[1,659],[2,784],[3,1046]])tone(f,.5
  fridge(){hiss(.12,.2,300,.7,'lowpass');tone(70,.15,.2)},register(){tone(1800,.7,.1);hiss(.2,.12,1200)},dial(){tone(400,.35,.06);tone(450,.35,.06)},
  ring(){for(let i=0;i<2;i++)for(let k=0;k<9;k++){tone(1250,.05,.13,'triangle',0,i*.75+k*.055);tone(1560,.05,.1,'triangle',0,i*.75+k*.055+.027)}},
  vend(){tone(110,.2,.3,'square',70);hiss(.15,.35,500,.7,'bandpass',.01,.5)},washer(){for(let i=0;i<12;i++){tone(60,.2,.25,'sine',0,i*.3);hiss(.2,.07,400,.7,'bandpass',.01,i*.3)}},
- step(){hiss(.055,.075,320+R01()*160,.8,'lowpass')},pick(){hiss(.06,.14,1600);tone(520,.06,.05)},put(){hiss(.07,.2,600,.8,'lowpass');tone(150,.07,.16)},
+ foot(){hiss(.05,.02,300+R01()*140,.8,'lowpass')},step(){hiss(.055,.075,320+R01()*160,.8,'lowpass')},pick(){hiss(.06,.14,1600);tone(520,.06,.05)},put(){hiss(.07,.2,600,.8,'lowpass');tone(150,.07,.16)},
  key(){for(let i=0;i<5;i++)tone(3200+R01()*2400,.12,.06,'triangle',0,i*.05+R01()*.02)},dish(){tone(2600,.18,.09,'triangle');tone(3900,.1,.05,'triangle',0,.03);hiss(.03,.12,3500)},
  cash(){tone(1760,.12,.12,'triangle');tone(2349,.4,.14,'triangle',0,.09);hiss(.06,.1,5000,1,'bandpass',.01,.02)},tip(){tone(2093,.1,.08,'triangle');tone(2637,.25,.09,'triangle',0,.07)},
  pop(){tone(1900,1,.18);tone(3800,.6,.06);hiss(.07,.35,800)},crack(){hiss(.05,.3,2600);hiss(.6,.14,4200,.6,'highpass',.05,.08)},burn(){for(let i=0;i<3;i++)tone(980,.14,.13,'square',0,i*.22)},
@@ -58,5 +58,10 @@ const SND={done(){for(const [i,f] of[[0,523],[1,659],[2,784],[3,1046]])tone(f,.5
  rest(){[523,659,784,1047,1319,1568].forEach((f,i)=>{tone(f,1.4,.07,'sine',0,i*.13);tone(f*2,.9,.025,'sine',0,i*.13)});hiss(1.6,.03,6000,.5,'highpass',.6)},
  talk(p){const b=p||180;for(let i=0;i<5;i++)tone(b*(1+R01()*.35),.075,.05,'triangle',b*(.9+R01()*.3),i*.09)},cardoor(){tone(85,.16,.4,'sine',55);hiss(.08,.25,500,.7,'lowpass')},horn(){tone(392,.3,.08,'square');tone(494,.3,.07,'square')},
  day(){[392,494,587,784].forEach((f,i)=>tone(f,.8,.08,'triangle',0,i*.16))},stamp(){tone(130,.1,.3,'sine',80);hiss(.04,.2,800)}};
-window.__sfx=(n,o,arg)=>{if(!AC||!SND[n])return;let p=null;if(o){if(o.isObject3D){const v=o.getWorldPosition(new THREE.Vector3());p=panr(v.x,v.y,v.z)}else if(Array.isArray(o))p=panr(...o)}
+/* 同じ音の重なりと、遠くの小さな物音は鳴らさない */
+const lastS={};window.__sfx=(n,o,arg)=>{if(!AC||!SND[n])return;{const t=AC.currentTime;if(t-(lastS[n]??-9)<({foot:.3,door:.35}[n]||.05))return;const v=o?.isObject3D?o.getWorldPosition(new THREE.Vector3()):Array.isArray(o)?{x:o[0],y:o[1],z:o[2]}:null,R={foot:5,door:8,switch:8,put:7,pick:7,cloth:7,dish:8,drawer:7,fridge:7,water:8,bag:7,talk:9}[n];if(v&&R&&(Math.hypot(v.x-cam.position.x,v.z-cam.position.z)>R||Math.abs(v.y-cam.position.y)>2.6))return;lastS[n]=t}let p=null;if(o){if(o.isObject3D){const v=o.getWorldPosition(new THREE.Vector3());p=panr(v.x,v.y,v.z)}else if(Array.isArray(o))p=panr(...o)}
  const far=/^(whisper|breath|growl|shriek|laugh|slam|moan|spook|creak|knock|shade|scream|rest|thunder|sting)$/.test(n);if(p){p.connect(master);if(far)p.connect(amb.rev);OUT=p}else if(far){OUT=AC.createGain();OUT.connect(master);OUT.connect(amb.rev)}else OUT=master;try{SND[n](arg)}catch(e){}OUT=master;if(p)setTimeout(()=>p.disconnect(),6000)};
+window.__amb=amb;
+/* 画面を離れている間は、鳴っている途中の音もすべて止める */
+document.addEventListener('visibilitychange',()=>{if(AC)document.hidden?AC.suspend():AC.resume()});
+let AMB_ON=true;try{AMB_ON=localStorage.getItem('mh_amb')!=='0'}catch(e){}

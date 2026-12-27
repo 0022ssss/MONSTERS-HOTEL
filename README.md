@@ -7,6 +7,7 @@
 |---|---|
 | `motel/src` | ランク1 モーテル |
 | `inn/src` | ランク2 宿屋 |
+| `server.cjs` `render.yaml` | 協力プレー用サーバーと設定 |
 | `build.py` | `src` をまとめて `dist` を作る |
 | `dist/index.html` | ゲーム本体（モーテルから開始） |
 | `dist/inn.html` `dist/inn.js` | ランクアップ後に読み込む宿屋 |
@@ -21,4 +22,15 @@ python3 -m http.server -d dist
 
 ブラウザで http://localhost:8000 を開きます。`index.html` を直接開くと、宿屋への移動が動きません。
 
-友達との協力プレーは Claude のアーティファクトの機能を使っているため、Claude 上のページでだけ動きます。
+`python3 -m http.server` では1人とBOTだけで遊べます。友達との協力プレーには、下のサーバーか Claude 上のページを使います。
+
+## 協力プレー用サーバー（Render）
+
+`server.cjs` が `dist` を配信し、友達同士の通信を中継します。`render.yaml` が Render の設定です。
+
+```
+npm ci
+npm start
+```
+
+`src` を変えたら `python3 build.py` で `dist` を作り直してからコミットします。サーバーは `dist` の通信部分を読み替えて使うため、`src/*_net.js` を変えたときは協力プレーも確かめてください。
