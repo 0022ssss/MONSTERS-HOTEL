@@ -3,6 +3,10 @@
    共通の流れ: 前兆 → 出現 → 予兆(目が赤く光る) → 攻撃 → 隙
    前兆のうちに除霊具を当てれば、出現そのものを防げる
    ============================================================ */
+/* 退治したときのチップ。手ごわい霊ほど高い */
+const TIPS={slime:20,polter:25,obake:30,spark:30,crawl:35,shadow:40,doppel:45};
+const tipK=k=>TIPS[k]+2*(LV()-1);
+const tipOf=g=>g.mini?4:tipK(g.k)+(g.rg?10:0);
 const GH={polter:{n:'ポルターガイスト',hp:5.5,c:0x5ad0ff,t:'客室の物に取り憑く。探知機で見つけ、除霊装置で引きずり出す'},shadow:{n:'シャドウ',hp:6.5,c:0x8a5cff,t:'暗い廊下をさまよう影。除霊ライトを当て続ける'},spark:{n:'スパーク',hp:5.5,c:0xffd24a,t:'ブレーカーに入り、全館を停電させる'},obake:{n:'おばけ',hp:4.5,c:0xc8d4ff,t:'目を離すと近づく。懐中電灯で固めて、除霊装置で吸う'},slime:{n:'スライム',hp:4,c:0x7dff5a,t:'浴室から這い出る。清めの塩が効く'},doppel:{n:'ドッペルゲンガー',hp:5,c:0xff7a9a,t:'宿泊客に化ける。鍵の番号が違い、鏡に映らない。ライトを当てると正体を現す'},crawl:{n:'クローラー',hp:5.5,c:0xb0a0ff,t:'天井を這う。足音をたよりに見上げ、除霊ライトを当てる'}};
 const POSS=['Chair_Desk','TV','StandLight_1','TrashCan','Dresser','Table','MiniFridge'];
 const possObj=(i,n)=>N(RID(i)+'_'+n);
@@ -10,7 +14,9 @@ const RCX=i=>RXL(i,3.3),RCZ=-15.0;
 const ELEC=[-22.1,-13.8];
 const inElec=a=>a.x>-24&&a.x<-20.4&&a.z>-17.3&&a.z<-10.7&&(a.y||0)<2.6;
 const nearGuest=(p,d)=>Object.values(S.guests).filter(g=>!g.hid&&!g.flee&&sameF(g,p)&&Math.hypot(g.x-p.x,g.z-p.z)<d);
-const DIFF=()=>(S.day===1?.55:S.day===2?.8:Math.min(1.35,1+(S.day-3)*.045))*(S.evt('moon')?1.25:1);
+/* 難易度。1日ごとに1つ上がり、10で頭打ち */
+const LV=()=>clamp(S.day,1,10),LK=()=>(LV()-1)/9*(actors.length<=2?.75:1);
+const DIFF=()=>([.55,.75,.9][S.day-1]||.9+(LV()-3)*.075)*(S.evt('moon')?1.25:1);
 const crewK=()=>1+.3*(actors.length-1);
 const farSpot=o=>o.map(s=>({s,d:Math.min(99,...actors.map(a=>Math.hypot(a.x-s[0],a.z-s[1])+Math.abs(a.y-s[2])*3))})).sort((a,b)=>b.d-a.d)[RI(0,Math.min(1,o.length-1))].s;
 const CORR=[[-22,-9.6,FA],[14.3,-9.6,FA],[-14.6,-9.6,FB],[14.3,-9.6,FB]];
@@ -20,7 +26,7 @@ function omen(k,room=-1){let x=0,y=FA+1.2,z=0;if(room>=0){x=RCX(room);z=RCZ;y=RY
 const omPlace=o=>o.room>=0?RNO(o.room)+'号室':o.k==='spark'?'設備室':(o.y>3?'2階':'1階')+'の廊下';
 function omensTick(dt){for(let i=S.omens.length-1;i>=0;i--){const o=S.omens[i];o.t-=dt;o.lit=Math.max(0,(o.lit||0)-dt*3);if((o.s-=dt)<=0){o.s=RR(2.2,3.6);const p=[+o.x.toFixed(1),+o.y.toFixed(1),+o.z.toFixed(1)];fx({polter:PICK(['knock','creak']),shadow:'whisper',spark:'zap',obake:PICK(['whisper','moan']),slime:PICK(['blob','water']),doppel:PICK(['step','whisper']),crawl:'thump'}[o.k],p);fx('!omen',p,o.k);if(o.room>=0){S.rooms[o.room].flick=1;o.fl=.7}if(o.k==='spark')S.flickAll=.5}
   if(o.fl>0&&(o.fl-=dt)<=0&&o.room>=0)S.rooms[o.room].flick=0;
-  if(o.p>=1){S.omens.splice(i,1);if(o.room>=0)S.rooms[o.room].flick=0;fx('rest',[o.x,o.y,o.z]);fx('!soul',[o.x,o.y,o.z],o.k);money(8,[o.x,o.y,o.z],'tip');rate('safe',5,.06);S.today.ghosts++;S.total.ghosts++;note(`前兆のうちに祓った（${GH[o.k].n}）`,'good');S.dex[o.k]=1;continue}
+  if(o.p>=1){S.omens.splice(i,1);if(o.room>=0)S.rooms[o.room].flick=0;fx('rest',[o.x,o.y,o.z]);fx('!soul',[o.x,o.y,o.z],o.k);money(12,[o.x,o.y,o.z],'tip');rate('safe',5,.06);S.today.ghosts++;S.total.ghosts++;note(`前兆のうちに祓った（${GH[o.k].n}）`,'good');S.dex[o.k]=1;continue}
   if(o.t<=0){S.omens.splice(i,1);if(o.room>=0)S.rooms[o.room].flick=0;spawnGhost(o.k,o.room,{ox:o.x,oz:o.z,oy:o.y})}}}
 function spawnGhost(k,room,o={}){const id='x'+uid(),D=GH[k];const hp=k==='slime'?(o.mini?1:D.hp):+(D.hp*DIFF()*crewK()).toFixed(1);const g={id,k,room:room??-1,x:0,y:FA+1.1,z:0,yaw:0,st:'in',hp,mx:hp,t:0,mark:0,lit:0,a:0,n:0,cs:'roam',ct:0,cd:RR(2,4),rg:0,sz:1,...o};S.dex[k]=1;
  if(k==='polter'){g.obj=PICK(POSS.filter(n=>possObj(room,n)&&!S.rooms[room].fallen[n]));const p=possObj(room,g.obj).getWorldPosition(new THREE.Vector3());g.x=p.x;g.z=p.z;g.y=RY(room)+.6;g.st='hide'}
@@ -34,13 +40,13 @@ function spawnGhost(k,room,o={}){const id='x'+uid(),D=GH[k];const hp=k==='slime'
  S.ghosts[id]=g;g.born=T;return g}
 const CEILY=g=>g.fl?F2.ce-.05:F1.ce-.05;
 function banish(g,a){g.st='bye';g.t=0;const y=g.y+(g.k==='shadow'||g.k==='doppel'?1.1:0);fx('rest',at3(g.x,g.z,y));fx('!soul',at3(g.x,g.z,y),g.k);if(g.k==='slime'&&!g.mini&&S.day>1){for(const s of[-1,1]){const m=spawnGhost('slime',g.room,{mini:1});m.x=g.x+s*.35;m.z=g.z;m.y=RY(g.room);m.cd=1.4}note('分裂した！','bad');return}
- S.today.ghosts++;S.total.ghosts++;money((g.mini?RI(3,5):RI(12,19)+(g.rg?4:0))*(S.evt('moon')?2:1),at3(g.x,g.z,y),'tip');if(!g.mini)note(`${GH[g.k].n}を成仏させた`,'good');rate('safe',4.8,g.mini?.03:.08);for(const q of nearGuest(g,9)){q.fear=Math.max(0,q.fear-18);q.sat.safe+=.5}if(g.k==='shadow'||g.k==='crawl')S.lampOff={};if(g.room>=0){S.rooms[g.room].flick=0;if(S.rooms[g.room].tv===2&&S.rooms[g.room].tvok)S.rooms[g.room].tv=0}}
+ S.today.ghosts++;S.total.ghosts++;money(tipOf(g)*(S.evt('moon')?2:1),at3(g.x,g.z,y),'tip');if(!g.mini)fx('!done',null,[`${GH[g.k].n}を退治した`,`チップ $${tipOf(g)*(S.evt('moon')?2:1)}`+(g.rg?'（強敵ボーナス込み）':'')]);rate('safe',4.8,g.mini?.03:.08);for(const q of nearGuest(g,9)){q.fear=Math.max(0,q.fear-18);q.sat.safe+=.5}if(g.k==='shadow'||g.k==='crawl')S.lampOff={};if(g.room>=0){S.rooms[g.room].flick=0;if(S.rooms[g.room].tv===2&&S.rooms[g.room].tvok)S.rooms[g.room].tv=0}}
 const flyTo=(g,x,y,z,v,dt)=>{const dx=x-g.x,dy=y-g.y,dz=z-g.z,d=Math.hypot(dx,dy,dz)||1,s=Math.min(d,v*dt);g.x+=dx/d*s;g.y+=dy/d*s;g.z+=dz/d*s;if(d>.05)g.yaw=angTo(g.yaw,Math.atan2(dx,dz),dt*6);return d};
 const inRoom=(g,x,z)=>[clamp(x,ROOMS_[g.room].x+.45,ROOMS_[g.room].x+RW-.45),clamp(z,-16.6,-13.75)];
 const rSpot=g=>[RXL(g.room,RR(.8,5.6)),RR(-16.3,-13.9)];
 /* ---------- スタッフへの攻撃 ---------- */
 const alive=a=>!(a.down>T);
-function hurt(a,n,g,kx=0,kz=0){if(!alive(a)||a.inv>T)return false;a.inv=T+2;a.lastHurt=T;a.hp=Math.max(0,(a.hp??100)-n*(S.day===1?.45:.62)*(a.kind==='bot'?.6:1));const args=[g.k,+kx.toFixed(2),+kz.toFixed(2),Math.round(a.hp)];a.kind==='local'?fxPlay('!hurt',null,args):NET.fxTo(a.id,'!hurt',0,args);fx('hit',at3(a.x,a.z,a.y+1.4));
+function hurt(a,n,g,kx=0,kz=0){if(!alive(a)||a.inv>T)return false;a.inv=T+2;a.lastHurt=T;a.hp=Math.max(0,(a.hp??100)-n*(.45+.33*LK())*(a.kind==='bot'?.6:1));const args=[g.k,+kx.toFixed(2),+kz.toFixed(2),Math.round(a.hp)];a.kind==='local'?fxPlay('!hurt',null,args):NET.fxTo(a.id,'!hurt',0,args);fx('hit',at3(a.x,a.z,a.y+1.4));
  if(a.hp<=0){a.down=T+6;a.hp=45;a.inv=T+9;if(a.kind!=='bot')for(let i=0;i<2&&a.held;i++)putDown(a,a.x,a.y,a.z,0);dropCart(a);S.money=Math.max(0,S.money-10);g.hp=Math.min(g.mx,g.hp+g.mx*.2);g.cs='roam';g.cd=4;note(`${a===ME?'気を失った':a.name+'が気を失った'}……（治療費 -$10）`,'bad')}return true}
 function actorsTick(dt){for(const a of actors){a.hp??=100;if(a.hp<100&&T-(a.lastHurt||-9)>3.5&&alive(a))a.hp=Math.min(100,a.hp+dt*8);if(a.use&&!a._u)a.press=T;a._u=a.use;if(a.torch&&!a._t)a.flash=T;a._t=a.torch;const h=heldOf(a)?.t;const hot=a.use&&(h==='device'||h==='glight')&&!(a.oh>T);a.heat=clamp((a.heat||0)+(hot?dt/(h==='glight'?6+1.3*UP('glight'):6.5):-dt/1.6));if(a.heat>=1&&!(a.oh>T)){a.oh=T+2.3;fx('steam',at3(a.x,a.z,a.y+1.3))}}}
 const foe=(g,r)=>{let b=null,bd=r;const y=g.y;for(const a of actors){if(!alive(a)||Math.abs(a.y+1-y)>2.6)continue;if(g.room>=0&&roomOf(a)!==g.room)continue;const d=Math.hypot(a.x-g.x,a.z-g.z);if(d<bd&&(g.room>=0||!blocked(g.x,a.y+1.4,g.z,a.x,a.y+1.4,a.z,.2))){bd=d;b=a}}return b};
@@ -52,7 +58,7 @@ const SHOTS=[];
 function throwAt(g,a,spread=0){const d=Math.hypot(a.x-g.x,a.z-g.z),t=clamp(d/7.2,.3,.9);const an=Math.atan2(a.x-g.x,a.z-g.z)+spread;const x=g.x+Math.sin(an)*d,z=g.z+Math.cos(an)*d;SHOTS.push({x,z,y:a.y,t,g,n:17,r:.5});fx('!shot',at3(g.x,g.z,g.y+.2),[+x.toFixed(2),+z.toFixed(2),+t.toFixed(2),0,+a.y.toFixed(2)]);fx('whoosh',at3(g.x,g.z,g.y))}
 function shotsTick(dt){for(let i=SHOTS.length-1;i>=0;i--){const s=SHOTS[i];s.t-=dt;if(s.t>0)continue;SHOTS.splice(i,1);fx(s.acid?'blob':'topple',at3(s.x,s.z,s.y+.4));const r=roomAt(s.x,s.z,s.y);if(s.acid){if(r>=0&&S.rooms[r].stains.filter(q=>q.k==='slime').length<6)S.rooms[r].stains.push(mkStain('slime',s.x,s.z))}else if(CHANCE(.22)&&r>=0&&nFree(s.x,s.z,s.y))spawn('shard',s.x,RY(r),s.z,{},{room:r,r:RR(0,6)});for(const a of actors)if(Math.abs(a.y-s.y)<1&&Math.hypot(a.x-s.x,a.z-s.z)<s.r)hurt(a,s.n,s.g,(a.x-s.g.x)*.6,(a.z-s.g.z)*.6)}}
 function ghostsTick(dt){actorsTick(dt);shotsTick(dt);omensTick(dt);for(const id in S.ghosts){const g=S.ghosts[id];g.t+=dt;g.lit=Math.max(0,g.lit-dt*3);if(g.st==='bye'){if(g.t>2.4)delete S.ghosts[id];continue}if(g.hp<=0){banish(g);continue}
-  if(!g.rg&&!g.mini&&g.k!=='doppel'&&(g.hp<g.mx*.35||T-g.born>(S.day===1?999:S.evt('moon')?80:120))){g.rg=1;g.cd=Math.min(g.cd,1.2);fx('shriek',at3(g.x,g.z,g.y));if(g.room>=0)S.rooms[g.room].flick=1}
+  if(!g.rg&&!g.mini&&g.k!=='doppel'&&(g.hp<g.mx*.35||T-g.born>(S.day===1?999:S.evt('moon')?80:130-45*LK()))){g.rg=1;g.cd=Math.min(g.cd,1.2);fx('shriek',at3(g.x,g.z,g.y));if(g.room>=0)S.rooms[g.room].flick=1}
   if(g.k!=='spark'&&S.h>30.2&&T-g.born>30&&g.st!=='fly'&&g.lit<=0&&!foe(g,5)){g.fade=(g.fade||0)+dt;if(g.fade>3){delete S.ghosts[id];if(g.room>=0)S.rooms[g.room].flick=0;S.lampOff={};continue}}
   if(g.cs==='stun'){g.ct-=dt;if(g.ct<=0)g.cs='roam';continue}g.cd-=dt;GAI[g.k](g,dt)}
  if(!S.power){S.genT=(S.genT||0)+dt;S.darkT=(S.darkT||0)+dt;if(S.darkT>80){S.darkT=0;if(S.stock.egg>2){S.stock.egg-=2;note('冷蔵庫が止まり、卵が2つ傷んだ','bad')}}}else S.darkT=0}

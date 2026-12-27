@@ -70,7 +70,7 @@ function* life(g,o){const c=S.cars[g.id];if(c){yield* drive(c,carPath(g.k),13);y
  g.ph='queue';S.queue.push(g.id);let sl=-1,rang=0,w=0;const P=PERS[g.per],pt=P.w*(1+.25*UP('sofa'));
  while(!g.key){const s=Math.min(QS.length-1,S.queue.indexOf(g.id));if(s!==sl){sl=s;yield* walk(g,QS[s][0],QS[s][1],FA,{yaw:QS[s][2]})}
   const dt=yield;w+=dt;if(sl===0&&!rang){rang=1;w=0;g.ph='desk';fx('bell',[-5.85,1.5,-4.5])}if(sl===0&&rang&&!g.talked&&w>17*rang*pt){rang++;fx('bell',[-5.85,1.5,-4.5]);g.sat.serve-=.3;if(rang===3)say(g,g.per==='hasty'?'まだですか！':'すみません、どなたか……。')}
-  if(w>(g.talked?270:165)*Math.max(.7,pt)||S.h>27.5){say(g,'もういいです。別の宿を探します。');S.queue=S.queue.filter(q=>q!==g.id);S.today.fled++;rate('serve',1,.1);pushReview(1,'受付でずっと待たされました。泊まれませんでした。');yield* leave(g);return}}
+  if(w>(g.talked?270:165)*(1.05-.22*LK())*Math.max(.7,pt)||S.h>27.5){say(g,'もういいです。別の宿を探します。');S.queue=S.queue.filter(q=>q!==g.id);S.today.fled++;rate('serve',1,.1);pushReview(1,'受付でずっと待たされました。泊まれませんでした。');yield* leave(g);return}}
  S.queue=S.queue.filter(q=>q!==g.id);g.sat.serve+=w<35*pt?.55:w<70*pt?.2:-.35;g.ph='toroom';yield* wait(1);
  if(g.lug){g.carry=0;const it=spawn('suitcase',g.x+.1,FA,g.z-.75,{room:g.room,c:g.look%5},{r:.2});g.lugId=it.id;g.lugT=T}
  const r=S.rooms[g.room];yield* walk(g,L(g,3.48),-12.0,GY(g));r.lit=1;fx('switch',at3(g.x,g.z,g.y+1));
@@ -158,7 +158,7 @@ function investigate(i,a){const g=guestIn(i);if(!ghBusy()&&CHANCE(S.day===1?0:.3
 /* ---------- 毎フレーム ---------- */
 /* 鳴りっぱなしにしない:30秒で切れる。かけた客の用が済んだり、いなくなったりしたときも切れる */
 let phRef=null,phT=0;function phoneTick(dt){const p=S.phone;if(!p){phRef=null;return}if(p!==phRef){phRef=p;phT=0}phT+=dt;const g=p.g&&S.guests[p.g];if(phT>30||p.g&&(!g||!g.req||g.panic))S.phone=null}
-function guestsTick(dt){phoneTick(dt);for(const id in S.guests){const g=S.guests[id];if(g.sayT>0&&(g.sayT-=dt)<=0)g.say='';if(g.req){g.req.t+=dt;if(g.req.t>165*PERS[g.per].w){g.sat.serve-=.8;g.ev.push('late');if(/bulb|tv|temp/.test(g.req.k))g.sat.equip-=.8;say(g,'もう結構です……。');if(S.phone?.g===id)S.phone=null;if(g.req.k==='rs')g.order=null;g.req=null}}if(g.fear>0&&T-(g.lastScare||0)>9)g.fear=Math.max(0,g.fear-dt*.6);if(!S.power&&g.ph==='stay'&&g.an!=='lie'){g.dk=(g.dk||0)+dt;if(g.dk>10&&!(UP('gen')>2)){g.dk=0;scare(g,6,'dark')}}
+function guestsTick(dt){phoneTick(dt);for(const id in S.guests){const g=S.guests[id];if(g.sayT>0&&(g.sayT-=dt)<=0)g.say='';if(g.req){g.req.t+=dt;if(g.req.t>165*(1.05-.22*LK())*PERS[g.per].w){g.sat.serve-=.8;g.ev.push('late');if(/bulb|tv|temp/.test(g.req.k))g.sat.equip-=.8;say(g,'もう結構です……。');if(S.phone?.g===id)S.phone=null;if(g.req.k==='rs')g.order=null;g.req=null}}if(g.fear>0&&T-(g.lastScare||0)>9)g.fear=Math.max(0,g.fear-dt*.6);if(!S.power&&g.ph==='stay'&&g.an!=='lie'){g.dk=(g.dk||0)+dt;if(g.dk>10&&!(UP('gen')>2)){g.dk=0;scare(g,6,'dark')}}
   try{const r=g.co.next(dt);if(r.done&&S.guests[id]&&!g.fin){g.fin=1}}catch(e){console.error('guest',e);g.co=leave(g)}}}
 /* 見た目 */
 const GV={},CV={};const CARC=[0x7f9a94,0xa8503c,0xc9b27a,0x4a5a7a,0x6b7a52,0x8a8a88];

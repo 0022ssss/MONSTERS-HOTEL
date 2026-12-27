@@ -56,7 +56,7 @@ function* life(g,o){const c=S.cars[g.id];yield* drive(c,carPath(g.k),13);yield* 
  g.ph='queue';S.queue.push(g.id);let sl=-1,rang=0,w=0;
  while(!g.key){const s=Math.min(QS.length-1,S.queue.indexOf(g.id));if(s!==sl){sl=s;yield* walk(g,QS[s][0],QS[s][1],{yaw:PI})}
   const dt=yield;w+=dt;if(sl===0&&!rang){rang=1;w=0;g.ph='desk';fx('bell',at3(-11,-2.86,1.2));}if(sl===0&&rang&&!g.talked&&w>16*rang){rang++;fx('bell',at3(-11,-2.86,1.2));g.sat.serve-=.35}
-  if(w>170&&!g.talked||w>260){say(g,'もういいです。別の宿を探します。');S.queue=S.queue.filter(q=>q!==g.id);S.today.fled++;rate('serve',1,.12);pushReview(1,'受付でずっと待たされました。泊まれませんでした。');yield* leave(g);return}}
+  if(w>180-40*LK()&&!g.talked||w>265-45*LK()){say(g,'もういいです。別の宿を探します。');S.queue=S.queue.filter(q=>q!==g.id);S.today.fled++;rate('serve',1,.12);pushReview(1,'受付でずっと待たされました。泊まれませんでした。');yield* leave(g);return}}
  S.queue=S.queue.filter(q=>q!==g.id);g.sat.serve+=w<35?.6:w<70?.2:-.3;g.ph='toroom';yield* wait(.9);
  if(g.lug){g.carry=0;const it=spawn('suitcase',g.x+.42,FY,g.z+.25,{room:g.room,c:g.look%5});g.lugId=it.id;g.lugT=T}
  const r=S.rooms[g.room];yield* walk(g,L(g,.75),-.95);r.lit=1;fx('switch',at3(g.x,g.z));
@@ -132,7 +132,7 @@ function investigate(i,a){const g=guestIn(i);if(!ghBusy()&&CHANCE(S.day===1?0:.3
 /* ---------- 毎フレーム ---------- */
 /* 鳴りっぱなしにしない:30秒で切れる。かけた客の用が済んだり、いなくなったりしたときも切れる */
 let phRef=null,phT=0;function phoneTick(dt){const p=S.phone;if(!p){phRef=null;return}if(p!==phRef){phRef=p;phT=0}phT+=dt;const g=p.g&&S.guests[p.g];if(phT>30||p.g&&(!g||!g.req||g.panic))S.phone=null}
-function guestsTick(dt){phoneTick(dt);for(const id in S.guests){const g=S.guests[id];if(g.sayT>0&&(g.sayT-=dt)<=0)g.say='';if(g.req){g.req.t+=dt;if(g.req.t>140){g.sat.serve-=.9;g.ev.push('late');if(g.req.k==='bulb'||g.req.k==='tv')g.sat.equip-=1;say(g,'もう結構です……。');if(S.phone?.g===id)S.phone=null;g.req=null}}if(g.fear>0&&T-(g.lastScare||0)>9)g.fear=Math.max(0,g.fear-dt*.55);if(!S.power&&g.inr&&g.ph==='stay'&&g.an!=='lie'){g.dk=(g.dk||0)+dt;if(g.dk>9){g.dk=0;scare(g,6,'dark')}}
+function guestsTick(dt){phoneTick(dt);for(const id in S.guests){const g=S.guests[id];if(g.sayT>0&&(g.sayT-=dt)<=0)g.say='';if(g.req){g.req.t+=dt;if(g.req.t>145-35*LK()){g.sat.serve-=.9;g.ev.push('late');if(g.req.k==='bulb'||g.req.k==='tv')g.sat.equip-=1;say(g,'もう結構です……。');if(S.phone?.g===id)S.phone=null;g.req=null}}if(g.fear>0&&T-(g.lastScare||0)>9)g.fear=Math.max(0,g.fear-dt*.55);if(!S.power&&g.inr&&g.ph==='stay'&&g.an!=='lie'){g.dk=(g.dk||0)+dt;if(g.dk>9){g.dk=0;scare(g,6,'dark')}}
   try{const r=g.co.next(dt);if(r.done&&S.guests[id]&&!g.fin){g.fin=1}}catch(e){console.error('guest',e);g.co=leave(g)}}
  for(const id in S.guests){const g=S.guests[id];g.ry??=RR(-.02,.02)}}
 /* 見た目 */

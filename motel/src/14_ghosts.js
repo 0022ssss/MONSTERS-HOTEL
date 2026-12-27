@@ -5,11 +5,17 @@
    ・除霊装置と除霊ライトは使い続けると過熱する。離して冷ます
    ・体力が半分を切るか、放っておくと激昂(rg)して手が増える
    ============================================================ */
+/* 退治したときのチップ。手ごわい霊ほど高い */
+const TIPS={slime:20,polter:25,obake:30,spark:30,crawl:35,shadow:40,doppel:45};
+const tipK=k=>TIPS[k]+2*(LV()-1);
+const tipOf=g=>g.mini?4:tipK(g.k)+(g.rg?10:0);
 const GH={polter:{n:'ポルターガイスト',t:'物を飛ばす。除霊装置で吸う',hp:6,c:0x5ad0ff},shadow:{n:'シャドウ',t:'長く黒い影。除霊ライトで照らす',hp:7.5,c:0x8a5cff},spark:{n:'スパーク',t:'停電を起こす。除霊装置で吸う',hp:6,c:0xffd24a},obake:{n:'おばけ',t:'すり抜けて迫る。灯りで止めて吸う',hp:5,c:0xc8d4ff},slime:{n:'スライム',t:'床を汚す。塩をまく',hp:4,c:0x7dff5a}};
 const POSS=['Chair_1','TV','StandLight_1','TrashCan','Dresser','Table'];
 const possObj=(i,n)=>N_(RID(i)+'_'+n);
 const nearGuest=(x,z,d)=>Object.values(S.guests).filter(g=>!g.hid&&!g.flee&&Math.hypot(g.x-x,g.z-z)<d);
-const DIFF=()=>S.day===1?.55:S.day===2?.8:Math.min(1.35,1+(S.day-3)*.05);
+/* 難易度。1日ごとに1つ上がり、10で頭打ち */
+const LV=()=>clamp(S.day,1,10),LK=()=>(LV()-1)/9*(actors.length<=2?.75:1);
+const DIFF=()=>[.55,.75,.9][S.day-1]||.9+(LV()-3)*.08;
 const crewK=()=>1+.35*(actors.length-1);
 function spawnGhost(k,room,o={}){(S.dex??={})[k]=1;const id='x'+uid(),D=GH[k];const hp=k==='slime'?(o.mini?1:D.hp):+(D.hp*DIFF()*crewK()).toFixed(1);const g={id,k,room:room??-1,x:0,y:1.1,z:0,yaw:0,st:'in',hp,mx:hp,t:0,mark:0,lit:0,a:0,n:0,cs:'roam',ct:0,cd:RR(2,4),rg:0,sz:1,...o};
  if(k==='polter'){g.obj=PICK(POSS.filter(n=>possObj(room,n)&&!(S.rooms[room].fallen[n])));const p=possObj(room,g.obj).getWorldPosition(new THREE.Vector3());g.x=p.x;g.z=p.z;g.y=FY+.6;g.st='hide'}
@@ -20,12 +26,12 @@ function spawnGhost(k,room,o={}){(S.dex??={})[k]=1;const id='x'+uid(),D=GH[k];co
  if(k==='slime'){g.n=hp;g.sz=o.mini?.5:1}
  S.ghosts[id]=g;g.born=T;return g}
 function banish(g,a){g.st='bye';g.t=0;fx('rest',at3(g.x,g.z,g.y));fx('!soul',at3(g.x,g.z,g.y),g.k);if(g.k==='slime'&&!g.mini&&S.day>1){for(const s of[-1,1]){const m=spawnGhost('slime',g.room,{mini:1});m.x=g.x+s*.35;m.z=g.z;m.y=FY;m.cd=1.4}note('分裂した！','bad');return}
- S.today.ghosts++;S.total.ghosts++;money(g.mini?RI(3,5):RI(10,16)+(g.rg?4:0),g.x,g.z,'tip');if(!g.mini)note(`${GH[g.k].n}を成仏させた`,'good');rate('safe',4.8,g.mini?.03:.09);for(const q of nearGuest(g.x,g.z,8)){q.fear=Math.max(0,q.fear-18);q.sat.safe+=.5}delete S.claims['gh'+g.id];if(g.k==='shadow')S.lampOff={};if(g.room>=0){S.rooms[g.room].flick=0;if(S.rooms[g.room].tv===2&&S.rooms[g.room].tvok)S.rooms[g.room].tv=0}}
+ S.today.ghosts++;S.total.ghosts++;money(tipOf(g),g.x,g.z,'tip');if(!g.mini)fx('!done',null,[`${GH[g.k].n}を退治した`,`チップ $${tipOf(g)}`+(g.rg?'（強敵ボーナス込み）':'')]);rate('safe',4.8,g.mini?.03:.09);for(const q of nearGuest(g.x,g.z,8)){q.fear=Math.max(0,q.fear-18);q.sat.safe+=.5}delete S.claims['gh'+g.id];if(g.k==='shadow')S.lampOff={};if(g.room>=0){S.rooms[g.room].flick=0;if(S.rooms[g.room].tv===2&&S.rooms[g.room].tvok)S.rooms[g.room].tv=0}}
 const flyTo=(g,x,y,z,v,dt)=>{const dx=x-g.x,dy=y-g.y,dz=z-g.z,d=Math.hypot(dx,dy,dz)||1,s=Math.min(d,v*dt);g.x+=dx/d*s;g.y+=dy/d*s;g.z+=dz/d*s;if(d>.05)g.yaw=angTo(g.yaw,Math.atan2(dx,dz),dt*6);return d};
 const inRoom=(g,x,z)=>[clamp(x,g.room*ROOMW+.35,g.room*ROOMW+ROOMW-.35),clamp(z,-5.6,-.5)];
 /* ---------- スタッフへの攻撃 ---------- */
 const alive=a=>!(a.down>T);
-function hurt(a,n,g,kx=0,kz=0){if(!alive(a)||a.inv>T)return false;a.inv=T+2;a.lastHurt=T;a.hp=Math.max(0,(a.hp??100)-n*(S.day===1?.45:.65)*(a.kind==='bot'?.6:1));const args=[g.k,+kx.toFixed(2),+kz.toFixed(2),Math.round(a.hp)];a.kind==='local'?fxPlay('!hurt',null,args):NET.fxTo(a.id,'!hurt',0,args);fx('hit',at3(a.x,a.z,1.4));
+function hurt(a,n,g,kx=0,kz=0){if(!alive(a)||a.inv>T)return false;a.inv=T+2;a.lastHurt=T;a.hp=Math.max(0,(a.hp??100)-n*(.45+.35*LK())*(a.kind==='bot'?.6:1));const args=[g.k,+kx.toFixed(2),+kz.toFixed(2),Math.round(a.hp)];a.kind==='local'?fxPlay('!hurt',null,args):NET.fxTo(a.id,'!hurt',0,args);fx('hit',at3(a.x,a.z,1.4));
  if(a.hp<=0){a.down=T+6;a.hp=45;a.inv=T+9;if(a.kind!=='bot')for(let i=0;i<2&&a.held;i++)putDown(a,a.x,a.y,a.z,0);dropCart(a);S.money=Math.max(0,S.money-10);g.hp=Math.min(g.mx,g.hp+g.mx*.25);g.cs='roam';g.cd=4;note(`${a===ME?'気を失った':a.name+'が気を失った'}……（治療費 -$10）`,'bad')}return true}
 function actorsTick(dt){for(const a of actors){a.hp??=100;if(a.hp<100&&T-(a.lastHurt||-9)>3.5&&alive(a))a.hp=Math.min(100,a.hp+dt*8);if(a.use&&!a._u)a.press=T;a._u=a.use;if(a.torch&&!a._t)a.flash=T;a._t=a.torch;const h=heldOf(a)?.t;const hot=a.use&&(h==='device'||h==='glight')&&!(a.oh>T);a.heat=clamp((a.heat||0)+(hot?dt/(S.upg.glight&&h==='glight'?8:6):-dt/1.6));if(a.heat>=1&&!(a.oh>T)){a.oh=T+2.3;fx('steam',at3(a.x,a.z,1.3))}}}
 /* 狙える相手(同じ部屋か、見通せる距離) */
@@ -37,7 +43,7 @@ const SHOTS=[];
 function throwAt(g,a,spread=0){const d=Math.hypot(a.x-g.x,a.z-g.z),t=clamp(d/7.2,.3,.9);const an=Math.atan2(a.x-g.x,a.z-g.z)+spread;const x=g.x+Math.sin(an)*d,z=g.z+Math.cos(an)*d;SHOTS.push({x,z,t,g,n:17,r:.5});fx('!shot',at3(g.x,g.z,g.y+.2),[+x.toFixed(2),+z.toFixed(2),+t.toFixed(2),0]);fx('whoosh',at3(g.x,g.z))}
 function shotsTick(dt){for(let i=SHOTS.length-1;i>=0;i--){const s=SHOTS[i];s.t-=dt;if(s.t>0)continue;SHOTS.splice(i,1);fx(s.acid?'blob':'topple',at3(s.x,s.z,.4));if(s.acid){const r=roomAt(s.x,s.z);if(r>=0&&S.rooms[r].stains.filter(q=>q.k==='slime').length<7)S.rooms[r].stains.push(mkStain('slime',s.x,s.z))}else if(CHANCE(.22)&&roomAt(s.x,s.z)>=0&&nFree(s.x,s.z))spawn('shard',s.x,FY,s.z,{},{room:roomAt(s.x,s.z),r:RR(0,6)});for(const a of actors)if(Math.hypot(a.x-s.x,a.z-s.z)<s.r)hurt(a,s.n,s.g,(a.x-s.g.x)*.6,(a.z-s.g.z)*.6)}}
 function ghostsTick(dt){actorsTick(dt);shotsTick(dt);for(const id in S.ghosts){const g=S.ghosts[id];g.t+=dt;g.lit=Math.max(0,g.lit-dt*3);if(g.st==='bye'){if(g.t>2.4)delete S.ghosts[id];continue}if(g.hp<=0){banish(g);continue}
-  if(!g.rg&&!g.mini&&(g.hp<g.mx*.35||T-g.born>(S.day===1?999:110))){g.rg=1;g.cd=Math.min(g.cd,1.2);fx('shriek',at3(g.x,g.z,g.y));if(g.room>=0)S.rooms[g.room].flick=1}
+  if(!g.rg&&!g.mini&&(g.hp<g.mx*.35||T-g.born>(S.day===1?999:125-45*LK()))){g.rg=1;g.cd=Math.min(g.cd,1.2);fx('shriek',at3(g.x,g.z,g.y));if(g.room>=0)S.rooms[g.room].flick=1}
   if(g.k!=='spark'&&S.h>30.4&&T-g.born>30&&g.st!=='fly'&&g.lit<=0&&!foe(g,5)){g.fade=(g.fade||0)+dt;if(g.fade>3){delete S.ghosts[id];if(g.room>=0)S.rooms[g.room].flick=0;S.lampOff={};continue}}
   if(g.cs==='stun'){g.ct-=dt;if(g.ct<=0)g.cs='roam';continue}g.cd-=dt;GAI[g.k](g,dt)}
  if(!S.power){S.genT=(S.genT||0)+dt;S.darkT=(S.darkT||0)+dt;if(S.darkT>80){S.darkT=0;if(S.stock.egg>2){S.stock.egg-=2;note('冷蔵庫が止まり、卵が2つ傷んだ','bad')}}}else S.darkT=0}
