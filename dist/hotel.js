@@ -2053,7 +2053,7 @@ const stars=()=>{const r=S.rate;return clamp((r.clean+r.food+r.serve+r.equip+r.s
 const UP=k=>S.upg[k]||0;
 
 /* ---------- 在庫 ---------- */
-const CAP=()=>{const f=[1,1.6,2.3,3][UP('fridge')];const q=n=>Math.round(n*f);return{towel:10,towel2:10,towel3:10,sheet:6,sheet2:7,sheet3:7,pillow:4,pillow2:4,pillow3:4,bag:6,bulb:3,bread:q(8),egg:q(6),bacon:q(6),batter:q(6),veg:q(5),juice:q(6),water:q(5),mug:6,saus:q(6),patty:q(5),potato:q(6),fruit:q(4),ice:q(8),robe:4,amen:6,ptow:18,bar:12}};
+const CAP=()=>{const f=[1,1.6,2.3,3][UP('fridge')];const q=n=>Math.round(n*f);return{towel:10,towel2:10,towel3:10,sheet:6,sheet2:7,sheet3:7,pillow:4,pillow2:4,pillow3:4,bag:6,bulb:3,bread:q(8),egg:q(6),bacon:q(6),batter:q(6),veg:q(5),juice:q(6),water:q(5),mug:6,saus:q(6),ham:q(8),patty:q(5),potato:q(6),fruit:q(4),ice:q(8),robe:4,amen:6,ptow:18,bar:12}};
 Object.assign(S.stock,CAP());
 
 /* ---------- 経路探索:床の高さつきの2層グリッド(1階と2階は階段でつながる) ---------- */
@@ -2495,7 +2495,7 @@ const panQ=c=>{if(c.k!=='cake')return qOf(c.t,COOK[c.k]);if(c.f==null)return qOf
 const pans=()=>[2,3,4,4][UP('stove')],slots_=()=>slotsOven();
 const cookK=()=>UP('stove')>2?1.25:1;
 const STLAB={towel:'タオル',sheet:'清潔なシーツ',pillow:'枕',bag:'ゴミ袋',bulb:'電球',bread:'食パン',egg:'卵',water:'水',juice:'ジュース',mug:'カップ',bacon:'ベーコン',batter:'パンケーキの生地',veg:'野菜'};
-const STIT={mug:'mugE'},sb=t=>t.replace(/[23]$/,''),FRI=/^(egg|water|juice|bacon|veg|saus|patty|fruit)$/;
+const STIT={mug:'mugE'},sb=t=>t.replace(/[23]$/,''),FRI=/^(egg|water|juice|bacon|veg|ham|saus|patty|fruit)$/;
 const cartFree=c=>{for(let i=0;i<8;i++)if(!Object.values(S.items).some(q=>q.at===`c${c}:${i}`))return i;return-1};
 const CARTOK=/^(sheet|towel|pillow|mop|vacuum|bag|bulb|toolbox|water|salt|detector|device|glight|robe|amen|seal)$/;
 const FURN=i=>LUX(i)?['Chair_Desk','TrashCan']:['Chair_Desk','Armchair','TrashCan'];
@@ -2529,7 +2529,7 @@ const ACT={
  coffee:{p(a,n){const c=S.cook.coffee[n],h=heldOf(a);if(h)return h.t==='mugE'&&!c?{e:'カップをセットする'}:null;return c?(c.t>=4?{e:'コーヒーを取る'}:need(S.power?'抽出しています':'停電で止まっている')):null},e(a,n){if(heldOf(a)){consume(a);S.cook.coffee[n]={t:0};fx('coffee',COFP[n])}else{S.cook.coffee[n]=null;give(a,'coffee',{q:2})}}},
  ret:{p(a){const h=heldOf(a);return h?.t==='tray'&&h.d.dirty?{e:'食器を返却口に置く'}:null},e(a){const h=release(a);const n=Object.values(S.items).filter(q=>q.at==='ret').length;Object.assign(h,{x:-16.14,y:FA+.93+n*.035,z:-11.0,r:PI/2,at:'ret',room:null,wt:0});fx('dish',atA(a))}},
  sink:{p(a){const h=heldOf(a);if(h)return h.t==='tray'&&(h.d.dirty||Object.keys(h.d.food||{}).length)?{e:h.d.dirty?'食器を洗う':'料理を片付ける',hold:.8}:null;const n=Object.values(S.items).filter(q=>q.at==='ret').length;return n?{e:`返却された食器をまとめて洗う（${n}）`,hold:1.6}:null},e(a){const h=heldOf(a);const w=t=>{if(t.d.mug||t.d.food?.coffee)S.stock.mug=Math.min(6,S.stock.mug+1);goHome(t)};if(h){release(a);w(h)}else for(const q of Object.values(S.items))if(q.at==='ret')w(q);fx('water',SNKP);fx('dish',SNKP)}},
- bin:{p(a){const h=heldOf(a);return h&&(FK[h.t]||['bread','egg','bacon','batter','veg'].includes(h.t))?{e:'捨てる'}:null},e(a){const h=heldOf(a);if(h.t==='coffee')S.stock.mug=Math.min(6,S.stock.mug+1);consume(a);fx('bag',atA(a))}},
+ bin:{p(a){const h=heldOf(a);return h&&(FK[h.t]||['bread','egg','bacon','batter','veg','ham'].includes(h.t))?{e:'捨てる'}:null},e(a){const h=heldOf(a);if(h.t==='coffee')S.stock.mug=Math.min(6,S.stock.mug+1);consume(a);fx('bag',atA(a))}},
  lug:{p(a,i){const h=heldOf(a);return h?.t==='suitcase'&&h.d.room===+i?{e:'荷物置き場に置く'}:null},e(a,i){i=+i;putDown(a,RXL(i,LGV),RY(i),LGZ,0)}},
  bulb:{p(a,i){const r=S.rooms[i];if(r.bulb)return null;return heldOf(a)?.t==='bulb'?{e:'電球を交換する',hold:1}:need('新しい電球が必要（清掃室の棚）')},e(a,i){i=+i;S.rooms[i].bulb=true;consume(a);fx('bulb',atA(a));solve(i,'bulb',a)}},
  tv:{p(a,i){const r=S.rooms[i];if(!r.tvok)return heldOf(a)?.t==='toolbox'?{e:'テレビを修理する',hold:1.4}:need('修理工具が必要（設備室）');return a.cart?null:{e:'テレビを'+(r.tv?'消す':'つける')}},e(a,i){i=+i;const r=S.rooms[i];if(!r.tvok){r.tvok=true;r.tv=1;fx('fix',atA(a));solve(i,'tv',a)}else{r.tv=r.tv?0:1;fx('tvon',atA(a))}}},
@@ -2557,9 +2557,9 @@ const promptOf=(a,k)=>{const [t,g]=kArg(k),A=ACT[t];if(!A)return null;const p=A.
  if(canFree(a)&&t==='stock'&&SAME.test(g)){const q=free();if(q)return{...q,md:2}}if(p?.e)return p;
  if(a.held2){swapH(a);const q=A.p(a,g);swapH(a);if(q?.e)return{...q,md:1};if(!p&&/^(item|stock)$/.test(t)&&free())return need('両手がふさがっている')}
  else if(canFree(a)){const q=free();if(q)return{...q,md:2}}return p};
-const iaPos=k=>{const e=IA.find(q=>q.k===k);if(!e)return null;const o=Array.isArray(e.o)?e.o[0]:e.o;return o.getWorldPosition(new THREE.Vector3())};
+const iaPos=(k,a)=>{let b=null,bd=1e9;for(const e of IA){if(e.k!==k)continue;for(const o of Array.isArray(e.o)?e.o:[e.o]){const p=o.getWorldPosition(new THREE.Vector3()),d=a?Math.hypot(p.x-a.x,(p.y-(a.y||0)-1.1)*1.5,p.z-a.z):0;if(d<bd){bd=d;b=p}if(!a)return p}}return b};
 /* ホスト側の実行口。距離・階・条件をここで必ず確認する */
-function doAct(a,k,far=3.1){const drw=k.startsWith('guest:')&&S.guests[k.slice(6)]?.drown;if(drw)far=7.5;const p=promptOf(a,k);if(!p||!p.e)return false;const [t,g]=kArg(k);let w=t==='item'?S.items[g]:t==='guest'?S.guests[g]:t==='dop'?S.ghosts[g]:t==='cart'?S.carts[g]:null;if(!w)w=iaPos(k);if(!w||Math.hypot(w.x-a.x,w.z-a.z)>far||!drw&&w.y<a.y-1.1||w.y>a.y+3.05)return false;if(p.md===1){swapH(a);ACT[t].e(a,g);if(a.held)swapH(a)}else if(p.md===2){const h=a.held;a.held=null;ACT[t].e(a,g);if(a.held)a.held2=h;else a.held=h}else ACT[t].e(a,g);normH(a);a.didAct=T;return true}
+function doAct(a,k,far=3.1){const drw=k.startsWith('guest:')&&S.guests[k.slice(6)]?.drown;if(drw)far=7.5;const p=promptOf(a,k);if(!p||!p.e)return false;const [t,g]=kArg(k);let w=t==='item'?S.items[g]:t==='guest'?S.guests[g]:t==='dop'?S.ghosts[g]:t==='cart'?S.carts[g]:null;if(!w)w=iaPos(k,a);if(!w||Math.hypot(w.x-a.x,w.z-a.z)>far||!drw&&w.y<a.y-1.1||w.y>a.y+3.05)return false;if(p.md===1){swapH(a);ACT[t].e(a,g);if(a.held)swapH(a)}else if(p.md===2){const h=a.held;a.held=null;ACT[t].e(a,g);if(a.held)a.held2=h;else a.held=h}else ACT[t].e(a,g);normH(a);a.didAct=T;return true}
 function dropCart(a){if(a.cart){const c=S.carts[a.cart-1];a.cart=0;if(c)c.by=null;fx('put',atA(a))}}
 
 /* ---------- 道具(左クリック長押し) ---------- */
@@ -2612,7 +2612,7 @@ const SHOP=[
  {k:'glight',n:'強力な除霊ライト',c:[260,520,880],d:'除霊が速くなり、過熱しにくい',l:['1.3倍','1.6倍','2倍']},
  {k:'det',n:'高性能霊探知機',c:[200,400,700],d:'探知範囲が広がる。前兆も見つけやすい',l:['18m','25m','全館']}];
 const upSum=()=>SHOP.reduce((n,s)=>n+UP(s.k),0);
-function buy(a,k){const s=SHOP.find(q=>q.k===k);if(!s)return false;const l=UP(k);if(l>=3||S.money<s.c[l])return false;S.money-=s.c[l];S.today.out+=s.c[l];S.upg[k]=l+1;if(k==='fridge'){const c=CAP();for(const q of['egg','bacon','batter','veg','juice','water','bread'])S.stock[q]=c[q]}if(/bed|wall|sofa/.test(k))rate('equip',5,.14);if(k==='carpet')rate('clean',5,.1);if(/cctv|gen|glight|det/.test(k))rate('safe',5,.08);fx('cash',atA(a));fx('!done',null,[`${s.n}　レベル${l+1}`,s.l[l]]);saveGame();return true}
+function buy(a,k){const s=SHOP.find(q=>q.k===k);if(!s)return false;const l=UP(k);if(l>=3||S.money<s.c[l])return false;S.money-=s.c[l];S.today.out+=s.c[l];S.upg[k]=l+1;if(k==='fridge'){const c=CAP();for(const q of['egg','bacon','batter','veg','ham','juice','water','bread'])S.stock[q]=c[q]}if(/bed|wall|sofa/.test(k))rate('equip',5,.14);if(k==='carpet')rate('clean',5,.1);if(/cctv|gen|glight|det/.test(k))rate('safe',5,.08);fx('cash',atA(a));fx('!done',null,[`${s.n}　レベル${l+1}`,s.l[l]]);saveGame();return true}
 /* 宿泊台帳:ここに載っていない「宿泊客」は、客ではない */
 function ledgerText(){const L=RN.map(i=>{const r=S.rooms[i],g=guestIn(i);return `${RNO(i)}　`+(g?`${g.name}　${PERS[g.per].n}`:r.st==='dirty'?'（清掃待ち）':'空室')});return[`宿泊台帳　DAY ${S.day}`,L.join('\n')+'\n\n同じ顔の人物を二度見かけたら、台帳の部屋番号と、手に持った鍵を確かめること。']}
 
@@ -2624,7 +2624,7 @@ const RV=[];const RM={carts:[]};let upgSeen='';
 const dirtyMat=(()=>{const m=patch(new THREE.MeshStandardMaterial({name:'M_dirtySheet',vertexColors:true,roughness:1,side:THREE.DoubleSide}));m.map=ctex(256,(g,s)=>{fill(g,s,'#e6d8b0');blotch(g,s,9,'140,100,50',.42);blotch(g,s,4,'90,60,30',.4)});return m})();
 const noBlob=o=>{o.traverse(q=>{const i=blobs.findIndex(b=>b.o===q);if(i>=0&&window.__BM){window.__BM.setMatrixAt(i,new THREE.Matrix4().makeScale(0,0,0));window.__BM.instanceMatrix.needsUpdate=true}})};
 const range=(n,c)=>Array.from({length:c},(_,i)=>N(n+(i+1))).filter(Boolean);
-const STK_M={towel:['Linen_Towel_',27],towel2:['Linen2_Towel_',36],sheet:['Linen_Sheet_',18],sheet2:['Linen2_Sheet_',24],pillow:['Linen_Pillow_',6],pillow2:['Linen2_Pillow_',6],bag:['Supply_GarbageBags_',2],bulb:['Supply_BulbBox_',3]};
+const STK_M={towel:['Linen_Towel_',27],towel2:['Linen2_Towel_',36],sheet:['Linen_Sheet_',18],sheet2:['Linen2_Sheet_',24],pillow:['Linen_Pillow_',6],pillow2:['Linen2_Pillow_',6],towel3:['Linen3_Towel_',36],sheet3:['Linen3_Sheet_',24],pillow3:['Linen3_Pillow_',6],bag:['Supply_GarbageBags_',2],bulb:['Supply_BulbBox_',3]};
 function workInit(){
  for(let i=acts.length-1;i>=0;i--){const o=acts[i],n=o.name,u=o.userData.act;if(!u.use||/_Bed(_|$)|_Leaf$|_TV$|Room\d+_Switch$|_BathSwitch$|Reception_(Phone|Computer|GuestBook|CashRegister)|Toaster|CoffeeMachine|Fridge_Door|Laundry_(Washer|Dryer)|_Cart|^Breaker_|Range_Knob|Vending_Machine|Generator|Dishwasher_Door|Dumpster_Lid|^Kitchen_Microwave|_SlidePane$|^Pool_Vending|^Pool_UsedTowelBin|^Pool_Net|^Pool_LifeRing|^Pool_TowelStation|^Machine_PoolFilter|Freezer_Door|^Restaurant_Chafing/.test(n))acts.splice(i,1);else IA.push({k:'old:'+n,o})}
  ACT.old={p(a,n){const o=N(n)?.userData.act;if(!o||a.cart||a.held&&!/Tap|Lamp|Light|Curtain|Sash|^Lift_|^Machine_LiftPanel/.test(n))return null;return{e:typeof o.label==='function'?o.label():o.label}},e(a,n){fx('!old',null,n)}};
@@ -2797,8 +2797,8 @@ ACT.buf={p(a,k){if(a.cart)return null;const h=heldOf(a),b=S.buf[k],n=DISH[k].n;i
   if(h?.t==='juice'||h?.t==='fruitp'){bufAdd(k,BSV(k),3);consume(a);fx(k==='juice'?'water':'dish',atA(a));return}
   const n=bufN(k);S.buf[k]={n:0,q:3,t:0};money(-Math.ceil(n*.5),atA(a),'廃棄');fx('bag',atA(a))}};
 /* まな板:野菜→サラダ 果物→盛り合わせ パン→サンドイッチ 焼いたハンバーグ→ハンバーガー */
-ACT.chop={p(a){const t=heldOf(a)?.t;return t==='veg'?{e:'野菜を切ってサラダにする',hold:1}:t==='fruit'?{e:'果物を切って盛り合わせる',hold:1}:t==='bread'?(S.stock.veg>0?{e:'野菜とハムをはさんでサンドイッチにする',hold:1}:need('野菜の在庫がない')):t==='fpatty'?(heldOf(a).d.q===3?need('焦げている。ゴミ箱へ'):S.stock.bread>0?{e:'パンにはさんでハンバーガーにする',hold:.9}:need('パンの在庫がない')):null},
- e(a){const h=heldOf(a),t=h.t,q=h.d.q??2;consume(a);if(t==='veg')give(a,'salad',{q:2});else if(t==='fruit')give(a,'fruitp',{});else if(t==='bread'){S.stock.veg--;give(a,'sand',{q:2})}else{S.stock.bread--;give(a,'burger',{q})}fx('chop',[-19.6,1.3,-13.65])}};
+ACT.chop={p(a){const t=heldOf(a)?.t;return t==='veg'?{e:'野菜を切ってサラダにする',hold:1}:t==='fruit'?{e:'果物を切って盛り合わせる',hold:1}:t==='bread'||t==='ham'?((t==='ham'?S.stock.bread:S.stock.ham)<=0?need(t==='ham'?'パンの在庫がない':'ハムの在庫がない'):S.stock.veg>0?{e:'パンに野菜とハムをはさんでサンドイッチにする',hold:1}:need('野菜の在庫がない')):t==='fpatty'?(heldOf(a).d.q===3?need('焦げている。ゴミ箱へ'):S.stock.bread>0?{e:'パンにはさんでハンバーガーにする',hold:.9}:need('パンの在庫がない')):null},
+ e(a){const h=heldOf(a),t=h.t,q=h.d.q??2;consume(a);if(t==='veg')give(a,'salad',{q:2});else if(t==='fruit')give(a,'fruitp',{});else if(t==='bread'||t==='ham'){S.stock.veg--;S.stock[t==='ham'?'bread':'ham']--;give(a,'sand',{q:2})}else{S.stock.bread--;give(a,'burger',{q})}fx('chop',[-19.6,1.3,-13.65])}};
 ACT.ice={p(a){return heldOf(a)||a.cart?null:S.stock.ice>0?{e:'アイスクリームを盛る',hold:.7}:need('アイスクリームの在庫なし')},e(a){S.stock.ice--;give(a,'ice',{q:2});fx('dish',atA(a))}};
 {const s=ACT.bin;ACT.bin={p(a,g){const h=heldOf(a);return h&&/^(saus|patty|fpatty|potato|fruit|fruitp)$/.test(h.t)||h?.t==='platter'&&Object.keys(h.d.food||{}).length?{e:'捨てる'}:s.p(a,g)},e(a,g){const h=heldOf(a);if(h.t==='platter'){h.d={};fx('bag',atA(a));return}return s.e(a,g)}}}
 /* 客室の机にトレーを置く */
@@ -3571,7 +3571,7 @@ const rqGate=()=>{const big=actors.length>=3;return ghBusy()||T-ghT<9-4*LK()||rq
 function stockCarts(){S.carts.forEach((c,n)=>{if(c.by)return;Object.assign(c,{x:c.hx,z:c.hz,y:FYS[n],yaw:n?.2:.1});if(n===3)return;const cu=UP('cart')>1?1:0;for(const [t,q] of[['sheet',2+cu],['towel',2+cu],['bag',1]]){let k=Object.values(S.items).filter(i=>i.t===t&&i.at?.startsWith?.(`c${n}:`)).length;while(k++<q){const f=cartFree(n);if(f<0)break;spawn(t,c.x,c.y+.9,c.z,{},{at:`c${n}:${f}`})}}})}
 /* 除霊の道具は、置いた場所にそのまま残す */
 const KEEP=/^(device|glight|salt|detector|seal)$/;
-function newDay(){/* 14:00 */S.got=[];const t=S.today,c=CAP();let cost=10+2*S.today.guests;for(const k of['bread','egg','water','juice','bacon','batter','veg','saus','patty','potato','fruit','ice'])cost+=Math.max(0,c[k]-S.stock[k])*1;for(const k of['towel','towel2','sheet','sheet2','pillow','pillow2','towel3','sheet3','pillow3','bag','bulb','robe','amen'])cost+=Math.max(0,c[k]-S.stock[k])*.5;cost=Math.round(cost);S.money=Math.max(0,S.money-cost);S.today.out+=cost;
+function newDay(){/* 14:00 */S.got=[];const t=S.today,c=CAP();let cost=10+2*S.today.guests;for(const k of['bread','egg','water','juice','bacon','batter','veg','ham','saus','patty','potato','fruit','ice'])cost+=Math.max(0,c[k]-S.stock[k])*1;for(const k of['towel','towel2','sheet','sheet2','pillow','pillow2','towel3','sheet3','pillow3','bag','bulb','robe','amen'])cost+=Math.max(0,c[k]-S.stock[k])*.5;cost=Math.round(cost);S.money=Math.max(0,S.money-cost);S.today.out+=cost;
  S.sum={day:S.day,...t,cost,money:S.money,sn:uid(),evts:S.evts};S.day++;S.h-=24;S.today={inc:0,out:0,guests:0,fled:0,ghosts:0,rev:[]};Object.assign(S.stock,c);S.lin={s:0,w:0};
  for(const it of Object.values(S.items)){if(it.by||/^c\d:/.test(it.at||''))continue;if(KEEP.test(it.t)&&it.at!=='home')continue;if(HOME[it.id]&&!(it.t==='key'&&S.rooms[RN.find(i=>RNO(i)===it.d.n)].guest))goHome(it);else if(!JUNK.test(it.t)&&it.t!=='key')delete S.items[it.id]}
  stockCarts();S.lampOff={};fx('day');planDay();saveGame()}
@@ -3898,7 +3898,7 @@ function dropHere(){if(ME.cart){if(isHost())dropCart(ME);else{NET.send(['g',0,0,
  const r=IT[it.t].pose==='tool'?ME.yaw+PI:ME.yaw;if(isHost())putDown(ME,p.x,p.y,p.z,r);else{const q=[+p.x.toFixed(2),+p.y.toFixed(2),+p.z.toFixed(2),+r.toFixed(2)];NET.send(['g',...q]);NET.predict(()=>putDown(ME,...q))}}
 
 /* ---------- 縁取りと手元の描画 ---------- */
-function outlineK(k){for(const o of outl)o.layers.disable(5);outl=[];if(!k)return;const e=IA.find(q=>q.k===k);if(!e)return;const os=Array.isArray(e.o)?e.o:[e.o];let n=0;for(const o of os)if(visUp(o)&&n++<14)o.traverse(m=>{if(m.isMesh&&m.visible&&m.name!=='HitBox'){m.layers.enable(5);outl.push(m)}})}
+function outlineK(k){for(const o of outl)o.layers.disable(5);outl=[];if(!k)return;let e=null,ed_=1e9;for(const q of IA)if(q.k===k){const d=(Array.isArray(q.o)?q.o[0]:q.o).getWorldPosition(_v).distanceTo(cam.position);if(d<ed_){ed_=d;e=q}}if(!e)return;const os=Array.isArray(e.o)?e.o:[e.o];let n=0;for(const o of os)if(visUp(o)&&n++<14)o.traverse(m=>{if(m.isMesh&&m.visible&&m.name!=='HitBox'){m.layers.enable(5);outl.push(m)}})}
 /* 縁取りは、選んでいる物だけの一覧を描く(以前は建物全体をたどり直していた) */const outS=new THREE.Scene();outS.matrixWorldAutoUpdate=false;outS.overrideMaterial=maskMat;
 function passes(){const at_=renderer.autoClear;if(outl.length){cam.layers.set(5);outS.children=outl;const cc=renderer.getClearColor(new THREE.Color()),ca=renderer.getClearAlpha();renderer.setClearColor(0,1);renderer.setRenderTarget(mask);renderer.clear();renderer.autoClear=false;renderer.render(outS,cam);renderer.setRenderTarget(null);renderer.setClearColor(cc,ca);renderer.render(fsS,fsC)}
  if(!free){renderer.autoClear=false;renderer.clearDepth();cam.layers.set(6);const fv=cam.fov;cam.fov=70;cam.updateProjectionMatrix();const ti=torch.intensity;torch.intensity=Math.min(ti,.7);hero.shadow.needsUpdate=false;const f=scene.fog.density;scene.fog.density=0;root.visible=false;renderer.render(scene,cam);root.visible=true;scene.fog.density=f;torch.intensity=ti;cam.fov=fv;cam.updateProjectionMatrix()}camMain();renderer.autoClear=at_}
@@ -4615,8 +4615,8 @@ function qKitchen(){const F=FIX.fridge;
    doors:[['LL',(w/2-.01)/2,0,w/2-.01,.78,-1.75,-.001,[-.24,.06],fz?9:2],['RL',-(w/2-.01)/2,0,w/2-.01,.78,1.75,-.001,[-.24,.06],fz?9:3],['LU',(w/2-.01)/2,0,w/2-.01,.82,-1.75,-.001,[-.26,.1],fz?9:0],['RU',-(w/2-.01)/2,0,w/2-.01,.82,1.75,-.001,[-.26,.1],fz?9:5]]});
   const U_=qUnit('Kitchen_Fridge',mkO(w,0,0xb8b5aa,'fridge')),add=(U2,G_,k,...a)=>{if(G_)U2.L.push(qRow(G_,k,...a))},x0=-w/2+.1,x1=w/2-.1;
   /* 棚ごとに場所を分ける(下から:卵・果物/飲み物/肉・野菜/加工品) */const R4=3===4;
-  if(R4){add(U_,F.juice,'juice',x0,x0+.27,-.2,.2,.09,.11,12);add(U_,F.water,'water',-.12,.1,-.2,.2,.09,.11,12);add(U_,F.milk,'milk',.24,x1,-.15,.2,.085,.12,9);add(U_,F.bacon,'bacon',x0+.02,x0+.18,-.1,.18,.16,.1,6);add(U_,F.beef,'beef',-.16,.02,-.06,.16,.18,.2,4);add(U_,F.veg,'veg',.24,x1,-.06,.16,.2,.2,4);add(U_,F.saus,'saus',x0+.02,x0+.28,-.1,.18,.13,.13,9);add(U_,F.patty,'patty',-.08,.16,-.1,.18,.12,.13,9);add(U_,F.cheese,'cheese',.33,x1,-.05,.17,.15,.18,4)}
-  else{add(U_,F.juice,'juice',x0,-.1,-.2,.2,.09,.11,14);add(U_,F.water,'water',.08,x1,-.2,.2,.09,.11,14);add(U_,F.bacon,'bacon',x0+.02,-.1,-.12,.18,.17,.1,9);add(U_,F.veg,'veg',.12,x1,-.06,.16,.19,.2,6);add(U_,F.saus,'saus',x0+.02,-.1,-.1,.18,.13,.13,9);add(U_,F.patty,'patty',.1,x1,-.1,.18,.12,.13,9)}
+  if(R4){add(U_,F.juice,'juice',x0,x0+.27,-.2,.2,.09,.11,12);add(U_,F.water,'water',-.12,.1,-.2,.2,.09,.11,12);add(U_,F.milk,'milk',.24,x1,-.15,.2,.085,.12,9);add(U_,F.bacon,'bacon',x0+.02,x0+.18,-.1,.18,.16,.1,6);add(U_,F.beef,'beef',-.16,.02,-.06,.16,.18,.2,4);add(U_,F.veg,'veg',.24,x1,-.06,.16,.2,.2,4);add(U_,F.saus,'saus',x0+.02,x0+.28,-.1,.18,.13,.13,9);add(U_,F.patty,'patty',-.1,.03,-.1,.18,.12,.13,9);add(U_,F.cheese,'cheese',.33,x1,-.05,.17,.15,.18,4)}
+  else{add(U_,F.juice,'juice',x0,-.1,-.2,.2,.09,.11,14);add(U_,F.water,'water',.08,x1,-.2,.2,.09,.11,14);add(U_,F.bacon,'bacon',x0+.02,-.1,-.12,.18,.17,.1,9);add(U_,F.veg,'veg',.12,x1,-.06,.16,.19,.2,6);add(U_,F.saus,'saus',x0+.02,-.1,-.1,.18,.13,.13,9);add(U_,F.patty,'patty',.12,x1,-.1,.18,.12,.13,9)}
   add(U_,F.fruit,'fruit',.12,x1,-.02,.18,.16,.2,6);if(F.egg){F.egg.position.set(-.26,.46,0);F.egg.children[0].scale.z=2.6;F.egg.children[0].position.z=.115;add(U_,F.egg,'egg',-.215,.22,.03,.2,.054,.068,27,1)}
   const fw=3===3?1.0:1.2,Fz=N('Kitchen_Freezer')?qUnit('Kitchen_Freezer',mkO(fw,1,3===4?0xb8b5aa:0xc4c8c6,'freezer')):null;
   if(Fz){for(let i=IA.length-1;i>=0;i--)if([].concat(IA[i].o).some(o=>Fz.D.includes(o))&&IA[i].k!=='freezer')IA.splice(i,1);if(!IA.some(e=>e.k==='freezer'))ia('freezer',...Fz.D);const q0=-fw/2+.11,q1=fw/2-.11,Z=FIX.freezer;
@@ -4741,6 +4741,20 @@ const QDS=['trig','ndl','fan','lock','l1','l2','l3','rim','jar'];
 {const TR=new Set(),alive_=o=>{for(let p=o;p;p=p.parent)if(p===scene)return true;return false},add=o=>{if(o?.isObject3D)TR.add(o)};let t=0;
  const f=itemsView;itemsView=function(dt,me){f(dt,me);add(vm.o);add(vm2.o);if((t-=dt)>0)return;t=1.5;for(const o of TR)if(!alive_(o)){TR.delete(o);o.traverse(m=>{if(m.geometry&&!m.userData.bt)m.geometry.dispose();if(m.isInstancedMesh)m.dispose()})}
   for(const k in XV){add(XV[k].g);add(XV[k].h)}for(const k in IV)add(IV[k].o);if(typeof GV!=='undefined')for(const k in GV)add(GV[k].g);for(const V of MWV)for(const c of V.slot_.children)add(c);for(let n=0;n<4;n++)for(const c of RM['pan'+n]?.g?.children||[])add(c);for(const p of qPut)add(p.o);add(QPV.o)}}
+
+/* ============================================================
+   共通65 SUPPLY — ランク3・4:ハム / ランク3:2階・3階のリネン庫にゴミ袋・バスローブ・アメニティ
+   ============================================================ */
+if(3>2){IT.ham={...IT.bacon,lab:'ハム',mk:()=>mb('ham',b=>{b.cyl('satin',0xf6ecdc,.062,.062,.005,[0,.003,0],{seg:16});for(let i=0;i<4;i++){const x=-.021+i*.014;b.cyl('satin',0xe8a0a0,.042,.042,.006,[x,.012+i*.005,0],{seg:16,r:[0,0,-.16]}).cyl('satin',0xf4c4c0,.034,.034,.0066,[x,.0125+i*.005,0],{seg:16,r:[0,0,-.16]})}})};QHO.ham=QHO.fegg;STLAB.ham='ハム';S.stock.ham??=CAP().ham;
+ /* 冷蔵庫:ソーセージとハンバーグの間 */const U0=QFR.find(u=>u.key==='fridge'),g=G('Fridge_Ham');{const o=IT.ham.mk();o.position.y=1.515;g.add(o)}U0.g.add(g);FIX.fridge.ham=g;const w=3===3?1.1:1.2;U0.L.push(qRow(g,'ham',3===3?-.035:.185,3===3?-.035:.185,-.1,.18,.12,.13,3));ia('stock:ham',g);g.visible=false}
+{const f=simTick;simTick=function(dt){if(3>2&&!isFinite(S.stock.ham))S.stock.ham=CAP().ham;f(dt)}}
+const QSP=[];if(3===3){
+ /* 大皿と重なっていた卵のケースは、同じ台の下の段へ */{const e=N('Kitchen_EggCrate');qUnb(e);e.position.y-=.62;e.position.x+=.12}
+ for(const [n,x,z,F] of[['Linen2',1.95,-.45,FB],['Linen3',-1.45,-4.45,FC]]){for(const i of[3,4,5,6])qGone(N(n+'_Blanket_'+i));const y1=N(n+'_Blanket_3').getWorldPosition(qV()).y,y2=N(n+'_Blanket_5').getWorldPosition(qV()).y,c=zones[n].i,bags=[],R=[],A=[],put=(o,X,y,Z,r)=>{o.position.set(X,y,Z);o.rotation.y=r;o.traverse(m=>{m.userData.fx=true});c.add(o);return o};
+  for(let i=0;i<4;i++){const b=mb('BagBox',k=>k.box('satin',0x2c3a34,[.24,.15,.17],[0,.075,0],{ch:.012}).box('matte',0xe8dcc0,[.17,.07,.003],[0,.08,.0865],{ch:0}).box('matte',0x3a3a3e,[.12,.018,.09],[0,.156,0],{ch:.006}));bags.push(put(b,x-.44+i*.29,y1,z,PI))}
+  for(let i=0;i<4;i++){const o=IT.robe.mk();o.scale.setScalar(.8);R.push(put(o,x+.42-(i%2)*.3,y2+Math.floor(i/2)*.09,z,PI))}for(let i=0;i<6;i++){const o=IT.amen.mk();o.scale.setScalar(.8);A.push(put(o,x-.14-(i%3)*.17,y2,z+(i>2?.1:-.09),PI))}
+  ia('stock:bag',...bags);ia('stock:robe',...R);ia('stock:amen',...A);QSP.push(['bag',bags],['robe',R],['amen',A]);const t=plateSign(n+'_Sign2','ゴミ袋・ローブ・アメニティ',1.0,.16,'#7a3a3a');t.position.set(x,F+1.955,z-.24);t.rotation.y=PI;t.traverse(m=>m.userData.fx=true);c.add(t)}
+ root.updateMatrixWorld(true);const f=itemsView;let t=0;itemsView=function(dt,me){f(dt,me);if((t-=dt)>0)return;t=.2;const cp=CAP();for(const [k,L] of QSP){const n=Math.ceil(S.stock[k]/cp[k]*L.length);L.forEach((o,i)=>o.visible=i<n)}}}
 
 /* ============================================================
    BATCH — 動かない物を、部屋と素材ごとに1つの形へまとめて描く。

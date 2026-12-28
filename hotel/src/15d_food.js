@@ -32,8 +32,8 @@ ACT.buf={p(a,k){if(a.cart)return null;const h=heldOf(a),b=S.buf[k],n=DISH[k].n;i
   if(h?.t==='juice'||h?.t==='fruitp'){bufAdd(k,BSV(k),3);consume(a);fx(k==='juice'?'water':'dish',atA(a));return}
   const n=bufN(k);S.buf[k]={n:0,q:3,t:0};money(-Math.ceil(n*.5),atA(a),'廃棄');fx('bag',atA(a))}};
 /* まな板:野菜→サラダ 果物→盛り合わせ パン→サンドイッチ 焼いたハンバーグ→ハンバーガー */
-ACT.chop={p(a){const t=heldOf(a)?.t;return t==='veg'?{e:'野菜を切ってサラダにする',hold:1}:t==='fruit'?{e:'果物を切って盛り合わせる',hold:1}:t==='bread'?(S.stock.veg>0?{e:'野菜とハムをはさんでサンドイッチにする',hold:1}:need('野菜の在庫がない')):t==='fpatty'?(heldOf(a).d.q===3?need('焦げている。ゴミ箱へ'):S.stock.bread>0?{e:'パンにはさんでハンバーガーにする',hold:.9}:need('パンの在庫がない')):null},
- e(a){const h=heldOf(a),t=h.t,q=h.d.q??2;consume(a);if(t==='veg')give(a,'salad',{q:2});else if(t==='fruit')give(a,'fruitp',{});else if(t==='bread'){S.stock.veg--;give(a,'sand',{q:2})}else{S.stock.bread--;give(a,'burger',{q})}fx('chop',[-19.6,1.3,-13.65])}};
+ACT.chop={p(a){const t=heldOf(a)?.t;return t==='veg'?{e:'野菜を切ってサラダにする',hold:1}:t==='fruit'?{e:'果物を切って盛り合わせる',hold:1}:t==='bread'||t==='ham'?((t==='ham'?S.stock.bread:S.stock.ham)<=0?need(t==='ham'?'パンの在庫がない':'ハムの在庫がない'):S.stock.veg>0?{e:'パンに野菜とハムをはさんでサンドイッチにする',hold:1}:need('野菜の在庫がない')):t==='fpatty'?(heldOf(a).d.q===3?need('焦げている。ゴミ箱へ'):S.stock.bread>0?{e:'パンにはさんでハンバーガーにする',hold:.9}:need('パンの在庫がない')):null},
+ e(a){const h=heldOf(a),t=h.t,q=h.d.q??2;consume(a);if(t==='veg')give(a,'salad',{q:2});else if(t==='fruit')give(a,'fruitp',{});else if(t==='bread'||t==='ham'){S.stock.veg--;S.stock[t==='ham'?'bread':'ham']--;give(a,'sand',{q:2})}else{S.stock.bread--;give(a,'burger',{q})}fx('chop',[-19.6,1.3,-13.65])}};
 ACT.ice={p(a){return heldOf(a)||a.cart?null:S.stock.ice>0?{e:'アイスクリームを盛る',hold:.7}:need('アイスクリームの在庫なし')},e(a){S.stock.ice--;give(a,'ice',{q:2});fx('dish',atA(a))}};
 {const s=ACT.bin;ACT.bin={p(a,g){const h=heldOf(a);return h&&/^(saus|patty|fpatty|potato|fruit|fruitp)$/.test(h.t)||h?.t==='platter'&&Object.keys(h.d.food||{}).length?{e:'捨てる'}:s.p(a,g)},e(a,g){const h=heldOf(a);if(h.t==='platter'){h.d={};fx('bag',atA(a));return}return s.e(a,g)}}}
 /* 客室の机にトレーを置く */
