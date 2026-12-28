@@ -25,8 +25,8 @@ function liftSet(v){if(!Array.isArray(v))return;const o=LN.st;[LN.y,LF.f,LN.st,L
 LFfx=(n,l)=>{if(!n)return;const l_=l||LG_,y=l_.s.y+1.2,p=[l_.x,y,-8.4];sfx({ding:'ding',start:'liftgo',close:'liftdoor',alarm:'ring'}[n]||n,p);if(n==='ding')sfx('liftdoor',p)};
 function liftSeen(dt){LV.lit=S.power?1:0;liftView();if(LV.moving!==(LF.st==='move')){LV.moving=LF.st==='move';shadowDirty=true}}
 for(const l of LIFTS){const c=l.call.bind(l);l.call=n=>l===LG_&&LF.lock?false:c(n)}
-/* 回転扉:プレイヤーが近づけば回る(宿泊客は横の扉を使う) */
-let rvS=0;function autoTick(dt){const near=started&&!free&&actors.some(p=>Math.hypot(p.x,p.z+.1)<2.3&&(p.y||0)<1);revolveTick(dt,near);if(near&&rvS<=0&&REVD.v>.5){rvS=1;sfx('revolve',[0,1.4,-.1])}rvS-=dt}
+/* 回転扉:押した分だけ回る(宿泊客は横の扉を使う) */
+let rvS=0;function autoTick(dt){const on=started&&!free,P=on?actors.filter(p=>(p.y||0)<1&&Math.hypot(p.x,p.z+.1)<2).map(p=>p===ME?pl:p):[];if(on&&pl.y<1)revolvePole(pl,dt);const hit=revolveTick(dt,P);if(hit&&rvS<=0&&Math.abs(REVD.v)>.3){rvS=.9;sfx('revolve',[0,1.4,-.1])}rvS-=dt}
 
 /* 乗る。戻り値 true=目的の階に着いた / false=あきらめて階段へ */
 function* ride(g,to,o={}){const f0=flr(g.y)+1;if(f0===to)return true;const st={staff:o.staff,sp:o.sp};
