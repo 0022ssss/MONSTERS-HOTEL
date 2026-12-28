@@ -11,7 +11,7 @@ function roadSign(){const b=new B();b.box('woodraw',0x6b543c,[.12,2.5,.12],[0,1.
  at(g,PINN?15:-21,0,PINN?35.6:19.3,PINN?PI:0);root.add(g);g.updateMatrixWorld(true)}
 /* 建物を離れる:所持金は持っていく。宿泊中の客がいれば、その日の営業はそこで終わる */
 function leaveTo(n){if(!window.__W||window.__W.busy)return;const host=isHost(),role=NET.role,code=role==='solo'?'':NET.code;if(host&&role==='host')fx('!go',null,n);unlockKeys();
- window.__W.go(n,{role,code,nb:actors.filter(a=>a.kind==='bot').length,torch:torchOn,col:'#'+scene.fog.color.getHexString(),night:E.night,leave:()=>{let carry=0;if(host){carry=S.money;S.money=0;if(S.h>18)S.day++;S.today.rev=[];saveGame();S.money=carry}try{NET.room?.leave?.()}catch(e){}NET.role='solo';return carry}}).then(ok=>{if(!ok){toast('道の先を読み込めませんでした。通信を確かめて、もう一度歩いてください','bad');pl.x=RD.sg*(RD.warn-2);roadSeen=0}})}
+ window.__W.go(n,{role,code,nb:actors.filter(a=>a.kind==='bot').length,torch:torchOn,col:'#'+scene.fog.color.getHexString(),night:E.night,leave:()=>{let carry=0;if(host){carry=S.money;S.money=0;if(S.h>18)S.day++;S.today.rev=[];saveGame();recOut(S);S.money=carry}try{NET.room?.leave?.()}catch(e){}NET.role='solo';return carry}}).then(ok=>{if(!ok){toast('道の先を読み込めませんでした。通信を確かめて、もう一度歩いてください','bad');pl.x=RD.sg*(RD.warn-2);roadSeen=0}})}
 const unlockKeys=()=>{mDown=eDown=false};
 function roadTick(){if(!window.__W||!started||mode!=='play'||window.__W.busy)return;const u=pl.x*RD.sg,on=pl.z>RD.z[0]&&pl.z<RD.z[1];if(u<RD.warn-6)roadSeen=0;if(!on||u<RD.warn)return;
  if(!roadSeen){roadSeen=1;if(roadOpen()){window.__W.pre(RD.to);toast(isHost()?`この先は${RD.name}。`+(houseBusy()?'お客様がいるので、進むと今日の営業はここで終わりになります':'そのまま歩いていけます'):`この先は${RD.name}。ホストが向かうと一緒に移動します`)}else toast('この先に2階建ての宿屋がある。フロントのパソコンでランクアップすると、行けるようになる')}

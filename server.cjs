@@ -68,6 +68,8 @@ const assets = new Map([
   ['/', ['text/html',html]], ['/index.html',['text/html',html]],
   ['/inn.html',['text/html',page('inn.html')]],
   ['/inn.js',['text/javascript',page('inn.js','inn')]],
+  ['/hotel.html',['text/html',page('hotel.html')]],
+  ['/hotel.js',['text/javascript',page('hotel.js','hotel')]],
   ['/health',['text/plain','OK']],
   ['/three.js',['text/javascript',read('node_modules/three/build/three.module.min.js')]],
   ['/addons/objects/Reflector.js',['text/javascript',read('node_modules/three/examples/jsm/objects/Reflector.js')]],
@@ -113,7 +115,7 @@ sockets.on('connection',ws=>{
     if(!room){
       const {code,role}=d
       if(typeof code!=='string'||!/^[A-Z]{4}$/.test(code)||!['host','client'].includes(role))return ws.close(4000,'invalid')
-      if(!['motel','inn'].includes(d.stage))return ws.close(4000,'stage')
+      if(!['motel','inn','hotel'].includes(d.stage))return ws.close(4000,'stage')
       const key=d.stage+'-'+code
       const existing=rooms.get(key)
       if(role==='host'){
