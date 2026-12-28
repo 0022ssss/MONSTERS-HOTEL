@@ -2456,7 +2456,7 @@ const guestLook=(n,sw)=>{const o=guestLook0(n);return sw===1?swimLook(o,n):sw===
 const guestLook0=n=>{const L=LOOKS[n%LOOKS.length],r=k=>((n*7919+k*104729)%997)/997;const v=Math.floor(n/LOOKS.length);const o={...L,skin:SKIN[Math.floor(r(1)*SKIN.length)],hair:HAIR[L.old?4:(L.hc+v)%HAIR.length]};if(v){const h=new THREE.Color(L.top).offsetHSL(.11*v,0,.03*(v%3-1)).getHex();if(L.bot===L.top)o.bot=h;o.top=h}return o};
 /* 表情と視線。ex: calm happy angry fear sleep / look: [左右,上下] */
 function faceTick(J,dt,near){J.face.visible=near;if(!near)return;J.bl-=dt;if(J.bl<0)J.bl=J.ex==='sleep'?.1:RR(2,5.5);const bl=J.ex==='sleep'||J.bl<.13;for(const l of J.lids)l.visible=bl;const K=1-Math.exp(-dt*9),A={calm:[0,0,1,1],happy:[-.12,.004,1.5,.9],angry:[.38,-.006,1,.9],fear:[-.34,.008,.75,2.6],talk:[0,.002,1,1]}[J.ex]||[0,0,1,1];J.m=J.m||[0,0,1,1];for(let i=0;i<4;i++)J.m[i]+=(A[i]-J.m[i])*K;J.brow.forEach((b,i)=>{const s=i?1:-1;b.rotation.z=s*J.m[0];b.position.y=.143+J.m[1]});const tk=J.talk>0?(1+Math.abs(Math.sin(T*13))*2.2):1;if(J.talk>0)J.talk-=dt;J.mouth.scale.set(J.m[2],J.m[3]*tk,1);J.mouth.rotation.z=0;for(let i=0;i<2;i++)J.gc=J.gc||[0,0];J.gc[0]+=(clamp(J.gz[0],-1,1)-J.gc[0])*K;J.gc[1]+=(clamp(J.gz[1],-1,1)-J.gc[1])*K;for(const p of J.eyes){p.position.x=J.gc[0]*.0085;p.position.y=J.gc[1]*.005;p.position.z=.0112-Math.abs(J.gc[0])*.0028}}
-const staffLook=n=>({w:'vest',top:0x2c5546,in:[0xf0e6d0,0xe6d8bc,0xe2e6de,0xeedfd0][n%4],hs:['short','side','pony','curl'][n%4],lip:n%4===2?1:0,fat:[1,1.08,.92,1][n%4],s:[1,1.03,.96,1.01][n%4],bot:[0x3a4438,0x3a4252,0x4a3a34,0x40403c][n%4],skin:SKIN[n%6],hair:HAIR[(n*3+1)%7],hc:n,apron:1,short:1,watch:1,bow:[0x9c3a2c,0x35528a,0xc08a3a,0x743f74][n%4],hat:n%4===1?'cap':0,hatC:0x2c5546});
+/* 6人まで見分けられるよう、ベストの色も変える */const VESTC=[0x2c5546,0x2c5546,0x2c5546,0x2c5546,0x5a2f3c,0x2f4468];const staffLook=n=>({w:'vest',top:VESTC[n%6],in:[0xf0e6d0,0xe6d8bc,0xe2e6de,0xeedfd0][n%4],hs:['short','side','pony','curl'][n%4],lip:n%4===2?1:0,fat:[1,1.08,.92,1][n%4],s:[1,1.03,.96,1.01][n%4],bot:[0x3a4438,0x3a4252,0x4a3a34,0x40403c][n%4],skin:SKIN[n%6],hair:HAIR[(n*3+1)%7],hc:n,apron:1,short:1,watch:1,bow:[0x9c3a2c,0x35528a,0xc08a3a,0x743f74,0xd8c27a,0x4f8f86][n%6],hat:n%4===1?'cap':0,hatC:VESTC[n%6]});
 /* 関節角:正の rx は後ろ向き。腿を前へ = 負 */
 const POSE={stand:{aL:[.05,0,.07],aR:[.05,0,-.07],eL:-.12,eR:-.12},
  sit:{y:-.4,tL:-1.5,tR:-1.5,kL:1.5,kR:1.5,aL:[-.55,0,.04],aR:[-.55,0,-.04],eL:-.6,eR:-.6},
@@ -2953,9 +2953,9 @@ const PINN=true;
 const houseBusy=()=>Object.values(S.guests).some(g=>!g.paid&&g.ph!=='leave'&&g.ph!=='drive');
 const unlockKeys=()=>{mDown=eDown=false};
 const roadTick=()=>{};
-/* 建物を離れる:所持金は持っていく。宿泊中の客がいれば、その日の営業はそこで終わる */
+/* 建物を離れる:所持金は持っていく。客・荷物・掃除の途中もそのまま残り、戻ると続きから始まる */
 function leaveTo(n){if(!window.__W||window.__W.busy)return;const host=isHost(),role=NET.role,code=role==='solo'?'':NET.code;if(host&&role==='host')fx('!go',null,n);unlockKeys();
- window.__W.go(n,{role,code,nb:actors.filter(a=>a.kind==='bot').length,torch:torchOn,col:'#'+scene.fog.color.getHexString(),night:E.night,leave:()=>{let carry=0;if(host){carry=S.money;S.money=0;if(S.h>18)S.day++;S.today.rev=[];saveGame();recOut(S);S.money=carry}try{NET.room?.leave?.()}catch(e){}NET.role='solo';return carry}}).then(ok=>{if(!ok)toast('移動先を読み込めませんでした。通信を確かめて、もう一度試してください','bad')})}
+ window.__W.go(n,{role,code,nb:actors.filter(a=>a.kind==='bot').length,torch:torchOn,col:'#'+scene.fog.color.getHexString(),night:E.night,leave:()=>{let carry=0;if(host){carry=S.money;S.money=0;saveGame();recOut(S);S.money=carry}try{NET.room?.leave?.()}catch(e){}NET.role='solo';return carry}}).then(ok=>{if(!ok)toast('移動先を読み込めませんでした。通信を確かめて、もう一度試してください','bad')})}
 /* 着いたとき */
 async function arrive(A){const T0=performance.now(),nap=t=>new Promise(r=>setTimeout(r,t));try{if(A.carry>0)localStorage.setItem('mh_carry',String((+localStorage.getItem('mh_carry')||0)+A.carry))}catch(e){A.keep=A.carry}
  if(A.role==='client'){sel='friend';menu();$('jc').value=A.code;while(!started&&performance.now()-T0<60000){await $('join').onclick();if(!started)await nap(1200)}}
@@ -3524,13 +3524,13 @@ function newGuest(o={}){const ty=o.ty||'tour';const k=PORD.find(k=>!Object.value
  const g={id,look:lk,ty,name:o.name||PICK(NAMES.filter(n=>!Object.values(S.guests).some(q=>q.name===n)&&!S.resv?.includes(n))),sg:o.sg||0,mim:o.mim||0,per,room:-1,ph:'drive',x:-90,z:50.3,y:0,yaw:0,sp:0,an:'stand',hid:1,fear:0,sat:{clean:4.1,food:3.5,serve:4.1,equip:3.9+.12*UP('wall')+.08*UP('sofa'),safe:5},k:k??-1,lug:o.lug||0,carry:0,req:null,say:'',sn:0,talked:0,ev:[],order:null,ask:0,due:o.due??RR(30,31.8),bedAt:per==='owl'?RR(25.6,26.8):RR(22.8,24.2),upAt:RR(29.3,30),outAt:o.outAt??RR(31.0,32.5),want:o.want??null,used:{bed:0,bath:0,pool:0},pace:(old?1.7:per==='hasty'||ty==='biz'?2.25:2.0)*RR(.95,1.06),insp:o.insp||0,dinner:o.dinner??(per==='glut'||ty==='vip'||CHANCE(DINP())?RR(18.4,20.9):0),tot:0,foot:o.foot||0,sw:3,lunch:0};if(!facOn('dinner')&&!o.dinner)g.dinner=0;if(facOn('lunch')&&!g.mim&&CHANCE(.6))g.lunch=RR(15.3,17.2);
  if(!o.foot)S.cars[id]={x:-92,z:50.3,r:0,v:9,k,c:RI(0,5)};S.guests[id]=g;g.co=life(g,o);return g}
 const hallKeep=r=>r.flick=0;
-function* life(g,o){const c=S.cars[g.id];if(c){yield* drive(c,carPath(g.k),13);yield* wait(.8);fx('cardoor',at3(c.x,c.z));g.hid=0;g.x=SX(g.k)-1.36;g.z=SZ(g.k);g.y=0;g.yaw=-PI/2;yield* wait(.6);g.carry=g.lug?1:1;yield* walk(g,SX(g.k)-1.45,SZ(g.k)<20?20.2:30.4,0);fx('pick',at3(g.x,g.z))}else{g.hid=0;g.x=-2.4;g.z=45.5;g.y=0;g.carry=0;yield* walk(g,1.6,9.0,0)}
- g.ph='queue';S.queue.push(g.id);let sl=-1,rang=0,w=0;const P=PERS[g.per],pt=P.w*(1+.2*UP('sofa')+.2*UP('counter')+.12*UP('chand'));
+function* life(g,o){const rz=g.rz||0;g.rz=0;const c=S.cars[g.id];if(rz){}else if(c){yield* drive(c,carPath(g.k),13);yield* wait(.8);fx('cardoor',at3(c.x,c.z));g.hid=0;g.x=SX(g.k)-1.36;g.z=SZ(g.k);g.y=0;g.yaw=-PI/2;yield* wait(.6);g.carry=g.lug?1:1;yield* walk(g,SX(g.k)-1.45,SZ(g.k)<20?20.2:30.4,0);fx('pick',at3(g.x,g.z))}else{g.hid=0;g.x=-2.4;g.z=45.5;g.y=0;g.carry=0;yield* walk(g,1.6,9.0,0)}
+ if(rz<2){g.ph='queue';if(!S.queue.includes(g.id))S.queue.push(g.id)}let sl=-1,rang=0,w=0;const P=PERS[g.per],pt=P.w*(1+.2*UP('sofa')+.2*UP('counter')+.12*UP('chand'));
  while(!g.key){const s=Math.min(QS.length-1,S.queue.indexOf(g.id));if(s!==sl){sl=s;yield* walk(g,QS[s][0],QS[s][1],FA,{yaw:QS[s][2]})}
   const dt=yield;w+=dt;if(sl===0&&!rang){rang=1;w=0;g.ph='desk';fx('bell',BELLP)}if(sl===0&&rang&&!g.talked&&w>17*rang*pt){rang++;fx('bell',BELLP);g.sat.serve-=.3;if(rang===3)say(g,g.per==='hasty'?'まだですか！':'すみません、どなたか……。')}
   if(w>(g.talked?270:165)*(1.05-.22*LK())*Math.max(.7,pt)||S.h>27.5){say(g,'もういいです。別の宿を探します。');S.queue=S.queue.filter(q=>q!==g.id);S.today.fled++;rate('serve',1,.1);pushReview(1,'受付でずっと待たされました。泊まれませんでした。');yield* leave(g);return}}
- S.queue=S.queue.filter(q=>q!==g.id);g.sat.serve+=w<35*pt?.55:w<70*pt?.2:-.35;g.ph='toroom';yield* wait(1);
- if(g.lug){g.carry=0;const it=spawn('suitcase',g.x+.45,FA,g.z+.95,{room:g.room,c:g.look%5},{r:.2});g.lugId=it.id;g.lugT=T}
+ S.queue=S.queue.filter(q=>q!==g.id);if(rz<2){g.sat.serve+=w<35*pt?.55:w<70*pt?.2:-.35;g.ph='toroom';yield* wait(1)}
+ if(g.lug&&rz<2){g.carry=0;const it=spawn('suitcase',g.x+.45,FA,g.z+.95,{room:g.room,c:g.look%5},{r:.2});g.lugId=it.id;g.lugT=T}
  const r=S.rooms[g.room];yield* walk(g,L(g,DV+.1),-12.1,GY(g));r.lit=1;fx('switch',at3(g.x,g.z,g.y+1));
  if(r.stains.length||junkIn(g.room).length){g.sat.clean-=g.per==='neat'?1.6:.8;say(g,'……掃除が行き届いていませんね。')}
  if(g.carry){yield* walk(g,L(g,LGV(g.room)-.75),LGZ,GY(g),{yaw:mirY(g,PI/2)});g.carry=0;const it=spawn('suitcase',L(g,LGV(g.room)),GY(g),LGZ,{room:g.room,c:g.look%5,own:1},{r:0});it.room=g.room;g.own=it.id;fx('put',at3(g.x,g.z,g.y+.3));yield* wait(.8)}
@@ -3557,7 +3557,7 @@ function* meal(g,dinner){yield* standUp(g);if(g.inr)yield* leaveRoom(g);const us
  const [sx,sz]=seatStand(p)||[p.x,p.z];yield* walk(g,sx,sz,FA);if(g.panic)return;g.seat=p.id;yield* sitOn(g,p.x,p.z,FA-.0,p.yaw);g.ph='meal';g.tb=TB(p);
  g.od=pickOrder(g);g.ask=1;g.oT=0;g.nag=0;say(g,dinner?PICK(['食事をお願いします。','お腹が空きました。注文いいですか？']):'おはようございます。注文をお願いします。');yield* await_(g,dinner);yield* standUp(g);if(!dinner)g.ate=1;g.ph='stay'}
 /* 注文を取ってもらい、届いたら食べる(食堂・客室で共通) */
-function* await_(g,dinner){const P=PERS[g.per].w,lim=S.h+(dinner?2.4:9);g.got=null;while(g.ask&&S.h<lim&&S.h<35.4){g.oT+=yield;if(g.panic)break;if(g.oT>40*P&&!g.nag){g.nag=1;say(g,'注文を取りに来ていただけますか？');g.sat.serve-=.4}if(g.oT>95*P)break}
+function* await_(g,dinner){const P=PERS[g.per].w,lim=S.h+(dinner?2.4:9);if(!g.rz)g.got=null;g.rz=0;while(g.ask&&S.h<lim&&S.h<35.4){g.oT+=yield;if(g.panic)break;if(g.oT>40*P&&!g.nag){g.nag=1;say(g,'注文を取りに来ていただけますか？');g.sat.serve-=.4}if(g.oT>95*P)break}
  if(!g.ask){const t0=g.oT;g.oT=0;while(!g.got&&g.oT<130*P&&S.h<35.4){g.oT+=yield;if(g.panic)break;if(g.oT>72*P&&g.nag<2){g.nag=2;say(g,'料理はまだでしょうか……。');g.sat.food-=.4}}}
  const o=g.order;g.ask=0;if(g.got){const f=g.got,v=Object.values(f).map(q=>q-1);g.order=null;g.an='eat';const it=S.items[g.trayId],pf=v.filter(q=>q===2).length,bad=v.filter(q=>q===3).length,raw=v.filter(q=>q===0).length;const avg=v.reduce((a,q)=>a+[-1.5,.2,1,-2][q],0)/v.length,sp=g.oT<55*P?.45:g.oT<95*P?.1:-.4;g.sat.food=clamp(3.9+avg+sp+(g.mqs||0),1,5);g.ev.push(bad?'burnt':raw?'raw':pf===v.length?'yum':'food');say(g,bad?'……焦げていますね。':raw?'これ、まだ生では……？':g.mbad?g.mbad+'……。':pf===v.length?PICK(['完璧な焼き加減！ 最高です。','いい香り。いただきます！']):PICK(['おいしそう。ありがとう。','いただきます。']));
   const pr=Math.round(o.reduce((a,k)=>a+DISH[k].p*(k===S.reco?1.2:1),0));money(pr,atA(g),'food');yield* wait(o.some(k=>/^(steak|stew|fondue|pizza)$/.test(k))?14:8);if(it&&S.items[it.id]){it.d={dirty:1,mug:['coffee','latte','choco'].filter(k=>f[k]).length,fp:f.fondue?1:0}}const tip=bad||raw||g.mqs<-.5?0:pf*2+(g.per==='rich'?4:0)+(g.ty==='vip'?14:0);if(tip){money(tip,atA(g),'tip')}yield* wait(1)}
@@ -3566,7 +3566,8 @@ function* roomServe(g){g.rs=0;yield* standUp(g);yield* goRoom(g);yield* SPOTS.ch
 /* ---------- 会計と出発 ---------- */
 function* checkout(g){yield* standUp(g);if(g.sw)yield* changeTo(g,0);yield* goRoom(g);g.req=null;const r=S.rooms[g.room];yield* walk(g,L(g,LGV(g.room)-.75),LGZ,GY(g),{yaw:mirY(g,PI/2)});yield* wait(.7);for(const id of[g.own,g.lugId])if(id&&S.items[id]&&!S.items[id].by)delete S.items[id];g.carry=1;g.sw=3;fx('pick',at3(g.x,g.z,g.y+.4));
  g.ph='out';g.inr=0;r.lit=0;r.tv=r.tvok?0:r.tv;yield* walk(g,L(g,DV),-9.7,GY(g));S.doors['r'+g.room]=0;const rm=g.room;S.rooms[rm].guest=null;makeDirty(rm,g);if(g.lost){const [x,z]=[RXL(rm,RR(4.4,5.3)),RR(-13.9,-12.9)];spawn('lost',x,RY(rm)+.0,z,{k:RI(0,2),g:g.id,n:g.name},{room:rm});note(`${RNO(rm)}号室に忘れ物があるようだ`,'good')}
- S.queue.push(g.id);let sl=-1,w=0,rang=0;while(!g.paid){const s=Math.min(QS.length-1,S.queue.indexOf(g.id));if(s!==sl){sl=s;yield* walk(g,QS[s][0],QS[s][1],FA,{yaw:QS[s][2]})}w+=yield;if(sl===0&&!rang){rang=1;w=0;g.ph='pay';fx('bell',BELLP);say(g,'チェックアウトをお願いします。')}if(sl===0&&w>30*PERS[g.per].w){g.sat.serve-=.4;say(g,'代金はここに置いておきますね。');settle(g,null)}}
+ yield* payOut(g)}
+function* payOut(g){if(!S.queue.includes(g.id))S.queue.push(g.id);let sl=-1,w=0,rang=0;while(!g.paid){const s=Math.min(QS.length-1,S.queue.indexOf(g.id));if(s!==sl){sl=s;yield* walk(g,QS[s][0],QS[s][1],FA,{yaw:QS[s][2]})}w+=yield;if(sl===0&&!rang){rang=1;w=0;g.ph='pay';fx('bell',BELLP);say(g,'チェックアウトをお願いします。')}if(sl===0&&w>30*PERS[g.per].w){g.sat.serve-=.4;say(g,'代金はここに置いておきますね。');settle(g,null)}}
  S.queue=S.queue.filter(q=>q!==g.id);yield* wait(1.4);yield* leave(g)}
 const WGT={neat:{clean:2.2},glut:{food:2.2},timid:{safe:1.8},hasty:{serve:2},rich:{equip:1.8,serve:1.3}};
 function settle(g,a){g.paid=1;const q=g.sat;q.clean+=.12*UP('carpet');q.equip+=.16*UP('bed')+.08*UP('rtv')+.06*UP('rlight')+.06*UP('chand');q.clean+=.1*UP('bath');for(const k in q)q[k]=clamp(q[k],1,5);const w=WGT[g.per]||{};let sw=0,sm=0;for(const k in q){const v=w[k]||1;sw+=v;sm+=q[k]*v}const avg=sm/sw,st=clamp(Math.round(avg+.08-(g.fear>55?.6:0)-(g.per==='rich'?.15:0)),1,5);
@@ -4637,12 +4638,14 @@ function* skiRun(g,ph){const Z0=-124,Z1=-57,bd=g.gr.k==='board';let z=Z0;const X
 function* chairUp(g){const R=SKI[0],LL=(R.S-2*PI*R.off)/2,y0=2.62;let u=1.6,b=null,w=0;const p0=R.pos(1.6);yield* pathGo(g,[[p0[0],p0[2]+.4]],1.6);/* 次の搬器を待つ */let ph=R.ph;while(w<5){w+=yield;const i=R.items.find(s=>{const q=(s+R.ph)%R.S;return q>1&&q<2.2});if(i!==undefined){b=i;break}}
  if(b!==null)u=(b+R.ph)%R.S;g.an='chair';let t=0,last=R.ph;while(u<LL-2.2&&t<60){const dt=yield;t+=dt;if(b!==null&&R.ph!==last){u=(b+R.ph)%R.S;last=R.ph}else u+=3*dt;const p=R.pos(u);g.x=p[0];g.z=p[2];const k=Math.min(1,t/.9);g.y=lerp(FYat(p0[0],p0[2],2),p[1]-y0,k);g.yaw=p[3]}
  const y=FYat(g.x,g.z,99);yield* hopTo(g,-29,-124.6,hgt(-29,-124.6),null,'stand',1.6,.2)}
-function* skiTrip(g){g.used.ski=1;const i=SKQ.findIndex((q,i)=>seatFree('skq'+i));if(i<0)return;g.seat='skq'+i;const q=SKQ[i];if(!(yield* walk(g,q[0],q[1],FA,{yaw:PI})))return;if(g.panic)return;g.rent=skiWant(g);g.rT=0;fx('bell',[15.45,1.4,-39.2]);say(g,PICK(['すみません、道具を借りたいのですが。','滑りに行きたいんです。貸し出しはこちらですか？']));const P=PERS[g.per].w;let nag=0;
+function* skiTrip(g){g.used.ski=1;const i=SKQ.findIndex((q,i)=>seatFree('skq'+i));if(i<0)return;g.seat='skq'+i;const q=SKQ[i];if(!(yield* walk(g,q[0],q[1],FA,{yaw:PI})))return;if(g.panic)return;g.rent=skiWant(g);g.rT=0;fx('bell',[15.45,1.4,-39.2]);say(g,PICK(['すみません、道具を借りたいのですが。','滑りに行きたいんです。貸し出しはこちらですか？']));yield* skiGo(g)}
+function* skiGo(g){const P=PERS[g.per].w;let nag=0;
  while(!g.gr){g.rT+=yield;if(g.gr)break;if(g.panic||!g.rent)return;if(g.rT>45*P&&!nag){nag=1;fx('bell',[15.45,1.4,-39.2]);g.sat.serve-=.2}if(g.rT>105*P){say(g,'もう日が暮れてしまいますね。やめておきます。');g.sat.serve-=.5;g.ev.push('norent');rate('serve',2.2,.07);g.rent=0;g.seat=null;return}}
  g.seat=null;yield* walk(g,9.6+RR(-.6,.6),-35.75,FA,{yaw:PI});yield* wait(1.4);if(g.panic)return;g.sw=2;fx('cloth',at3(g.x,g.z,FA+1));yield* wait(.6);
  yield* walk(g,9.3,-43.6,.3);if(g.panic)return;g.away=1;yield* pathGo(g,[[6.6,-47],[0,-51.2],[-9,-52.6]],2.3);
  let n=0;const m=S.h<17.4&&CHANCE(.4)?2:1;while(n++<m&&!badWx()){yield* pathGo(g,[[-15.6,-52.8]],2.2);g.gr={...g.gr,m:'on'};yield* wait(1);yield* chairUp(g);yield* wait(.8);yield* skiRun(g,g.look*1.7+n)}
- g.gr={...g.gr,m:0};yield* wait(1);yield* pathGo(g,[[0,-51.4],[6.6,-47],[9.3,-43.6]],2.4);g.away=0;
+ yield* skiEnd(g)}
+function* skiEnd(g){g.gr={...g.gr,m:0};yield* wait(1);yield* pathGo(g,[[0,-51.4],[6.6,-47],[9.3,-43.6]],2.4);g.away=0;
  yield* walk(g,18.75,-34.5+RR(-.3,.3),FA,{yaw:PI/2});const r=g.gr;if(r){S.ski.ret.push({k:r.k,s:r.s,b:r.b?1:0,w:CHANCE([.5,.36,.24,.14][UP('skiq')])?1:0});g.gr=0;fx('set',at3(g.x,g.z,FA+1),'suitcase')}g.sw=0;g.ev.push('ski');g.sat.equip+=.25;say(g,PICK(['最高の雪でした！','滑った滑った。体が冷えましたね。','いいゲレンデですね！']));if(g.star){g.star=0;money(60,atA(g),'tip');note(`有名スキー選手の${g.name}様が、ゲレンデを絶賛している`,'good');rate('equip',5,.12)}yield* wait(1.5)}
 
 /* ---------- ラウンジ ---------- */
@@ -4823,12 +4826,12 @@ function dexPic(k){if(dxPic[k])return dxPic[k];const g=ghostModel(k,0),c=documen
 function drawDex(L){L.replaceChildren(...Object.entries(GH).map(([k,q])=>{const h=S.dex?.[k],d=DEXI[k],n=S.dxn?.[k],e=el('div','pi'+(h?' own':'')),t=el('div','tx'),pc=el('div','pic');if(h)pc.append(dexPic(k));else pc.classList.add('unk');t.append(el('b','',h?q.n:'？？？'));if(!h)t.append(el('span','','まだ出会っていない'),el('i','',`出る場所：${d?.[1]||'？'}`));else{t.append(el('i','',`危険度 ${'★'.repeat(d[0])+'☆'.repeat(3-d[0])}　チップ $${tipK(k)}${n?`　遭遇 ${n[0]}・退治 ${n[1]}`:''}`));for(const [a,b] of[['場所',d[1]+'（'+d[2]+'）'],['予兆',d[3]],['道具',d[4]],['対処',d[5]]])t.append(el('span','',`${a}：${b}`))}e.append(pc,t);return e}))}
 
 /* ============================================================
-   19 NET — フレンド協力(ホスト1人が世界を動かし、最大4人)
+   19 NET — フレンド協力(ホスト1人が世界を動かし、最大6人)
    部屋の presence だけを使う。友達は「位置」と「やりたい操作」だけを送り、
    距離・持ち物の判定はすべてホストが行う。
    ============================================================ */
 const NET={role:'solo',room:null,peer:null,host:null,fxq:[],fxn:0,cmd:[],cn:0,seen:{},lastFx:-1,t:0,ver:0,log:new Map(),ack:0,acks:{},cache:{},defer:new Set(),pred:[],nid:null,pt:0,wipe:{},code:'',ok:false,
- fx(n,p,a,to){if(this.role!=='host')return;this.fxq.push([++this.fxn,n,p||0,a??0,to||0,T]);if(this.fxq.length>16)this.fxq.shift()},
+ fx(n,p,a,to){if(this.role!=='host')return;this.fxq.push([++this.fxn,n,p||0,a??0,to||0,T]);if(this.fxq.length>24)this.fxq.shift()},
  fxTo(id,n,p,a){this.fx(n,p,a,id)},
  send(c){this.cmd.push([++this.cn,...c]);if(this.cmd.length>8)this.cmd.shift();this.t=0;this.pt=T},
  /* 友達側:扉・スイッチ・持ち物などは、ホストの返事を待たずにその場で動かす。結果が違えば、あとからホストの状態にそろえる */
@@ -4839,13 +4842,13 @@ const NET={role:'solo',room:null,peer:null,host:null,fxq:[],fxn:0,cmd:[],cn:0,se
  async open(code,role){const api=await this.api();if(!api)throw new Error('この画面では協力プレーに接続できません。claude.ai で公開ページを開き、ログインした状態で試してください。');this.room=await api.join('mh4-'+code.toLowerCase());this.code=code;this.role=role;
   const me=()=>{const p=this.room.peers().find(p=>p.sameTab);if(p)this.peer=p.peer;return p};for(let i=0;i<40&&!me();i++)await new Promise(r=>setTimeout(r,100));this.room.onPeers(ch=>this.recv(ch),()=>{this.lost('接続が切れました')});},
  lost(t){if(window.__W?.busy)return;if(this.role==='client'){toast(t);setTimeout(()=>location.reload(),2600)}this.role='solo'},
- recv(ch){if(this.role==='host'){for(const p of ch.peers){if(p.sameTab||p.kind!=='viewer')continue;const d=p.presence;if(!d||!Array.isArray(d.p)||d.h)continue;const id='p:'+p.peer;let a=actorOf(id);if(!a){if(actors.filter(q=>q.kind!=='bot').length>=4)continue;a=mkActor(id,'remote',String(d.n||'ゲスト').slice(0,10),actors.length%4);actors.push(a);this.seen[id]=Array.isArray(d.q)&&d.q.length?+d.q.at(-1)[0]||0:0;note(a.name+' が出勤しました','good');const bots=actors.filter(q=>q.kind==='bot');if(actors.length>4&&bots.length){const b=bots.at(-1);if(b.held)release(b);dropCart(b);actors.splice(actors.indexOf(b),1)}}
+ recv(ch){if(this.role==='host'){for(const p of ch.peers){if(p.sameTab||p.kind!=='viewer')continue;const d=p.presence;if(!d||!Array.isArray(d.p)||d.h)continue;const id='p:'+p.peer;let a=actorOf(id);if(!a){if(actors.filter(q=>q.kind!=='bot').length>=6)continue;a=mkActor(id,'remote',String(d.n||'ゲスト').slice(0,10),lookFree());actors.push(a);this.seen[id]=Array.isArray(d.q)&&d.q.length?+d.q.at(-1)[0]||0:0;note(a.name+' が出勤しました','good');const bots=actors.filter(q=>q.kind==='bot');while(actors.length>6&&bots.length){const b=bots.pop();if(b.held)release(b);dropCart(b);actors.splice(actors.indexOf(b),1);b.view&&scene.remove(b.view);b.lb?.remove();if(b.bm)b.bm.visible=false}}
      const v=d.p.map(Number);if(v.every(isFinite)){a.x=clamp(v[0],-160,160);a.y=clamp(v[1],-6,60);a.z=clamp(v[2],-200,120);a.yaw=v[3];a.pitch=clamp(v[4],-1.55,1.55);a.use=!!(v[5]&1);a.torch=!!(v[5]&2);a.work=!!(v[5]&4);a.sp=v[6]||0;a.seenAt=T}if(Number.isFinite(d.k))this.acks[id]=d.k;
      if(Array.isArray(d.q))for(const c of d.q){if(!Array.isArray(c)||!(c[0]>this.seen[id]))continue;this.seen[id]=c[0];if(c[1]==='e'){this.nid=/^n[a-z0-9]{0,16}$/.test(c[3])?c[3]:null;doAct(a,String(c[2]));this.nid=null}else if(c[1]==='g'){a.cart?dropCart(a):putDown(a,+c[2],+c[3],+c[4],+c[5]||0)}else if(c[1]==='w'){if(a.held2)swapH(a)}else if(c[1]==='buy')buy(a,String(c[2]));else if(c[1]==='rank')rankUp(a);else if(c[1]==='fac')facSet(String(c[2]));else if(c[1]==='bath')bathSet(String(c[2]));else if(c[1]==='role')roleSet(String(c[2]),String(c[3]));else if(c[1]==='v')voteFast(a)}}
    for(const p of ch.left){const a=actorOf('p:'+p.peer);delete this.acks['p:'+p.peer];if(a){for(let i=0;i<2&&a.held;i++)putDown(a,a.x,a.y,a.z,0);dropCart(a);actors.splice(actors.indexOf(a),1);a.view&&scene.remove(a.view);a.lb?.remove();if(a.bm)a.bm.visible=false;note(a.name+' が退勤しました')}}}
   else if(this.role==='client'){const h=ch.peers.find(p=>p.presence?.h===1);if(h){this.host=h.peer;this.hostAt=T;this.apply(h.presence)}if(this.host&&ch.left.some(p=>p.peer===this.host))this.lost('ホストが退出しました')}},
  /* ---- 送信 ---- */
- tick(dt){if(!this.room||this.role==='solo')return;this.t-=dt;if(this.role==='client')this.local(dt);if(this.t>0)return;this.t=.04;const r2=v=>+(+v).toFixed(2);
+ tick(dt){if(!this.room||this.role==='solo')return;this.t-=dt;if(this.role==='client')this.local(dt);if(this.t>0)return;this.t=this.role==='host'&&actors.length>4?.055:.04;const r2=v=>+(+v).toFixed(2);
   if(this.role==='client'){const a=ME;this.room.presence({n:a.name,p:[r2(a.x),r2(a.y),r2(a.z),r2(a.yaw),r2(a.pitch),(a.use?1:0)|(a.torch?2:0)|(a.work?4:0),r2(a.sp)],q:this.cmd,k:this.ack}).catch(()=>{});if(this.hostAt&&T-this.hostAt>(this.wait||30))this.lost('ホストからの応答がありません');return}
   const f={t:+S.h.toFixed(3),m:S.money,a:actors.map(a=>[a.id,a.name,a.look,a.kind==='bot'?1:0,r2(a.x),r2(a.y),r2(a.z),r2(a.yaw),r2(a.pitch),a.held||0,(a.use?1:0)|(a.torch?2:0)|(a.work?4:0)|(a.cart?8:0)|(a.down>T?16:0)|(a.cart?(a.cart-1)<<5:0),r2(a.sp),Math.round(a.hp??100),r2(a.heat||0),a.held2||0,this.seen[a.id]||0]),
    g:Object.values(S.guests).map(g=>[g.id,r2(g.x),r2(g.y),r2(g.z),r2(g.yaw),g.an,(g.hid?1:0)|(g.carry?2:0)|(g.inr?4:0)|(g.cl?8:0)|((g.arm||0)>T?16:0)|((g.sw||0)*256)|(g.inw?64:0)|(g.drown?128:0),g.look]),x:Object.values(S.ghosts).map(g=>[g.id,r2(g.x),r2(g.y),r2(g.z),r2(g.yaw),r2(g.hp),r2(g.lit),g.st,r2(g.t),r2(g.shy||0),r2(g.fz||0),r2(g.ct||0),g.cs,g.rg||0,g.rv?1:0,g.mv?1:0]),e:liftState(),c:Object.entries(S.cars).map(([id,c])=>[id,r2(c.x),r2(c.z),r2(c.r),r2(c.v),c.c]),k:S.carts.map(c=>[r2(c.x),r2(c.z),r2(c.yaw),c.by||0,c.s,c.w])};
@@ -5374,7 +5377,6 @@ batchInit();
 {const L=lights.filter(l=>l.sprite);if(L.length){const n=L.length,g=new THREE.InstancedBufferGeometry(),q=new THREE.PlaneGeometry(1,1);g.index=q.index;g.setAttribute('position',q.attributes.position);g.setAttribute('uv',q.attributes.uv);const P=new THREE.InstancedBufferAttribute(new Float32Array(n*4),4),C=new THREE.InstancedBufferAttribute(new Float32Array(n*4),4);P.setUsage(THREE.DynamicDrawUsage);C.setUsage(THREE.DynamicDrawUsage);g.setAttribute('iP',P);g.setAttribute('iC',C);
  const m=new THREE.Mesh(g,new THREE.ShaderMaterial({name:'FX_Halos',uniforms:{map:{value:L[0].sprite.material.map}},transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,vertexShader:'attribute vec4 iP;attribute vec4 iC;varying vec2 vU;varying vec4 vC;void main(){vU=uv;vC=iC;vec4 p=viewMatrix*vec4(iP.xyz,1.);p.xy+=position.xy*iP.w;gl_Position=projectionMatrix*p;}',fragmentShader:'uniform sampler2D map;varying vec2 vU;varying vec4 vC;void main(){vec4 t=texture2D(map,vU);gl_FragColor=vec4(t.rgb*vC.rgb,t.a*vC.a);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}'}));m.name='FX_Halos';m.frustumCulled=false;m.renderOrder=0;m.raycast=()=>{};scene.add(m);for(const l of L)l.sprite.layers.set(BL);
  const fill=()=>{let k=0;for(const l of L){const s=l.sprite;if(!s.visible||!s.material.opacity)continue;const p=s.position,c=s.material.color;P.array.set([p.x,p.y,p.z,s.scale.x],k*4);C.array.set([c.r,c.g,c.b,s.material.opacity],k*4);k++}g.instanceCount=k;m.visible=k>0;P.needsUpdate=C.needsUpdate=true};const r0=renderer.render;let ff=-1;renderer.render=function(sc,c){if(sc===scene&&ff!==frame){ff=frame;fill()}return r0.call(this,sc,c)}}}
-if(window.__arrive){const A=window.__arrive;delete window.__arrive;arrive(A).finally(()=>window.__arrived=1)}
 
 /* ============================================================
    90 BOOK — フロントの「運用書」と厨房の「調理書」
@@ -5767,4 +5769,100 @@ ACT.book={p:(a,b)=>a.kind==='bot'?null:{e:b==='cook'?'調理書を開く':'運�
   const p=new THREE.Mesh(new THREE.PlaneGeometry(W-.012,H-.012),new THREE.MeshStandardMaterial({map:tx(k==='cook'?'調理書':'運用書','#'+cv.toString(16).padStart(6,'0')),roughness:.85}));p.rotation.x=-Math.PI/2;p.position.y=.0412;g.add(p);g.position.set(x,y,z);g.rotation.y=r;root.add(g);g.updateMatrixWorld(true);const e=ia('book:'+k,g);if(e)e.ps=[g.getWorldPosition(new THREE.Vector3())]}}
 if(typeof TUT!=='undefined')TUT.start+='。仕事のやり方は、フロントの「運用書」に、料理は厨房の「調理書」に、絵で書いてあります';
 if(window.__test)window.__test.book=opsBook;
+
+/* ============================================================
+   91 SAVE — 途中の状態をまるごと保存して、そこから再開する(4つの建物で共通)
+   S(客・部屋・持ち物・料理・霊・設備)をそのまま書き出す。客は「いまの段階」から動きを作り直す。
+   その日に起きる出来事は、同じ乱数の種でもう一度作り、残りだけを使う
+   ============================================================ */
+/* 6人それぞれ違う服にする */
+function lookFree(){for(let i=0;i<6;i++)if(!actors.some(a=>a.look%6===i))return i;return actors.length%6}
+const SAVE=(()=>{
+const VER=1,EV=20;let pend=null,plan=null,last=0,lastAt=0,busy=false,bad=false;
+const has=f=>{try{return f()}catch(e){return undefined}};
+const plain=(k,v)=>k==='co'||typeof v==='function'?undefined:typeof v==='number'&&!Number.isFinite(v)?null:v;
+const copy=o=>JSON.parse(JSON.stringify(o,plain));
+/* ---- その日の出来事 ---- */
+const seeded=(seed,fn)=>{const o=Math.random;let a=seed>>>0;Math.random=()=>{a=(a+0x6D2B79F5)|0;let t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296};try{return fn()}finally{Math.random=o}};
+const plan0=planDay;
+planDay=function(){if(pend)return replay(pend.plan);const pre=copy({...S,items:0,guests:0,ghosts:0,reviews:0,today:0,sum:0});plan={seed:Math.random()*4294967296>>>0,pre,crew:actors.map(a=>a.kind)};seeded(plan.seed,plan0);PLAN.ev.forEach((e,i)=>e.i=i);plan.n=PLAN.ev.length};
+function replay(p){const keep={};for(const k in S)keep[k]=S[k];plan={seed:p.seed,pre:p.pre,crew:p.crew,n:p.n};const ac=actors.splice(0);
+ try{for(const k in p.pre)if(!/^(items|guests|ghosts|reviews|today|sum)$/.test(k))S[k]=structuredClone(p.pre[k]);S.guests={};for(const kind of p.crew)actors.push({kind,x:0,y:0,z:0});seeded(p.seed,plan0)}finally{actors.length=0;actors.push(...ac);for(const k in S)if(!(k in keep))delete S[k];Object.assign(S,keep)}
+ PLAN.ev.forEach((e,i)=>e.i=i);if(PLAN.ev.length===p.n){const M=new Map(p.ev.map(q=>[q.i,q]));PLAN.ev=PLAN.ev.filter(e=>M.has(e.i));for(const e of PLAN.ev)Object.assign(e,M.get(e.i))}else PLAN.ev=PLAN.ev.filter(e=>e.h>pend.S.h);PLAN.ev.sort((a,b)=>a.h-b.h)}
+/* ---- 書き出し ---- */
+const liftOf=()=>{const o={},L=has(()=>LF),M=has(()=>LS_.s);const p=q=>Object.fromEntries(Object.entries(q).filter(([k,v])=>v===null||/^(number|string|boolean)$/.test(typeof v)||Array.isArray(v)&&k==='calls'));if(L)o.a=p(L);if(M)o.b=p(M);return o};
+function snap(){return{v:VER,S:copy(S),T,plan:{...plan,ev:PLAN.ev.map(e=>copy(e))},lift:liftOf(),me:{x:pl.x,y:pl.y,z:pl.z,yaw:pl.yaw,pitch:pl.pitch,torch:torchOn},ac:actors.map(a=>({id:a.id,kind:a.kind,x:a.x,y:a.y,z:a.z,yaw:a.yaw,held:a.held||null,held2:a.held2||null,cart:a.cart||0,hp:a.hp??100,heat:a.heat||0,w:a.w?{x:a.w.x,y:a.w.y,z:a.w.z,yaw:a.w.yaw}:0})),at:Date.now()}}
+const save0=saveGame;
+saveGame=function(){if(NET.role==='client'||!isHost())return false;
+ /* 読み込みの途中で所持金だけが加わったとき:残りの状態は前のまま守る */
+ if(pend){try{localStorage.setItem(SAVEKEY,JSON.stringify({...sv,money:S.money,snap:{...pend,S:{...pend.S,money:S.money}}}))}catch(e){}return true}
+ save0();if(!started||!plan)return true;let t='';
+ try{t=localStorage.getItem(SAVEKEY);const d=JSON.parse(t);d.snap=snap();localStorage.setItem(SAVEKEY,JSON.stringify(d));last=T;lastAt=Date.now();bad=false;show();return true}
+ catch(e){console.error('save',e);if(!bad){bad=true;toast('セーブできませんでした。ブラウザの保存容量を確かめてください','bad')}return false}};
+/* ---- 客を「いまの段階」から動かし直す ---- */
+/* 階段の途中で保存された人は、道順を見失わないよう、上りなら自分の部屋の入口、下りならフロントの列から始める */
+const offFloor=y=>y>.45&&!(has(()=>FYS)||[FY]).some(f=>Math.abs(f-y)<.09)&&!!has(()=>FYS);
+const offStair=g=>{if(!offFloor(g.y)||g.sp0||g.inw||g.spk||g.away)return;const up=g.room>=0&&!/^(out|pay|leave|meal|queue|desk|drive)$/.test(g.ph);if(up){g.x=L(g,has(()=>DV)??3.48);g.z=-12.1;g.y=GY(g);if(g.ph==='stay')g.inr=1}else{const q=QS.at(-1);g.x=q[0];g.z=q[1];g.y=FA;g.inr=0}};
+function* idle(g,f){let dt=0;while(f(dt)&&!g.panic)dt=yield}
+function* resume(g){const ph=g.ph,am=S.h>27.5,has_=n=>typeof n==='function';g.lv=0;delete g.lt;offStair(g);
+ if(ph==='drive'){if(!g.hid)g.rz=1;yield* life(g,{});return}
+ if(ph==='queue'||ph==='desk'){g.rz=1;yield* life(g,{});return}
+ if(ph==='toroom'){g.rz=2;yield* life(g,{});return}
+ if(ph==='leave'){yield* leave(g);return}
+ if(ph==='out'||ph==='pay'){const r=S.rooms[g.room];if(r?.guest===g.id){r.guest=null;makeDirty(g.room,g)}if(g.paid){S.queue=S.queue.filter(q=>q!==g.id);yield* leave(g)}else yield* payOut(g);return}
+ if(ph==='panic'){if(!g.calmed||g.flee){yield* panic(g);if(!S.guests[g.id]||g.flee)return}else{g.panic=0;g.scared=0;g.wait_=0;g.fear=Math.min(g.fear,30);if(S.h>g.bedAt)g.bedAt=Math.min(g.upAt-.5,S.h+.4)}g.ph='stay'}
+ /* 水の中・温泉・ゲレンデ */
+ if(g.drown&&S.ghosts[g.drown]&&has_(has(()=>drowning)))yield* drowning(g);else{g.drown=0;if(g.inw||g.spk)yield* poolOut(g)}
+ if(g.tw){g.tw=0;if(S.spa)S.spa.used++;else if(S.lin)S.lin.w++}
+ if(g.gr&&g.away){g.x=0;g.z=-51.4;g.y=hgt_(0,-51.4);g.sp0=null;yield* skiEnd(g)}else if(g.rent||g.gr)yield* skiGo(g);
+ /* 売店の会計・飲み物を待っている */
+ if(g.buy){yield* idle(g,dt=>g.buy&&(g.bt+=dt)<44&&S.h<g.outAt);if(g.buy){g.buy=0;if(!g.panic){say(g,'お店の方、いないのかな……。');g.sat.serve-=.15}}}
+ if(g.req&&/^(trop|cider)$/.test(g.req.k)){yield* idle(g,()=>g.req&&g.req.t<90);if(g.req&&!g.panic)g.req=null;yield* standUp(g)}
+ /* 食事の途中 */
+ const it=S.items[g.trayId]||Object.values(S.items).find(i=>i.at==='table:'+g.seat&&i.d.food);
+ if(g.trf){g.trf=null;g.ph='stay';yield* standUp(g)}
+ else if(g.ask||g.order){if(has_(has(()=>eatWait)))yield* eatWait(g);else if(ph!=='meal'){/* 部屋での食事 */g.rz=1;yield* roomServe(g);g.rz=0}else{g.rz=1;yield* await_(g,!am);yield* standUp(g);if(g.ph==='meal'){if(am)g.ate=1;g.ph='stay'}}}
+ else if(g.an==='eat'){yield* wait(4);if(it&&!it.by&&it.d.food)it.d={dirty:1,mug:it.d.food.coffee||it.d.food.milk?1:0,bowl:it.d.food.soup?1:0};if(am)g.ate=1;yield* standUp(g);g.seat=null;g.ph='stay'}
+ else if(ph==='meal'){yield* standUp(g);g.ph='stay'}
+ if(has_(has(()=>eatWait))&&!g.inr&&!g.panic){/* モーテル:自分の部屋へ戻る */yield* standUp(g);g.seat=null;yield* walk(g,L(g,.75),-.95);if(!g.panic){g.inr=1;S.rooms[g.room].lit=1}}
+ if(g.mim&&has_(has(()=>mimLife)))yield* mimLife(g);else yield* stay(g)}
+/* ---- 読み込み ---- */
+const begin0=begin;
+begin=function(o={}){const s=o.cont&&o.role!=='client'&&sv?.snap;if(!s||s.v!==VER||!s.S||!s.plan)return begin0(o);
+ pend=s;try{begin0(o);load(s)}catch(e){console.error('load',e);toast('途中の状態を読み込めなかったため、朝の状態から始めます','bad')}finally{pend=null}lastAt=s.at||0;show()};
+function load(s){const add=S.money-(sv.money||0),dex=S.dex,tot=S.total;T=Math.max(T,s.T||0);
+ for(const k of['items','guests','ghosts','cars'])for(const i in S[k])delete S[k][i];const n=structuredClone(s.S);for(const k in n)if(/^(items|guests|ghosts|cars)$/.test(k))Object.assign(S[k],n[k]);else S[k]=n[k];
+ S.money+=Math.max(0,add);for(const k in dex)S.dex[k]=typeof dex[k]==='number'?Math.max(dex[k],+S.dex[k]||0):S.dex[k]||dex[k];for(const k in tot)if(typeof tot[k]==='number')S.total[k]=Math.max(tot[k],S.total[k]||0);lastSum=S.sum?.sn??null;S.claims={};
+ {const L=has(()=>LF),M=has(()=>LS_.s);if(L&&s.lift?.a)for(const k in s.lift.a)L[k]=s.lift.a[k];if(M&&s.lift?.b)for(const k in s.lift.b)M[k]=s.lift.b[k]}
+ /* 自分とBOTは元の場所・持ち物のまま。いない人が持っていた物は、その場に置く */
+ const my=s.ac.find(a=>a.kind==='local');for(const q of s.ac){const a=q===my?ME:q.kind==='bot'?actorOf(q.id):null,c=q.cart&&(S.carts?S.carts[q.cart-1]:S.cart);
+  if(a){a.held=S.items[q.held]?q.held:null;a.held2=S.items[q.held2]?q.held2:null;a.hp=q.hp;a.heat=q.heat;if(a===ME){a.cart=q.cart&&c?q.cart:a.cart;if(c)c.by=ME.id}else{if(c)c.by=null;if(q.w&&!offFloor(q.w.y)){Object.assign(a.w,q.w);Object.assign(a,{x:q.w.x,y:q.w.y,z:q.w.z})}}for(const i of[a.held,a.held2])if(i)S.items[i].by=a.id}
+  else{if(c)c.by=null;for(const i of[q.held,q.held2]){const it=S.items[i];if(!it)continue;it.by=null;if(HOME[it.id])goHome(it);else Object.assign(it,{x:q.x,y:q.y,z:q.z,at:null,room:null})}}}
+ for(const it of Object.values(S.items))if(it.by&&!(actorOf(it.by)?.held===it.id||actorOf(it.by)?.held2===it.id))it.by=null;
+ Object.assign(pl,{x:s.me.x,y:s.me.y,z:s.me.z,yaw:s.me.yaw,pitch:s.me.pitch,vx:0,vz:0,cy:null});if('vy'in pl)pl.vy=0;Object.assign(ME,{x:pl.x,y:pl.y,z:pl.z,yaw:pl.yaw});torchOn=!!s.me.torch;
+ for(const id in S.guests){const g=S.guests[id];if(g.ph==='leave'&&g.hid||g.ph==='leave'&&!g.k&&g.k!==0){delete S.guests[id];delete S.cars[id];continue}if(g.room>=0&&g.key&&g.ph!=='leave'&&!['out','pay'].includes(g.ph)&&S.rooms[g.room])S.rooms[g.room].guest=id;if(g.ph==='drive'&&g.hid&&S.cars[id])S.cars[id].v=9;g.co=resume(g)}
+ S.queue=S.queue.filter(id=>S.guests[id]);for(const r of S.rooms)if(r.guest&&!S.guests[r.guest]){r.guest=null;if(r.st==='occupied')r.st='dirty'}
+ for(const id in S.ghosts){const g=S.ghosts[id];if(g.k==='doppel'&&!g.rv)g.co=dopLife(g)}
+ for(const k in tutSeen)delete tutSeen[k];if(S.day>1||S.h>17)for(const k of['start','clean','lug','req','desk'])tutSeen[k]=1;setHour(hourOf());toast(`DAY ${S.day}　${clock(S.h)} の続きから`,'good')}
+const clock=h=>{const m=Math.floor(h%24*60);return String(m/60|0).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
+/* ---- いつ保存するか:20秒ごと、画面を離れるとき、ポーズしたとき、ボタンを押したとき ---- */
+const step0=simTick;simTick=function(dt){step0(dt);if(started&&!pend&&T-last>EV&&!window.__W?.busy)saveGame()};
+const flush=()=>{if(started&&!pend&&mode==='play'&&!window.__W?.busy&&T-last>1)saveGame()};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&live())flush()});addEventListener('pagehide',()=>flush());
+/* 建物を移ったあとに、前の建物の後片付けから呼ばれないようにする */const live=()=>pb.isConnected;
+/* ---- ポーズ画面とタイトル ---- */
+const pb=document.createElement('button'),ps=document.createElement('p');pb.id='saveB';pb.type='button';pb.textContent='ここまでをセーブ';ps.id='saveT';ps.style.cssText='font-size:14px;color:var(--teal);margin:6px 0 0';
+function show(){const c=NET.role==='client';pb.hidden=c;const d=new Date(lastAt),z=n=>String(n).padStart(2,'0');ps.textContent=c?'セーブはホストの端末に残ります。':lastAt?`最後のセーブ　${z(d.getHours())}:${z(d.getMinutes())}（DAY ${S.day}　${clock(S.h)}）`:'まだセーブしていません。'}
+{const r=$('resume');r.after(pb);r.parentElement.after(ps);pb.onclick=()=>{if(saveGame()){show();pb.textContent='セーブしました';setTimeout(()=>pb.textContent='ここまでをセーブ',1500)}}}
+{const f=openPause;openPause=function(){f();flush();show()}}
+$('quit').addEventListener('click',()=>flush(),true);
+{const f=menu;menu=function(){f();const s=sv?.snap?.S;if(s&&sv.snap.v===VER){const n=Object.values(s.guests||{}).filter(g=>g.ph!=='leave').length;$('cont').textContent=`続きから（DAY ${s.day}　${clock(s.h)}・$${sv.money}${n?`・お客様${n}組`:''}）`}};if(sv)menu()}
+/* セーブがあるのに「営業を始める」を押したら、消えることを一度確かめる */
+{const b=$('start'),f=b.onclick,t0=b.textContent;let ask=-1e9;b.onclick=e=>{if(sv&&!started&&performance.now()-ask>6000){ask=performance.now();b.textContent='最初から始める（いまのセーブは消えます）';setTimeout(()=>{if(!started)b.textContent=t0},6000);return}return f(e)}}
+return{snap,resume,flush,get last(){return lastAt}}})();
+if(window.__test)Object.assign(window.__test,{save:SAVE,saveGame:()=>saveGame(),begin:o=>begin(o),planDay:()=>planDay(),leaveTo:n=>leaveTo(n),openPause:()=>openPause()});
+
+/* 別の建物から歩いてきたとき:ここまで全部そろってから始める */
+if(window.__arrive){const A=window.__arrive;delete window.__arrive;arrive(A).finally(()=>window.__arrived=1)}
+
 

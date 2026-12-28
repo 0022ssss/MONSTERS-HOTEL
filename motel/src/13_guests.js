@@ -51,14 +51,14 @@ function* drive(c,cv,v0,back){const len=cv.getLength();let s=0,v=v0>6?v0:.2;cons
 /* ---------- 一生 ---------- */
 function newGuest(o={}){const k=[2,0,3,1].find(k=>!Object.values(S.cars).some(c=>c.k===k));if(k===undefined)return null;const id='g'+uid(),lk=RI(0,60);
  const g={id,look:lk,room:-1,ph:'drive',x:-52,z:ROAD_IN,y:0,yaw:0,sp:0,an:'stand',hid:1,fear:0,sat:{clean:4.2,food:3.4,serve:4.1,equip:4.1,safe:5},k,lug:o.lug||0,carry:0,req:null,res:null,say:'',sn:0,talked:0,ev:[],order:null,due:o.due??RR(30.2,31.4),inRoom:o.inRoom??CHANCE(.35),bedAt:RR(22.8,24),upAt:RR(29.9,30.4),outAt:RR(32.2,34),want:o.want??null,late:0};S.cars[id]={x:-52,z:ROAD_IN,r:0,v:9,k,c:RI(0,5)};S.guests[id]=g;g.co=life(g,o);return g}
-function* life(g,o){const c=S.cars[g.id];yield* drive(c,carPath(g.k),13);yield* wait(.8);fx('cardoor',at3(c.x,c.z));
- g.hid=0;g.x=STALL[g.k]+1.32;g.z=5.7;g.y=0;g.yaw=PI/2;yield* wait(.5);yield* walk(g,STALL[g.k]+1.38,8.3);fx('cardoor',at3(c.x,c.z+2));g.carry=1;yield* wait(.8);
- g.ph='queue';S.queue.push(g.id);let sl=-1,rang=0,w=0;
+function* life(g,o){const rz=g.rz||0;g.rz=0;const c=S.cars[g.id];if(!rz){yield* drive(c,carPath(g.k),13);yield* wait(.8);fx('cardoor',at3(c.x,c.z));
+ g.hid=0;g.x=STALL[g.k]+1.32;g.z=5.7;g.y=0;g.yaw=PI/2;yield* wait(.5);yield* walk(g,STALL[g.k]+1.38,8.3);fx('cardoor',at3(c.x,c.z+2));g.carry=1;yield* wait(.8)}
+ if(rz<2){g.ph='queue';if(!S.queue.includes(g.id))S.queue.push(g.id)}let sl=-1,rang=0,w=0;
  while(!g.key){const s=Math.min(QS.length-1,S.queue.indexOf(g.id));if(s!==sl){sl=s;yield* walk(g,QS[s][0],QS[s][1],{yaw:PI})}
   const dt=yield;w+=dt;if(sl===0&&!rang){rang=1;w=0;g.ph='desk';fx('bell',at3(-11,-2.86,1.2));}if(sl===0&&rang&&!g.talked&&w>16*rang){rang++;fx('bell',at3(-11,-2.86,1.2));g.sat.serve-=.35}
   if(w>180-40*LK()&&!g.talked||w>265-45*LK()){say(g,'もういいです。別の宿を探します。');S.queue=S.queue.filter(q=>q!==g.id);S.today.fled++;rate('serve',1,.12);pushReview(1,'受付でずっと待たされました。泊まれませんでした。');yield* leave(g);return}}
- S.queue=S.queue.filter(q=>q!==g.id);g.sat.serve+=w<35?.6:w<70?.2:-.3;g.ph='toroom';yield* wait(.9);
- if(g.lug){g.carry=0;const it=spawn('suitcase',g.x+.42,FY,g.z+.25,{room:g.room,c:g.look%5});g.lugId=it.id;g.lugT=T}
+ S.queue=S.queue.filter(q=>q!==g.id);if(rz<2){g.sat.serve+=w<35?.6:w<70?.2:-.3;g.ph='toroom';yield* wait(.9)}
+ if(g.lug&&rz<2){g.carry=0;const it=spawn('suitcase',g.x+.42,FY,g.z+.25,{room:g.room,c:g.look%5});g.lugId=it.id;g.lugT=T}
  const r=S.rooms[g.room];yield* walk(g,L(g,.75),-.95);r.lit=1;fx('switch',at3(g.x,g.z));
  if(g.carry){yield* walk(g,L(g,.85),-1.75,{yaw:mirY(g,-PI/2)});g.carry=0;const it=spawn('suitcase',L(g,.42),FY,-1.62,{room:g.room,c:g.look%5,own:1},{r:PI/2});g.own=it.id;fx('put',at3(g.x,g.z));yield* wait(.8)}
  g.ph='stay';g.inr=1;yield* stay(g)}
@@ -77,14 +77,16 @@ function* breakfast(g){yield* standUp(g);const r=S.rooms[g.room];const mn=MENU()
  const used=Object.values(S.guests).filter(q=>q.seat!=null).map(q=>q.seat);const free=seats.map((_,i)=>i).filter(i=>!used.some(u=>seats[u][3]===seats[i][3]));
  if(!g.inRoom&&free.length){const s=PICK(free),q=seats[s];g.seat=s;g.inr=0;r.lit=0;r.tv=0;yield* walk(g,q[0]+(q[2]?.0:.0)+.52,q[1]+(q[2]?.12:-.12));S.doors['r'+g.room]=0;yield* sitOn(g,q[0],q[1]+(q[2]?.03:-.03),FY+.0,q[2]);g.tb=[q[0],FY+.75,-1.75+(q[2]?.21:-.21)]}
  else{yield* SPOTS.chair(g);const tw=g.room===1;g.tb=[L(g,tw?2.75:g.room===3?2.95:3.1),FY+.737,tw?-.78:-.96]}
- g.order=o;g.oT=0;say(g,g.seat!=null?'おはようございます。朝食をお願いします。':'部屋で朝食をいただけますか？');
+ g.order=o;g.oT=0;say(g,g.seat!=null?'おはようございます。朝食をお願いします。':'部屋で朝食をいただけますか？');yield* eatWait(g)}
+function* eatWait(g){const r=S.rooms[g.room];
  while(!g.got&&g.oT<100&&S.h<35.2){g.oT+=yield;if(g.panic)break;if(g.oT>62&&!g.nag){g.nag=1;say(g,'朝食はまだでしょうか……。');g.sat.food-=.6}}
  if(g.got){const f=g.got;g.order=null;g.an='eat';const it=S.items[g.trayId];const nb=Object.values(f).filter(v=>v===2).length;const sp=g.oT<45?.7:g.oT<80?.3:-.2;g.sat.food=clamp(4.4+sp-nb*1.3,1,5);g.ev.push(nb?'burnt':g.oT<60?'yum':'food');say(g,nb?'……少し焦げていますね。':PICK(['いい香り。いただきます。','おいしそう！ありがとう。','これは元気が出ますね。']));yield* wait(7);if(it){it.d={dirty:1,mug:f.coffee||f.milk?1:0,bowl:f.soup?1:0}}g.ate=1;money(nb?2:RI(4,8),g.x,g.z,'tip');yield* wait(1)}
  else{g.order=null;g.ate=1;if(!g.panic){g.sat.food=1.3;g.ev.push('nofood');say(g,'もう時間なので、朝食は結構です。')}}
  yield* standUp(g);g.seat=null;if(!g.inr){yield* walk(g,L(g,.75),-.95);g.inr=1;r.lit=1}}
 function* checkout(g){yield* standUp(g);g.req=null;const r=S.rooms[g.room];g.inr=1;yield* walk(g,L(g,.85),-1.75,{yaw:mirY(g,-PI/2)});yield* wait(.7);for(const id of[g.own,g.lugId])if(id&&S.items[id]&&!S.items[id].by)delete S.items[id];g.carry=1;fx('pick',at3(g.x,g.z));
  g.ph='out';g.inr=0;r.lit=0;r.tv=0;yield* walk(g,L(g,.75),.9);S.doors['r'+g.room]=0;const rm=g.room;S.rooms[rm].guest=null;makeDirty(rm,g);
- S.queue.push(g.id);let sl=-1,w=0,rang=0;while(!g.paid){const s=Math.min(QS.length-1,S.queue.indexOf(g.id));if(s!==sl){sl=s;yield* walk(g,QS[s][0],QS[s][1],{yaw:PI})}w+=yield;if(sl===0&&!rang){rang=1;w=0;g.ph='pay';fx('bell',at3(-11,-2.86,1.2));say(g,'チェックアウトをお願いします。')}if(sl===0&&w>42){g.sat.serve-=.8;say(g,'代金はここに置いておきますね。');settle(g,null)}}
+ yield* payOut(g)}
+function* payOut(g){if(!S.queue.includes(g.id))S.queue.push(g.id);let sl=-1,w=0,rang=0;while(!g.paid){const s=Math.min(QS.length-1,S.queue.indexOf(g.id));if(s!==sl){sl=s;yield* walk(g,QS[s][0],QS[s][1],{yaw:PI})}w+=yield;if(sl===0&&!rang){rang=1;w=0;g.ph='pay';fx('bell',at3(-11,-2.86,1.2));say(g,'チェックアウトをお願いします。')}if(sl===0&&w>42){g.sat.serve-=.8;say(g,'代金はここに置いておきますね。');settle(g,null)}}
  S.queue=S.queue.filter(q=>q!==g.id);yield* wait(1.4);yield* leave(g)}
 function settle(g,a){g.paid=1;const q=g.sat;for(const k in q)q[k]=clamp(q[k],1,5);const avg=(q.clean+q.food+q.serve+q.equip+q.safe)/5;const st=clamp(Math.round(avg-(g.fear>55?.6:0)),1,5);const pay=Math.round((52+avg*7+(S.upg.bed?16:0)+(S.upg.wall?9:0)+(g.room===1?8:0))/1)+(st===5?RI(6,12):0);money(pay,-11,-2.9,'room');for(const k in q)rate(k,q[k],.2);S.today.guests++;S.total.guests++;pushReview(st,reviewText(g,st));if(a)say(g,st>=4?PICK(['お世話になりました。また来ます。','いい宿でした。ありがとう！']):PICK(['……ええ、どうも。','なかなか忘れられない夜でした。']));
  const k=S.items['key'+RNO(g.room)];if(k){Object.assign(k,{x:-10.75+g.room*.09,y:FY+1.077,z:-2.86,r:1.2,by:null,at:null,room:null})}g.key=null;fx('key',at3(-10.8,-2.8))}

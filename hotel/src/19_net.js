@@ -1,10 +1,10 @@
 /* ============================================================
-   19 NET — フレンド協力(ホスト1人が世界を動かし、最大4人)
+   19 NET — フレンド協力(ホスト1人が世界を動かし、最大6人)
    部屋の presence だけを使う。友達は「位置」と「やりたい操作」だけを送り、
    距離・持ち物の判定はすべてホストが行う。
    ============================================================ */
 const NET={role:'solo',room:null,peer:null,host:null,fxq:[],fxn:0,cmd:[],cn:0,seen:{},lastFx:-1,t:0,ver:0,log:new Map(),ack:0,acks:{},cache:{},defer:new Set(),pred:[],nid:null,pt:0,wipe:{},code:'',ok:false,
- fx(n,p,a,to){if(this.role!=='host')return;this.fxq.push([++this.fxn,n,p||0,a??0,to||0,T]);if(this.fxq.length>16)this.fxq.shift()},
+ fx(n,p,a,to){if(this.role!=='host')return;this.fxq.push([++this.fxn,n,p||0,a??0,to||0,T]);if(this.fxq.length>24)this.fxq.shift()},
  fxTo(id,n,p,a){this.fx(n,p,a,id)},
  send(c){this.cmd.push([++this.cn,...c]);if(this.cmd.length>8)this.cmd.shift();this.t=0;this.pt=T},
  /* 友達側:扉・スイッチ・持ち物などは、ホストの返事を待たずにその場で動かす。結果が違えば、あとからホストの状態にそろえる */
@@ -15,13 +15,13 @@ const NET={role:'solo',room:null,peer:null,host:null,fxq:[],fxn:0,cmd:[],cn:0,se
  async open(code,role){const api=await this.api();if(!api)throw new Error('この画面では協力プレーに接続できません。claude.ai で公開ページを開き、ログインした状態で試してください。');this.room=await api.join('mh3-'+code.toLowerCase());this.code=code;this.role=role;
   const me=()=>{const p=this.room.peers().find(p=>p.sameTab);if(p)this.peer=p.peer;return p};for(let i=0;i<40&&!me();i++)await new Promise(r=>setTimeout(r,100));this.room.onPeers(ch=>this.recv(ch),()=>{this.lost('接続が切れました')});},
  lost(t){if(window.__W?.busy)return;if(this.role==='client'){toast(t);setTimeout(()=>location.reload(),2600)}this.role='solo'},
- recv(ch){if(this.role==='host'){for(const p of ch.peers){if(p.sameTab||p.kind!=='viewer')continue;const d=p.presence;if(!d||!Array.isArray(d.p)||d.h)continue;const id='p:'+p.peer;let a=actorOf(id);if(!a){if(actors.filter(q=>q.kind!=='bot').length>=4)continue;a=mkActor(id,'remote',String(d.n||'ゲスト').slice(0,10),actors.length%4);actors.push(a);this.seen[id]=Array.isArray(d.q)&&d.q.length?+d.q.at(-1)[0]||0:0;note(a.name+' が出勤しました','good');const bots=actors.filter(q=>q.kind==='bot');if(actors.length>4&&bots.length){const b=bots.at(-1);if(b.held)release(b);dropCart(b);actors.splice(actors.indexOf(b),1)}}
+ recv(ch){if(this.role==='host'){for(const p of ch.peers){if(p.sameTab||p.kind!=='viewer')continue;const d=p.presence;if(!d||!Array.isArray(d.p)||d.h)continue;const id='p:'+p.peer;let a=actorOf(id);if(!a){if(actors.filter(q=>q.kind!=='bot').length>=6)continue;a=mkActor(id,'remote',String(d.n||'ゲスト').slice(0,10),lookFree());actors.push(a);this.seen[id]=Array.isArray(d.q)&&d.q.length?+d.q.at(-1)[0]||0:0;note(a.name+' が出勤しました','good');const bots=actors.filter(q=>q.kind==='bot');while(actors.length>6&&bots.length){const b=bots.pop();if(b.held)release(b);dropCart(b);actors.splice(actors.indexOf(b),1);b.view&&scene.remove(b.view);b.lb?.remove();if(b.bm)b.bm.visible=false}}
      const v=d.p.map(Number);if(v.every(isFinite)){a.x=clamp(v[0],-78,78);a.y=clamp(v[1],-3,12);a.z=clamp(v[2],-74,66);a.yaw=v[3];a.pitch=clamp(v[4],-1.55,1.55);a.use=!!(v[5]&1);a.torch=!!(v[5]&2);a.work=!!(v[5]&4);a.sp=v[6]||0;a.seenAt=T}if(Number.isFinite(d.k))this.acks[id]=d.k;
      if(Array.isArray(d.q))for(const c of d.q){if(!Array.isArray(c)||!(c[0]>this.seen[id]))continue;this.seen[id]=c[0];if(c[1]==='e'){this.nid=/^n[a-z0-9]{0,16}$/.test(c[3])?c[3]:null;doAct(a,String(c[2]));this.nid=null}else if(c[1]==='g'){a.cart?dropCart(a):putDown(a,+c[2],+c[3],+c[4],+c[5]||0)}else if(c[1]==='w'){if(a.held2)swapH(a)}else if(c[1]==='buy')buy(a,String(c[2]));else if(c[1]==='rank')rankUp(a);else if(c[1]==='v')voteFast(a)}}
    for(const p of ch.left){const a=actorOf('p:'+p.peer);delete this.acks['p:'+p.peer];if(a){for(let i=0;i<2&&a.held;i++)putDown(a,a.x,a.y,a.z,0);dropCart(a);actors.splice(actors.indexOf(a),1);a.view&&scene.remove(a.view);a.lb?.remove();if(a.bm)a.bm.visible=false;note(a.name+' が退勤しました')}}}
   else if(this.role==='client'){const h=ch.peers.find(p=>p.presence?.h===1);if(h){this.host=h.peer;this.hostAt=T;this.apply(h.presence)}if(this.host&&ch.left.some(p=>p.peer===this.host))this.lost('ホストが退出しました')}},
  /* ---- 送信 ---- */
- tick(dt){if(!this.room||this.role==='solo')return;this.t-=dt;if(this.role==='client')this.local(dt);if(this.t>0)return;this.t=.04;const r2=v=>+(+v).toFixed(2);
+ tick(dt){if(!this.room||this.role==='solo')return;this.t-=dt;if(this.role==='client')this.local(dt);if(this.t>0)return;this.t=this.role==='host'&&actors.length>4?.055:.04;const r2=v=>+(+v).toFixed(2);
   if(this.role==='client'){const a=ME;this.room.presence({n:a.name,p:[r2(a.x),r2(a.y),r2(a.z),r2(a.yaw),r2(a.pitch),(a.use?1:0)|(a.torch?2:0)|(a.work?4:0),r2(a.sp)],q:this.cmd,k:this.ack}).catch(()=>{});if(this.hostAt&&T-this.hostAt>(this.wait||30))this.lost('ホストからの応答がありません');return}
   const f={t:+S.h.toFixed(3),m:S.money,a:actors.map(a=>[a.id,a.name,a.look,a.kind==='bot'?1:0,r2(a.x),r2(a.y),r2(a.z),r2(a.yaw),r2(a.pitch),a.held||0,(a.use?1:0)|(a.torch?2:0)|(a.work?4:0)|(a.cart?8:0)|(a.down>T?16:0)|(a.cart?(a.cart-1)<<5:0),r2(a.sp),Math.round(a.hp??100),r2(a.heat||0),a.held2||0,this.seen[a.id]||0]),
    g:Object.values(S.guests).map(g=>[g.id,r2(g.x),r2(g.y),r2(g.z),r2(g.yaw),g.an,(g.hid?1:0)|(g.carry?2:0)|(g.inr?4:0)|(g.cl?8:0)|((g.arm||0)>T?16:0)|(g.sw?32:0)|(g.inw?64:0)|(g.drown?128:0),g.look]),x:Object.values(S.ghosts).map(g=>[g.id,r2(g.x),r2(g.y),r2(g.z),r2(g.yaw),r2(g.hp),r2(g.lit),g.st,r2(g.t),r2(g.shy||0),r2(g.fz||0),r2(g.ct||0),g.cs,g.rg||0,g.rv?1:0,g.mv?1:0]),e:liftState(),c:Object.entries(S.cars).map(([id,c])=>[id,r2(c.x),r2(c.z),r2(c.r),r2(c.v),c.c]),k:S.carts.map(c=>[r2(c.x),r2(c.z),r2(c.yaw),c.by||0,c.s,c.w])};
