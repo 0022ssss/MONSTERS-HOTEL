@@ -30,7 +30,7 @@ const FEATOF=i=>['quiet','first','view','twin','lux'].filter(k=>FEAT[k].f(i));
 const BASE=i=>({double:84,twin:92,king:138}[TYPE(i)]+(TOP(i)?52:0));
 /* 時刻 h は営業日の開始(14:00)からの連続時刻。14→38 で1日 */
 const S={v:1,day:1,h:14,money:600,power:true,rooms:[],items:{},guests:{},ghosts:{},cars:{},stock:{},upg:{},reviews:[],claims:{},doors:{},queue:[],carts:[],cook:{toast:[],pan:[null,null,null,null],coffee:[null,null]},buf:{},lift:null,
- rate:{clean:3.6,food:3.6,serve:3.6,equip:3.6,safe:3.6,pool:3.6},lampOff:{},sum:null,phone:null,today:{inc:0,out:0,guests:0,fled:0,ghosts:0,rev:[]},total:{ghosts:0,guests:0},dex:{},wsh:[{s:0,w:0},{s:0,w:0},{s:0,w:0},{s:0,w:0}],lin:{s:0,w:0},omens:[],ev:[],rush:0,rank:0,pool:{leaf:[],dirt:.04,filt:1},stat:{},vote:{},fast:0,seq:1};
+ rate:{clean:3.6,food:3.6,serve:3.6,equip:3.6,safe:3.6,pool:3.6},lampOff:{},sum:null,phone:null,today:{c:{},inc:0,out:0,guests:0,fled:0,ghosts:0,rev:[]},total:{ghosts:0,guests:0},fac:{lunch:0,dinner:1,ski:0,spa:0,lounge:0},evN:null,dex:{},wsh:[{s:0,w:0},{s:0,w:0},{s:0,w:0},{s:0,w:0}],lin:{s:0,w:0},omens:[],ev:[],rush:0,rank:0,pool:{leaf:[],dirt:.04,filt:1},stat:{},vote:{},fast:0,seq:1};
 const newRoom=()=>({st:'ready',guest:null,sheet:'clean',made:true,tw:1,stains:[],trash:0,lit:0,tv:0,bulb:true,tvok:true,ac:0,fallen:{}});
 for(const i of RN)S.rooms.push(newRoom());
 const hourOf=()=>S.h%24, uid=()=>S.seq++;
@@ -38,12 +38,12 @@ const stars=()=>{const r=S.rate;return clamp((r.clean+r.food+r.serve+r.equip+r.s
 const UP=k=>S.upg[k]||0;
 
 /* ---------- 在庫 ---------- */
-const CAP=()=>{const f=[1,1.6,2.3,3][UP('fridge')];const q=n=>Math.round(n*f);return{beef:q(5),cheese:q(6),milk:q(6),dough:q(6),crois:q(4),apple:q(5),roots:q(5),poti:q(6),mush:q(4),salami:q(4),fpot:3,towel:10,towel2:10,towel3:10,sheet:6,sheet2:7,sheet3:7,pillow:4,pillow2:4,pillow3:4,bag:6,bulb:3,bread:q(8),egg:q(6),bacon:q(6),batter:q(6),veg:q(5),juice:q(6),water:q(5),mug:10,saus:q(6),patty:q(5),potato:q(6),fruit:q(4),ice:q(8),robe:4,amen:6,ptow:18,bar:12}};
+const CAP=()=>{const f=[1,1.6,2.3,3][UP('fridge')];const q=n=>Math.round(n*f);return{beef:q(5),cheese:q(6),milk:q(6),dough:q(6),crois:q(4),apple:q(5),roots:q(5),poti:q(6),mush:q(4),salami:q(4),fpot:3,towel:10,towel2:10,towel3:10,sheet:6,sheet2:7,sheet3:7,pillow:4,pillow2:4,pillow3:4,bag:6,bulb:3,logs:14,logs2:8,coal:10,cider:12,bread:q(8),egg:q(6),bacon:q(6),batter:q(6),veg:q(5),juice:q(6),water:q(5),mug:10,saus:q(6),patty:q(5),potato:q(6),fruit:q(4),ice:q(8),robe:4,amen:6,ptow:18,bar:12}};
 Object.assign(S.stock,CAP());
 
 /* ---------- 経路探索:床の高さつきの2層グリッド(1階と2階は階段でつながる) ---------- */
-const NL_=5,NBF=[[0,1,4],[1,0,2],[2,1,3],[3,2],[4,0]];const NAV={s:.16,x0:-32,z0:-30.4,w:0,h:0,H:null,C:null};
-NAV.w=Math.ceil(86.4/NAV.s);NAV.h=Math.ceil(80/NAV.s);NAV.n=NAV.w*NAV.h;
+const NL_=5,NBF=[[0,1,4],[1,0,2],[2,1,3],[3,2],[4,0]];const NAV={s:.16,x0:-32,z0:-47.2,w:0,h:0,H:null,C:null};
+NAV.w=Math.ceil(96.2/NAV.s);NAV.h=Math.ceil(97/NAV.s);NAV.n=NAV.w*NAV.h;
 const NR=.2;
 const stat=c=>c.on!==false&&!c.nonav&&!c.dyn&&!/_Leaf$|^(balcony|liftdoor|auto)/.test(c.tag||'');
 const hitAt=(x,z,y,r,ok)=>{for(const c of near_(x,z)){if(!ok(c)||c.y1<=y+STEP||c.y0>=y+1.72)continue;const dx=x-clamp(x,c.x0,c.x1),dz=z-clamp(z,c.z0,c.z1);if(dx*dx+dz*dz<r*r)return true}return false};
@@ -52,8 +52,8 @@ function gAt(x,z,y){let g=inHole(x,z)?-9:Math.max(-3,hgt(x,z));for(const c of ne
 const STAFFZ=[[-26,-25,-19,-8.6],[-26,-10.8,-9,-8.6],[-26,-8.7,-9,-2.6],[-9,-4.6,-5.6,-.2],[9,-18,21.2,-10.8]],STAFFU=[[-26,-8.7,-9,-2.6]],STAFF4=[[-26,-8.7,-9,-2.6],[-2.6,-6.5,2.6,-1.4],[-26,-10.8,-9,-8.6]];
 /* 立ち入らせない所:回転扉(客は横の扉を使う)・昇降路・露天風呂 */
 const PZN=[[-1.6,-1.75,1.6,1.5],[LGX-1.55,-8.5,LGX+1.55,-5.85],[LSX-1.6,-8.5,LSX+1.6,-5.85]];
-function navBuild(){const {s,x0,z0,w,h,n}=NAV;NAV.H=new Float32Array(n*NL_).fill(-99);NAV.C=new Uint8Array(n*NL_);const q=[];const k0=Math.round((13-z0)/s)*w+Math.round((0-x0)/s);NAV.H[k0]=gAt(0,13,.13);q.push(k0);let head=0;const bad=new Set();
- while(head<q.length){const a=q[head++],L=(a/n)|0,k=a-L*n,X=k%w,Z=(k/w)|0,y=NAV.H[a];for(const [i,j] of[[1,0],[-1,0],[0,1],[0,-1]]){const xx=X+i,zz=Z+j;if(xx<0||zz<0||xx>=w||zz>=h)continue;const kk=zz*w+xx,x=x0+xx*s,z=z0+zz*s;if(PZN.some(b=>x>b[0]&&x<b[2]&&z>b[1]&&z<b[3]))continue;const ny=gAt(x,z,y);if(ny<y-.42||ny<-8)continue;const m=flr(ny)*n+kk;if(NAV.H[m]>-90||bad.has(m))continue;if(hitAt(x,z,ny,NR,stat)){bad.add(m);continue}NAV.H[m]=ny;NAV.C[m]=hitAt(x,z,ny,.42,stat)?1:0;const l_=flr(ny);if(l_===4||(l_===0?STAFFZ:l_<3?STAFFU:STAFF4).some(b=>x>b[0]&&x<b[2]&&z>b[1]&&z<b[3]))NAV.C[m]|=2;q.push(m)}}NAV.cells=q.length}
+function navBuild(){const {s,x0,z0,w,h,n}=NAV;NAV.H=new Float32Array(n*NL_).fill(-99);NAV.C=new Uint8Array(n*NL_);const q=[];const k0=Math.round((13-z0)/s)*w+Math.round((0-x0)/s);NAV.H[k0]=gAt(0,13,.13);q.push(k0);let head=0;const bad=new Set();/* 建物の裏の屋外は、人が使う道だけを歩けるようにする */const OKN=[[-26.4,-25.4,-8.8,-18.3],[8.6,-33.4,26.8,-18.3],[5.6,-42.4,20.4,-32.6],[5.4,-46.2,12.6,-42],[36.8,-21.9,54.3,-4],[49.8,-31,63.6,-18.4]];
+ while(head<q.length){const a=q[head++],L=(a/n)|0,k=a-L*n,X=k%w,Z=(k/w)|0,y=NAV.H[a];for(const [i,j] of[[1,0],[-1,0],[0,1],[0,-1]]){const xx=X+i,zz=Z+j;if(xx<0||zz<0||xx>=w||zz>=h)continue;const kk=zz*w+xx,x=x0+xx*s,z=z0+zz*s;if(PZN.some(b=>x>b[0]&&x<b[2]&&z>b[1]&&z<b[3]))continue;const ny=gAt(x,z,y);if(ny<y-.42||ny<-8)continue;if(ny<2&&z<-18.4&&!OKN.some(b=>x>b[0]&&x<b[2]&&z>b[1]&&z<b[3])||x>52&&z<-18.6&&onsE(x,z)<1.04||ny<2&&x>POOLB[0]-.1&&x<POOLB[1]+.1&&z>POOLB[2]-.1&&z<POOLB[3]+.1||ny<2&&Math.hypot(x-47.55,z+17.6)<1.5)continue;const m=flr(ny)*n+kk;if(NAV.H[m]>-90||bad.has(m))continue;if(hitAt(x,z,ny,NR,stat)){bad.add(m);continue}NAV.H[m]=ny;NAV.C[m]=hitAt(x,z,ny,.42,stat)?1:0;const l_=flr(ny);if(l_===4||(l_===0?STAFFZ:l_<3?STAFFU:STAFF4).some(b=>x>b[0]&&x<b[2]&&z>b[1]&&z<b[3]))NAV.C[m]|=2;q.push(m)}}NAV.cells=q.length}
 const nIdx=(x,z,y)=>{const i=Math.round((x-NAV.x0)/NAV.s),j=Math.round((z-NAV.z0)/NAV.s);return i<0||j<0||i>=NAV.w||j>=NAV.h?-1:flr(y||0)*NAV.n+j*NAV.w+i};
 const nFree=(x,z,y)=>{const k=nIdx(x,z,y);return k>=0&&NAV.H[k]>-90&&Math.abs(NAV.H[k]-(y||0))<1.2};
 const nHit=(x,z,y=FA,r=.11)=>hitAt(x,z,y,r,stat);

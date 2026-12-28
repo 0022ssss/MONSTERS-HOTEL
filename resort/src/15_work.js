@@ -9,14 +9,14 @@ const mkActor=(id,kind,name,look=0)=>({id,kind,name,look,x:0,y:FA,z:0,yaw:0,pitc
 const heldOf=a=>a.held?S.items[a.held]:null;
 const isHost=()=>NET.role!=='client';
 /* 大きい物は両手で1つだけ。小さな物は左右に1つずつ */
-const BIG=/^(suitcase|mop|vacuum|tray|linen|platter|net|ring)$/,other=a=>a.held2?S.items[a.held2]:null;
+const BIG=/^(suitcase|mop|vacuum|tray|linen|platter|net|ring|logs|coal|gear|shovel|blower|brush|crate)$/,other=a=>a.held2?S.items[a.held2]:null;
 const swapH=a=>{const h=a.held;a.held=a.held2;a.held2=h},normH=a=>{if(!a.held&&a.held2){a.held=a.held2;a.held2=null}};
 const canFree=a=>a.held&&!a.held2&&!a.cart&&S.items[a.held]&&!BIG.test(S.items[a.held].t);
 const fx=(n,pos,arg)=>{if(NET.rec)NET.pred.push([n,arg,T]),NET.pred.length>40&&NET.pred.shift();fxPlay(n,pos,arg);NET.fx(n,pos,arg)};
 const note=(t,kind)=>fx('!note',null,[t,kind||'']);
 const at3=(x,z,y=FA+1)=>[+x.toFixed(2),+y.toFixed(2),+z.toFixed(2)];
 const atA=a=>[+a.x.toFixed(2),+((a.y||0)+1).toFixed(2),+a.z.toFixed(2)];
-const money=(n,p,why)=>{S.money+=n;if(n>0){S.today.inc+=n;fx(why==='tip'?'tip':'cash',p||null);fx('!cash',null,[n,why||''])}else{S.today.out-=n;fx('!cash',null,[n,why||''])}};
+const money=(n,p,why)=>{S.money+=n;{const c=S.today.c??={},k=why==='room'||why==='food'||why==='tip'||why==='ski'||why==='spa'||why==='bar'?why:n>0?'etc':'loss';c[k]=(c[k]||0)+n}if(n>0){S.today.inc+=n;fx(why==='tip'?'tip':'cash',p||null);fx('!cash',null,[n,why||''])}else{S.today.out-=n;fx('!cash',null,[n,why||''])}};
 const rate=(k,v,w=.16)=>{S.rate[k]=clamp(lerp(S.rate[k],v,w),1,5)};
 const need=t=>({why:t});
 /* ---------- 持つ・置く ---------- */
@@ -49,7 +49,7 @@ const PAN={egg:{it:'egg',out:'fegg',e:'卵を割り入れる'},bacon:{it:'bacon'
 const panQ=c=>{if(c.k!=='cake')return qOf(c.t,COOK[c.k]);if(c.f==null)return qOf(c.t,COOK.side)===3?3:0;const q=qOf(c.t-c.f,COOK.side);return c.fq===3||q===3?3:Math.min(c.fq,q)};
 const pans=()=>[2,3,4,4][UP('stove')],slots_=()=>slotsOven();
 const cookK=()=>UP('stove')>2?1.25:1;
-const STLAB={towel:'タオル',sheet:'清潔なシーツ',pillow:'枕',bag:'ゴミ袋',bulb:'電球',bread:'食パン',egg:'卵',water:'水',juice:'ジュース',mug:'カップ',bacon:'ベーコン',batter:'パンケーキの生地',veg:'野菜'};
+const STLAB={towel:'タオル',sheet:'清潔なシーツ',pillow:'枕',bag:'ゴミ袋',bulb:'電球',bread:'食パン',logs:'薪',coal:'石炭',egg:'卵',water:'水',juice:'ジュース',mug:'カップ',bacon:'ベーコン',batter:'パンケーキの生地',veg:'野菜'};
 const STIT={mug:'mugE'},sb=t=>t.replace(/[23]$/,''),FRI=/^(egg|water|juice|bacon|veg|saus|patty|fruit|beef|cheese|milk)$/,FRZ=/^(potato|ice|crois|dough)$/,shutOf=t=>FRI.test(t)&&!S.doors.fridge||FRZ.test(t)&&!S.doors.freezer;
 const cartFree=c=>{for(let i=0;i<8;i++)if(!Object.values(S.items).some(q=>q.at===`c${c}:${i}`))return i;return-1};
 const CARTOK=/^(sheet|towel|pillow|mop|vacuum|bag|bulb|toolbox|water|salt|detector|device|glight|robe|amen|seal)$/;
