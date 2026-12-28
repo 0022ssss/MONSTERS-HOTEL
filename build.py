@@ -5,14 +5,24 @@ os.makedirs('dist', exist_ok=True)
 
 STAGE = {'motel': 1, 'inn': 2, 'hotel': 3, 'resort': 4}
 
+STAGE = {'motel': '1', 'inn': '2', 'hotel': '3', 'resort': '4'}
+
+
+def order(game):
+    """共通の 60〜69 は、動かない物をまとめる *_batch.js の直前に入れる(まとめて描けるように)"""
+    fs = sorted(glob.glob(f'{game}/src/[0-9]*.js'))
+    i = next(i for i, f in enumerate(fs) if f.endswith('z_batch.js'))
+    return fs[:i] + sorted(glob.glob('shared/[67]*.js')) + fs[i:]
+
+
 def shared(game):
     """どの建物でも使う部分(本・セーブ・到着)。手書き文字のフォントもここで埋め込む"""
     font = base64.b64encode(open('shared/yomogi-subset.woff2', 'rb').read()).decode()
-    js = ''.join(open(f, encoding='utf-8').read() + '\n' for f in sorted(glob.glob('shared/[0-9]*.js')))
+    js = ''.join(open(f, encoding='utf-8').read() + '\n' for f in sorted(glob.glob('shared/[89]*.js')))
     return js.replace('/*__YOMOGI__*/', font).replace('BOOK_STAGE', str(STAGE[game]))
 
 def page(game):
-    js = ''.join(open(f, encoding='utf-8').read() + '\n' for f in sorted(glob.glob(f'{game}/src/[0-9]*.js'))) + shared(game)
+    js = ''.join(open(f, encoding='utf-8').read() + '\n' for f in order(game)).replace('BOOK_STAGE', STAGE[game]) + shared(game)
     return open(f'{game}/src/index.tpl.html', encoding='utf-8').read().replace('/*__DIR__*/', open('motel/src/director.js', encoding='utf-8').read()).replace('/*__SRC__*/', js)
 
 def write(name, text):
