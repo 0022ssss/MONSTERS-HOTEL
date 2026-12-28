@@ -16,7 +16,7 @@ const flat_=q=>/^(M_glass|FX_AO)$/.test(q.name)&&!q.depthWrite;
 /* 描いている最中だけ、まとめ終えた元の物を子の一覧から外して見せる。何千個もの物を毎コマたどらずに済む */
 let _ren=0;const slim=p=>{if(!p||p.userData.slim)return;p.userData.slim=1;let all=p.children,few=null;Object.defineProperty(p,'children',{configurable:true,enumerable:true,get:()=>_ren?few||(few=all.filter(o=>o.updateMatrixWorld!==BNO)):all,set:v=>{all=v;few=null}});p.userData.slimR=()=>{few=null}};const fat=o=>{for(let p=o;p;p=p.parent)p.userData.slimR?.()};
 function batchInit(){
- for(const q of smalls){const o=Array.isArray(q)?q[0]:q;o.visible=!o.userData.hide}root.updateMatrixWorld(true);const cont=new Set();for(const k in zones)for(const q of['g','f','i','shell'])if(zones[k][q]?.isObject3D){cont.add(zones[k][q]);if(q==='g'&&zones[k].g.parent!==root)cont.add(zones[k].g.parent)}
+ for(const q of smalls){const o=Array.isArray(q)?q[0]:q;o.visible=!o.userData.hide}root.updateMatrixWorld(true);const cont=new Set([...FALL.map(F=>F.g),g_st,g_roof,g_cart]);for(const k in zones)for(const q of['g','f','i','shell'])if(zones[k][q]?.isObject3D){cont.add(zones[k][q]);if(q==='g'&&zones[k].g.parent!==root)cont.add(zones[k].g.parent)}
  /* いつも動いている物だけは最初から外す。ほかは「動いた・消えた・色や形が変わった」瞬間に、自動でまとめから取り出す(guard) */
  const live=new Set();const mark=o=>o&&o.traverse(m=>live.add(m));
  for(const m of mirrors||[]){mark(m.m);mark(m.g)}root.traverse(o=>{if(o.userData.fx||o.userData.dyn)mark(o)});for(const c of clocks)for(const k of['h','m','s'])mark(c[k]);if(window.__meter)mark(window.__meter);for(const f of window.__FIRE||[])for(const m of f.fl)mark(m);

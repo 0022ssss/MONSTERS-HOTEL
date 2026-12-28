@@ -37,4 +37,4 @@ const wallSign=(id,lines,w,h,bg='#24201c',fg='#f0dca8',px=512)=>textPlane(id,w,h
 /* 押して動かせる台車 */
 const CARTS=[],g_cart=G('Carts');root.add(g_cart);
 const cartAt=(g,label,x,y,z,ry,w,d,h)=>{g.traverse(o=>o.userData.dyn=true);at(g,x,y,z,ry);g_cart.add(g);const c={g,label,w,d,h};CARTS.push(c);act(g,()=>label+'を押す',()=>CART.grab(c));return c};
-const HELI={x:-13.2,z:0,r:6};
+const HELI={x:-14.2,z:0,r:5.1};

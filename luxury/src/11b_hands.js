@@ -28,7 +28,7 @@ const CART={on:null,list:CARTS,
   if(mv>.004&&(c.rt=(c.rt||0)+mv)>.9){c.rt=0;sfx('drawer',g,.3)}if(Math.hypot(pl.x-x,pl.z-z)>D+.75||Math.abs(pl.y-g.position.y)>.6){this.drop();toast('台車から手が離れました')}},
  blocks(L){return this.list.some(c=>{const p=c.g.position;return Math.abs(p.x-L.x)<1.1&&Math.abs(p.z-L.dz)<.62&&Math.abs(p.y-L.s.y)<.5})},
  ride(L,dy){for(const c of this.list){const p=c.g.position;if(L.inside(p.x,p.z,p.y-dy)||L.inside(p.x,p.z,p.y)){p.y+=dy;if(c!==this.on)this.sync(c)}}}};
-for(const c of CARTS){c.col=addCol(0,0,0,0,0,0,'cart');c.g.traverse(o=>{if(o.userData.act&&!actPos.has(o))actPos.set(o,o.getWorldPosition(new THREE.Vector3()))});CART.sync(c)}
+function cartsInit(){for(const c of CARTS){c.col=addCol(0,0,0,0,0,0,'cart');c.g.traverse(o=>{if(o.userData.act&&!actPos.has(o))actPos.set(o,o.getWorldPosition(new THREE.Vector3()))});CART.sync(c)}}
 /* ============================================================
    館内図(Tab)。壁と開口の台帳からそのまま描く
    ============================================================ */

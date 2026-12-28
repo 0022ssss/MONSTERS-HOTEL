@@ -80,7 +80,7 @@ const byN=n=>{const o=root.getObjectByName(n);return window.__batch?unbatch(o):o
 /* 区画どうしのつながり。扉のない口はいつも、扉は開いているときだけ、向こう側を描く */
 const EDGE={};{const add=(a,b,d,w=1)=>{if(!a||!b||a===b)return;(EDGE[a]??=[]).push([b,d,w]);(EDGE[b]??=[]).push([a,d,w])};
  for(const o of OL){if(!/^(gap|door|rdoor|pass|lift|hole|boothwin)$/.test(o.k))continue;const y=o.F.fy+1.2,[p,q]=[-.7,.7].map(d=>o.ax==='x'?zoneOf0(o.a,y,o.c+d):zoneOf0(o.c+d,y,o.a));add(p,q,o.k==='door'?DOORS.find(d=>d.id===o.id):o.k==='rdoor'?DOORS.find(d=>d.id===o.r.k+'_Door'):o.k==='lift'?'lift':null)}
- for(const F of FALL){const n=F.id,h='Hall'+(F===FR?'R':n);for(const s of['CorrW','CorrE']){if(zones[s+n]){add(h,s+n);if(zones['CorrN'+n])add(s+n,'CorrN'+n);if(zones['CorrS'+n])add(s+n,'CorrS'+n);if(F===F1||F===F2)add(s+n,'Lobby')}}}add('CorrE5F','CorrS5F');add('Room502','Room502L');for(const z of['HallB2','StairW','StairE'])add('Parking','HallB2');add('Parking','Ramp')}
+ for(const F of FALL){const n=F.id,h='Hall'+(F===FR?'R':n);for(const s of['CorrW','CorrE']){if(zones[s+n]){add(h,s+n);if(zones['CorrN'+n])add(s+n,'CorrN'+n);if(zones['CorrS'+n])add(s+n,'CorrS'+n);if(F===F2||F===F1&&s==='CorrE')add(s+n,'Lobby')}}}add('CorrE5F','CorrS5F');add('Room502','Room502L');for(const z of['HallB2','StairW','StairE'])add('Parking','HallB2');add('Parking','Ramp')}
 const opened=d=>d&&d.leaf&&(d.leaf.userData.hinge.open||Math.abs(d.leaf.rotation.y)>.03);
 const shellV=(n,v)=>{const g=FALL[n].g;if(g.visible!==v){g.visible=v;shadowDirty=true}};
 const nearRamp=p=>p.x>20&&p.x<36&&p.z>-14&&p.z<48;
