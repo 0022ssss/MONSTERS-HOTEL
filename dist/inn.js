@@ -3570,7 +3570,7 @@ function qDevice(d={}){const l=qDevL(),g=G('devq'),u=g.userData;u.q=1;
  /* 瓶の中の霊 */u.sp=(d.c||[]).slice(-4).map((c,i)=>{const m=new THREE.Mesh(QBG,qGl(c,{transparent:true,opacity:.8}));m.position.set(0,.1,.03+i*.028);m.scale.setScalar(.02);m.userData.i=i;g.add(m);return m});
  const gl=new THREE.Mesh(QTG,QTM);gl.position.set(0,.1,.0);gl.renderOrder=2;g.add(gl);u.jar=gl;return g}
 const QBG=new THREE.IcosahedronGeometry(1,1),QTG=new THREE.LatheGeometry([[.0415,0],[.0415,.13],[.037,.15],[.024,.163],[.0,.168]].map(p=>new THREE.Vector2(...p)),16).rotateX(PI/2),QTM=patch(new THREE.MeshStandardMaterial({name:'M_DevTank',color:0x8fd8c8,roughness:.12,transparent:true,opacity:.3,depthWrite:false,emissive:0x1c4a42,emissiveIntensity:.5}));
-Object.assign(IT.device,{mk:qDevice,fp:[.195,-.185,-.5,.02,.1,0,.8]});QHO.device={R:['bar',[0,-.135,.112],[0,1,-.2],.018,'trig'],L:['bar',[0,-.112,-.045],[0,1,0],.0165,'fist']};
+Object.assign(IT.device,{mk:qDevice,fp:[.215,-.19,-.5,.02,.12,0,.7]});QHO.device={R:['bar',[0,-.135,.112],[0,1,-.2],.018,'trig'],L:['bar',[0,-.112,-.045],[0,1,0],.0165,'fist']};
 Object.defineProperty(IT.device,'heavy',{configurable:true,get:()=>qMe.k>.05?lerp(.95,.72,Math.min(1,qMe.k*1.4)):.95});
 /* 自分の装置の状態:rpm 回転 k 手応え rec 反動 */
 const qMe={rpm:0,k:0,rec:0,flash:0,n:0};
