@@ -29,7 +29,7 @@ function* walk1(g,x,z,y,o={}){const st=!!o.staff;let path=findPath(g.x,g.z,g.y,x
   for(const n of near){const e=Math.hypot(n.q.x-g.x,n.q.z-g.z);if(e<.5)n.on=1;else if(n.on===1&&e>1.05){n.on=2;closeDoor(n.q)}}}
  for(const n of near)if(n.on===1)closeDoor(n.q);g.sp=0;g.cl=0;if(o.yaw!=null)yield* turn(g,o.yaw);return true}
 const closeDoor=q=>{q.close=.5};
-const onStair=(x,z)=>(Math.abs(Math.abs(x)-5.9)<1&&z<-5.1&&z>-11.3)||(Math.abs(Math.abs(x)-13.8)<1.6&&z>-7.2&&z<-2.6);
+const onStair=(x,z)=>(Math.abs(Math.abs(x)-5.9)<1&&z<-5.4&&z>-11.3)||(Math.abs(Math.abs(x)-3.9)<1.5&&z<-5.2&&z>-7.9)||(Math.abs(Math.abs(x)-13.8)<1.6&&z>-7.2&&z<-2.6);
 function doorsTick(dt){for(const q of GD){if(q.t>0)q.t-=dt;if(q.close>0){q.close-=dt;if(q.close<=0){if(crowd().some(p=>Math.abs((p.y||0)-q.y)<1&&Math.hypot(p.x-q.x,p.z-q.z)<.95))q.close=.4;else S.doors[q.k]=0}}}}
 function* glide(g,x,z,y,yaw,an,t=.65){const a=[g.x,g.z,g.y,g.yaw];let k=0;if(yaw!=null){while(Math.abs(Math.atan2(Math.sin(yaw-g.yaw),Math.cos(yaw-g.yaw)))>.25){const dt=yield;g.yaw=angTo(g.yaw,yaw,dt*5)}a[3]=g.yaw}g.an=an;const b=a[3]+Math.atan2(Math.sin((yaw??a[3])-a[3]),Math.cos((yaw??a[3])-a[3]));while(k<1){k=Math.min(1,k+(yield)/t);const e=sstep(0,1,k);g.x=lerp(a[0],x,e);g.z=lerp(a[1],z,e);g.y=lerp(a[2],y,e);g.yaw=lerp(a[3],b,e)}}
 function* standUp(g){if(g.sp0){const p=g.sp0;g.sp0=null;yield* glide(g,p[0],p[1],p[2],null,'stand',.6)}g.an='stand';g.seat=null}

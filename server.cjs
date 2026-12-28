@@ -107,7 +107,7 @@ const network={
  },
  // 友達のいる建物へ移って、そこで自動的に参加する。自分の進み具合(解放した建物)は変えない
  async follow(code,at){
-  const n={motel:1,inn:2,hotel:3}[at],W=window.__W;if(!n||!W?.go||W.busy)return false
+  const n={motel:1,inn:2,hotel:3,resort:4}[at],W=window.__W;if(!n||!W?.go||W.busy)return false
   const ok=await W.go(n,{role:'client',visit:true,code,nb:0,torch:false,col:'#'+scene.fog.color.getHexString(),night:E.night,leave:()=>0})
   return ok!==false
  },
@@ -137,6 +137,8 @@ const assets = new Map([
   ['/inn.js',['text/javascript',page('inn.js','inn')]],
   ['/hotel.html',['text/html',page('hotel.html')]],
   ['/hotel.js',['text/javascript',page('hotel.js','hotel')]],
+  ['/resort.html',['text/html',page('resort.html')]],
+  ['/resort.js',['text/javascript',page('resort.js','resort')]],
   ['/health',['text/plain','OK']],
   ['/three.js',['text/javascript',read('node_modules/three/build/three.module.min.js')]],
   ['/addons/objects/Reflector.js',['text/javascript',read('node_modules/three/examples/jsm/objects/Reflector.js')]],
@@ -170,7 +172,7 @@ const server = http.createServer((req,res)=>{
   res.writeHead(200,h)
   res.end(asset[1])
 })
-const STAGES=['motel','inn','hotel'],GRACE=Number(process.env.GRACE_MS||120000)
+const STAGES=['motel','inn','hotel','resort'],GRACE=Number(process.env.GRACE_MS||120000)
 const rooms=new Map(),conns=new Set()
 const sockets = new WebSocketServer({noServer:true,maxPayload:262144,perMessageDeflate:false})
 const sameSite=req=>{try{const o=new URL(req.headers.origin);return o.host===req.headers.host&&['http:','https:'].includes(o.protocol)}catch{return false}}
@@ -270,7 +272,7 @@ function relay(c,d,size){
     for(const g of room.guests.values())if(g.conn&&d.f.a.some(a=>a?.[0]==='p:'+g.id))g.conn.send(text,true)
   }else{
     if(size>4096||d.h||!Array.isArray(d.p)||d.p.length!==7||!d.p.every(Number.isFinite)||!Array.isArray(d.q)||d.q.length>8)return
-    const q=d.q.filter(c=>Array.isArray(c)&&c.length<=6&&Number.isSafeInteger(c[0])&&['e','g','w','buy','v','rank'].includes(c[1])&&c.every(v=>v===null||Number.isFinite(v)||typeof v==='string'&&v.length<100))
+    const q=d.q.filter(c=>Array.isArray(c)&&c.length<=6&&Number.isSafeInteger(c[0])&&['e','g','w','buy','v','rank','fac','bath','role'].includes(c[1])&&c.every(v=>v===null||Number.isFinite(v)||typeof v==='string'&&v.length<100))
     const n=String(typeof d.n==='string'?d.n:'').replace(/[<>&]/g,'').slice(0,10)
     room.host?.conn?.send({peer:seat.id,presence:{n,p:d.p,q,k:Number.isSafeInteger(d.k)?d.k:0}},true)
   }

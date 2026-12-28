@@ -1,0 +1,73 @@
+/* ============================================================
+   18f — 新しい霊の業務・道案内・BOT、BOTの担当分け、怪異の記録
+   ============================================================ */
+/* 初めて出る日。1日に1種類ずつ増やす */
+const SIXD={snowm:2,frost:3,bellb:4,mirr:4,chef:5,howl:5};
+Object.assign(GTOOL,{frost:'heater',snowm:'heater',mirr:'heater',bellb:'trap',howl:'trap',chef:'trap'});
+Object.assign(BADT,{frost:'部屋の中が凍りつき、白い息が出ました',snowm:'雪だるまが廊下を歩いていました',mirr:'鏡に、自分ではない誰かが映りました',bellb:'知らない従業員に荷物を持っていかれました',howl:'吹雪の夜、手足の長い何かが館内にいました'});
+STAND.hearth4=[0,-16.2,F4.fy];
+Object.assign(HSTAND,{heater1:[10.2,-15.2,FA],radio0:[10.2,-15.0,FA],trap0:[10.2,-15.2,FA],trap1:STAND.gear,radio1:STAND.gear});
+Object.assign(FTAG,{受付:['1F','受付　'],玄関前:['外','玄関前　'],厨房:['1F','厨房　'],暖炉:['1F','暖炉　']});
+const itemsOf=t=>Object.values(S.items).filter(i=>i.t===t);
+const plOf=i=>i.at==='home'?(i.id==='heater0'?'地下 ボイラー室の作業台':i.x>8?'1階 防災センターの棚':i.t==='tray'?'厨房の受け渡し台の下':'地下 設備管理室の棚'):i.d.shelf?'荷物預かり室の床':i.room!=null&&i.room>=0?RNO(i.room)+'号室':'落ちている場所';
+const nearIt=(t,a)=>itemsOf(t).filter(i=>!i.by&&!i.d.dirty).map(i=>[i,Math.hypot(i.x-a.x,i.z-a.z)+(Math.abs(i.y-a.y)>1.8?16:0)]).sort((p,q)=>p[1]-q[1])[0]?.[0];
+const GTX={frost:'部屋が凍っていく',snowm:'動く雪だるま',mirr:'鏡に誰かがいる',bellb:'荷物泥棒の従業員',howl:'音に集まる怪物',chef:'料理長の霊'};
+{const f=taskList;taskList=function(){const o=f();for(const t of o){if(!t.k.startsWith('gh'))continue;const g=S.ghosts[t.k.slice(2)];if(!g||!SIXK.test(g.k))continue;t.txt=GTX[g.k];t.urg=3.4;if(g.st==='core'){const it=S.items[g.ci]||itemsOf('core').find(i=>i.d.g===g.id);t.txt='黒い核を火に投げ込む';t.need='core';t.go=it?.by?'hearth':it?'item:'+it.id:'hearth';t.tag='急ぎ';t.wh=it?.by?'暖炉':'核';t.urg=4.2}else if(g.k==='snowm'&&g.z>-.5){t.tag='外';t.wh='玄関前'}else if(g.k==='chef'){t.tag='1F';t.wh='厨房';t.txt='厨房　'+(S.chef?.kn?`${DISH[S.chef.k].n}を供える`:'料理長の霊')}else if(g.room<0){t.tag=flr(g.y)===4?'B1':flr(g.y)+1+'F';t.wh=FLN(g.y)}}
+ let n=0;S.rooms.forEach((r,i)=>{if(!(r.frz>.15)||Object.values(S.ghosts).some(g=>g.k==='frost'&&g.room===i&&g.st!=='bye')||n++>1)return;const k='frz'+i;BORN[k]??=T;o.push({k,tag:RNO(i),wh:RNO(i),txt:'部屋の氷を溶かす',urg:S.rooms[i].guest?1.8:1,go:'bed:'+i,need:'heater',age:T-BORN[k],by:S.claims[k]||null})});return o.sort((a,b)=>b.urg-a.urg||b.age-a.age)}}
+
+/* ---------- Qの案内 ---------- */
+{const f=guideOf;guideOf=function(t,a){const g=t.k.startsWith('gh')?S.ghosts[t.k.slice(2)]:null;if(t.k.startsWith('frz')){const r=f(t,a);r.st[r.st.length-1]='左クリック長押しで温める';return r}if(!g||!SIXK.test(g.k))return f(t,a);
+ const h=heldOf(a),h2=other(a),has=n=>h?.t===n||h2?.t===n,title=`${GH[g.k].n}`,P=i=>i?standOf('item:'+i.id):null,gp=[g.x,g.z,FYat(g.x,g.z,g.y)];
+ if(g.st==='core'){const it=S.items[g.ci]||itemsOf('core').find(i=>i.d.g===g.id),F_=[['hearth',S.fire>.02],['bfuel',S.boil.f>.02],['hearth4',1]].filter(q=>q[1]).map(q=>STAND[q[0]]).sort((p,q)=>Math.hypot(p[0]-a.x,p[1]-a.z)+Math.abs(p[2]-a.y)*4-Math.hypot(q[0]-a.x,q[1]-a.z)-Math.abs(q[2]-a.y)*4);const hc=has('core');return{title:title+'　黒い核',st:['落ちた黒い核を拾う','火のついた暖炉か、ボイラーの焚き口へ運ぶ','火に投げ込む'],cur:hc?(Math.hypot(F_[0][0]-a.x,F_[0][1]-a.z)<2.5&&Math.abs(F_[0][2]-a.y)<1?2:1):0,to:hc?F_[0]:P(it)||gp}}
+ if(HEATK.test(g.k)){const i=nearIt('heater',a),hh=has('heater'),nr=Math.hypot(g.x-a.x,g.z-a.z)<4.8&&Math.abs(gp[2]-a.y)<1.6;return{title,st:[`${i&&!hh?plOf(i)+'で':''}携帯ヒーターを取る`,(g.room>=0?RNO(g.room)+'号室'+(g.st==='glass'?'の浴室':''):g.z>-.5?'玄関前':FLN(g.y))+'へ行く',g.st==='glass'?'曇った鏡に熱風を当てて追い出す':'左クリック長押しの熱風で溶かす','残った黒い核を拾い、暖炉で燃やす'],cur:!hh?0:nr?2:1,to:hh?gp:P(i)}}
+ const tr=itemsOf('trap').find(i=>!i.by&&i.d.on>0&&i.at==null),ht=has('trap'),bt={howl:'radio',bellb:'badge',chef:'tray'}[g.k],BN={howl:'携帯ラジオ',bellb:'古い従業員バッジ',chef:S.chef?DISH[S.chef.k].n:'料理'}[g.k];
+ if(g.k==='chef'&&!S.chef?.kn){const r=itemsOf('recipe')[0];return{title,st:['厨房の床に落ちた、古いレシピを読む','封印装置を取り、厨房の床で作動させる','レシピの料理を作り、装置のそばの床に置く'],cur:0,to:P(r)||gp}}
+ const b0=g.k==='chef'?(h?.t==='tray'&&h.d.food?.[S.chef.k]?h:null):has(bt)?1:null,i1=nearIt('trap',a),i2=g.k==='chef'?itemsOf('tray').find(i=>!i.by&&i.d.food?.[S.chef.k]):nearIt(bt,a),st=[`${i1&&!ht&&!tr?plOf(i1)+'で':''}封印装置を取る`,'広い床で左クリックし、作動させる（約2分）',g.k==='chef'?`${BN}を作り、トレーにのせて持つ`:`${i2&&!b0?plOf(i2)+'で':''}${BN}を取る`,g.k==='howl'?'装置のそばで左クリックし、鳴らす':'装置のそばの床に置く（G）','離れて待つ'];
+ const near=tr&&Object.values(S.items).some(i=>baitOK(g,i)&&Math.hypot(i.x-tr.x,i.z-tr.z)<2.6);let cur=near?4:tr?(b0?3:2):ht?1:0;const to=cur===0?P(i1):cur===1?(g.k==='chef'?[-21.6,-13.1,FA]:null):cur===2?(P(i2)||(g.k==='chef'?STAND.tray:null)):cur===3?[tr.x,tr.z,FYat(tr.x,tr.z,tr.y)]:null;return{title,st,cur,to}}}
+/* 前兆のうちに祓うのは、どの道具でもよい */
+
+/* ---------- BOT ---------- */
+function* botCoreRun(b,id){const g=()=>{const q=S.ghosts[id];return q&&q.st==='core'?q:null};if(!g())return;if(heldOf(b)?.t!=='core'){const it=S.items[g().ci];if(!it||it.by)return;const h=heldOf(b);if(h?.t==='heater'){/* ヒーターはその場に置き、先に核を運ぶ */const f=fwd({...b,pitch:0});b.hot=h.id;putDown(b,b.x-f[0]*.4,FYat(b.x,b.z,b.y),b.z-f[2]*.4,0)}else yield* bStash(b);if(!g()||it.by)return;yield* bGo(b,'item:'+it.id);if(!(yield* bAct(b,'item:'+it.id,3.2)))return}b.ct=0;const L_=[['hearth',S.fire>.02],['bfuel',S.boil.f>.02],['hearth4',1]].filter(q=>q[1]).map(q=>[q[0],STAND[q[0]]]).sort((p,q)=>Math.hypot(p[1][0]-b.x,p[1][1]-b.z)+Math.abs(p[1][2]-b.y)*4-Math.hypot(q[1][0]-b.x,q[1][1]-b.z)-Math.abs(q[1][2]-b.y)*4);for(const [k] of L_){yield* bGo(b,k);if(yield* bAct(b,k,3.6))return}}
+/* 誘い出し:装置を置く→好物をそばに置く→離れて待つ→片付ける */
+function* botSeal(b,id){const G_=()=>{const q=S.ghosts[id];return q&&q.st!=='bye'?q:null},near=(x,z,y,r)=>{const p=aroundOf(x,z,y,r,b.w);return p};let g=G_();if(!g)return;const k=g.k;
+ if(k==='chef'&&!S.chef?.kn){const r=itemsOf('recipe')[0];if(r){yield* bStash(b);yield* bGo(b,'item:'+r.id);yield* bAct(b,'item:'+r.id,3)}}
+ let tr=itemsOf('trap').find(i=>!i.by&&i.d.on>8&&i.at==null&&nFree(i.x,i.z,FYat(i.x,i.z,i.y))|0);
+ if(!tr){if(!(yield* bFetch(b,'trap')))return;b.ct=0;if(!(g=G_()))return;const s=k==='chef'?[-21.6,-13.1,FA]:k==='bellb'?[-3.2,-4.4,FA]:Math.abs(g.y-b.w.y)>1.5&&flr(g.y)>0?near(g.x,g.z,FN(g.y),4):[b.w.y>3?b.w.x:-1.6,b.w.y>3?-9.7:-8.2,b.w.y>3?FN(b.w.y):FA];const p=nFree(s[0],s[1],s[2])?s:near(s[0],s[1],s[2],.7);yield* walk(b.w,p[0],p[1],p[2],BSP);bSync(b);tr=heldOf(b);if(tr?.t!=='trap')return;b.yaw=b.w.yaw+PI;placeTool(b,tr);yield* wait(.6)}
+ b.ct=0;const by=FYat(tr.x,tr.z,tr.y),spot=function*(){const p=near(tr.x,tr.z,by,1.5);yield* walk(b.w,p[0],p[1],p[2],BSP);const an=Math.atan2(b.w.x-tr.x,b.w.z-tr.z);bSync(b);return[tr.x+Math.sin(an)*.75,tr.z+Math.cos(an)*.75]};let bt=null;
+ if(!G_())return;
+ if(k==='howl'||k==='bellb'){const t=k==='howl'?'radio':'badge';if(k==='howl'){if(!(yield* bFetch(b,'radio')))return}else{const i=itemsOf('badge')[0];if(!i||i.by)return;yield* bStash(b);yield* bGo(b,'item:'+i.id);if(!(yield* bAct(b,'item:'+i.id,3)))return}b.ct=0;const q=yield* spot();bt=heldOf(b);if(bt?.t!==t)return;putDown(b,q[0],by,q[1],0);if(t==='radio'){bt.d={...bt.d,on:12};bt.nt=T+5}}
+ else{if(!(yield* bFetch(b,'tray')))return;const q=yield* spot();bt=heldOf(b);if(bt?.t!=='tray')return;b.tr=bt.id;putDown(b,q[0],by,q[1],0);b.tr=bt.id;for(let n=0;n<3&&G_()&&S.chef&&!bt.d.food?.[S.chef.k];n++){b.ct=0;if(!(yield* botMake(b,S.chef.k))){yield* bStash(b);yield* wait(1);continue}yield* bGo(b,'item:'+bt.id);if(!(yield* bAct(b,'item:'+bt.id,3.2)))yield* bStash(b)}if(tr.d.on<6&&!tr.by){tr.d={...tr.d,on:12};tr.nt=T+5}}
+ b.ct=0;const w=near(tr.x,tr.z,by,3.6);yield* walk(b.w,w[0],w[1],w[2],BSP);let t=0;while(G_()&&t<55){t+=yield;b.ct=0;const q=G_();if(q&&q.cs!=='cap'&&bt&&(!S.items[bt.id]||!baitOK(q,bt)&&t>8))break}
+ if(!G_())for(const i of[tr,k==='howl'?bt:null])if(i&&S.items[i.id]&&!i.by&&i.at==null){yield* bGo(b,'item:'+i.id);if(yield* bAct(b,'item:'+i.id,3.2))yield* bStash(b)}}
+{const f=botExor;botExor=function*(b,id){const g=S.ghosts[id];if(!g)return;if(SEALK.test(g.k)){yield* botSeal(b,id);return}if(HEATK.test(g.k)){if(g.st!=='core')yield* f(b,id);b.ct=0;yield* botCoreRun(b,id);yield* bStash(b);{const i=S.items[b.hot];b.hot=0;b.ct=0;if(i&&!i.by&&i.at==null){yield* bGo(b,'item:'+i.id);if(yield* bAct(b,'item:'+i.id,3.2))yield* bStash(b)}}return}yield* f(b,id)}}
+{const f=botNew;botNew=function*(b,t){if(t.k.startsWith('frz')){const i=+t.k.slice(3);if(!(yield* bFetch(b,'heater')))return true;yield* bGo(b,'bed:'+i);let n=0;while(S.rooms[i].frz>0&&n<26){bSync(b);aimAt(b,RXL(i,3),RY(i)+1.6,-17.4);b.use=b.heat<.85&&!(b.oh>T);n+=yield}b.use=b.aim=false;yield* bStash(b);return true}return yield* f(b,t)}}
+
+/* ============================================================
+   BOTの担当分け
+   ============================================================ */
+const ROLES={any:'臨機応変',front:'フロント',clean:'清掃',cook:'厨房',serve:'配膳',spa:'温泉',ski:'スキー',equip:'設備',exor:'除霊'};
+const RDESC={front:'受付・会計・荷物運び・困っている客',clean:'客室の清掃・洗濯・床の汚れ',cook:'料理・朝食の用意・食材・食器洗い',serve:'注文取り・配膳・お届け物',spa:'湯加減・浴場の掃除・タオル',ski:'用品の貸し出しと手入れ・雪かき',equip:'ボイラー・暖炉・停電・昇降機・修理',exor:'前兆を祓う・霊の退治'};
+S.role={b0:'any',b1:'any',b2:'any',no:{}};
+function catOf(t){const k=t.k;if(/^(gh|om)/.test(k))return'exor';if(/^(desk|lug|calm|lost|shop|fake)/.test(k))return'front';if(/^(clean|sbin)/.test(k))return'clean';if(/^(buf_|meal|crate|wash)/.test(k))return'cook';if(/^(ask|dish)/.test(k))return'serve';if(k.startsWith('req'))return/bulb|tv|ac|temp/.test(t.go||'')?'equip':/bed:|noise/.test(t.go||'')?'clean':'serve';if(/^(rent|skret|snow_)/.test(k))return'ski';if(/^(sp_|sauna|spad|stow|tub|filt|leaf|ptow|utow|resc)/.test(k))return'spa';if(/^(brk|lever|liftfix|boil|bfuel|fire|frz)/.test(k))return'equip';return'clean'}
+/* 担当の仕事を優先し、なければほかを手伝う。急ぎの仕事は担当を問わない */
+function roleOK(b,t){const r=S.role[b.id];return!r||r==='any'||catOf(t)===r||t.urg>=3.3||t.urg>=1.9&&t.age>45}
+{const f=canDo;canDo=function(b,t){return S.role.no?.[catOf(t)]?false:f(b,t)}}
+{const f=pickTask;pickTask=function(b,pool){const o=pool.filter(t=>roleOK(b,t));return f(b,o.length?o:pool)}}
+function roleSet(k,v){if(k==='no'){if(!ROLES[v]||v==='any')return;S.role={...S.role,no:{...S.role.no,[v]:S.role.no?.[v]?0:1}}}else if(/^b[0-2]$/.test(k)&&ROLES[v])S.role={...S.role,[k]:v};saveGame()}
+function drawRole(L){const bots=actors.filter(a=>a.kind==='bot'),act=(k,v)=>{isHost()?roleSet(k,v):NET.send(['role',k,v]);sfx('switch');setTimeout(()=>drawShop(1),isHost()?0:300)},out=[];
+ const p=el('p','','担当は「先にやる仕事」です。担当の仕事がなければ、ほかの仕事を手伝います。霊や停電など急ぎの仕事には、担当に関係なく動きます。');out.push(p);
+ for(const b of bots){const e=el('div','rl'),r=el('div','rb');e.append(el('b','',b.name+'　'+ROLES[S.role[b.id]||'any']));for(const k in ROLES){const q=el('button','',ROLES[k]);q.setAttribute('aria-pressed',(S.role[b.id]||'any')===k);q.onclick=()=>act(b.id,k);r.append(q)}e.append(r);out.push(e)}
+ if(!bots.length)out.push(el('p','','いまはBOTがいません。タイトル画面でBOTの人数を選べます。'));
+ out.push(el('h3','grp','BOTに任せない仕事'));for(const k in RDESC){const on=!!S.role.no?.[k],e=el('div','fc'),q=el('button','',on?'任せない':'任せる');q.setAttribute('aria-pressed',!on);q.setAttribute('aria-label',ROLES[k]+(on?'をBOTに任せる':'をBOTに任せない'));q.onclick=()=>act('no',k);e.append(el('b','',(on?'○ ':'● ')+ROLES[k]),el('span','',RDESC[k]),q);out.push(e)}
+ L.replaceChildren(...out)}
+
+/* ============================================================
+   怪異の記録
+   ============================================================ */
+const DEXI={/* 危険度, 場所, 条件, 予兆, 道具, 対処 */
+ polter:[2,'客室','夜','家具が鳴る・灯りが揺れる','除霊装置','震える家具に当て続けて引きずり出し、吸い込む'],obake:[2,'客室','夜','ささやき声','懐中電灯・除霊装置','光を浴びせて固め、その間に吸い込む'],slime:[2,'浴室','夜','水の音','清めの塩','縮んだら飛びかかる合図。塩をまく'],spark:[3,'設備管理室','夜','火花の音','除霊装置・除霊ライト','光の輪を飛び越えて当てる'],shadow:[3,'廊下','夜','灯りが消える','除霊ライト','腕を上げたら突進の合図。避けてから照らす'],crawl:[3,'廊下の天井','夜','天井の足音','除霊ライト','見上げて照らす。真上で止まったら離れる'],doppel:[2,'廊下','夜・宿泊客がいる','知らない部屋からの電話','除霊ライト','偽の客を照らして正体を現させる'],drown:[3,'プール・浴室','夕方から','濡れた足跡','救命浮き輪・除霊装置','客を助け、水面に出たら吸い込む'],lift:[3,'エレベーター','夕方から','存在しない階の表示','除霊ライト・除霊装置','設備管理室で非常解錠し、出てきたら照らす'],mimic:[3,'客室・廊下','客として来る','まばたきをしない・鏡に映らない','退魔札','特徴で見破り、札を当てる'],
+ frost:[2,'客室','DAY 3から・夜','白い息・氷のきしみ','携帯ヒーター','熱風で溶かし、残った黒い核を暖炉で燃やす'],snowm:[2,'玄関前 → ロビー','DAY 2から・夜','見るたびに近づく雪だるま','携帯ヒーター','外にいるうちに溶かすのが安全。核を暖炉で燃やす'],mirr:[2,'客室の浴室','DAY 4から・夜','鏡を叩く音・曇り','携帯ヒーター','鏡を温めて追い出し、溶かして核を暖炉で燃やす'],
+ bellb:[1,'廊下','DAY 4から・夜','無人の受付のベル・車輪の音','封印装置・古い従業員バッジ','装置のそばに、荷物預かり室のバッジを置いて誘い込む'],howl:[3,'館内','DAY 5から・吹雪の夜','低いうなり声','封印装置・携帯ラジオ','走らずに近づき、装置のそばでラジオを鳴らして離れる'],chef:[2,'厨房','DAY 5から・夜','包丁の音・勝手につくコンロ','封印装置・レシピの料理','レシピを読み、その料理を装置のそばの床に供える']};
+const dxPic={};
+function dexPic(k){if(dxPic[k])return dxPic[k];const g=ghostModel(k,0),c=document.createElement('canvas');c.width=148;c.height=148;try{const sc=new THREE.Scene(),ca=new THREE.PerspectiveCamera(30,1,.05,30),old=renderer.getRenderTarget(),rt=new THREE.WebGLRenderTarget(148,148),bx=new THREE.Box3();sc.background=new THREE.Color(0x06180c);sc.add(new THREE.HemisphereLight(0xdfffe8,0x1c3a28,3));const L=new THREE.DirectionalLight(0xffffff,3);L.position.set(1,2,3);sc.add(L);g.traverse(o=>{if(o.name==='HitBox')o.visible=false});sc.add(g);animGhost(g,k,{t:1.2,cs:'roam',sp:0,look:new THREE.Vector3(0,1,4)},.6);g.updateMatrixWorld(true);g.traverse(o=>{if(o.isMesh&&o.name!=='HitBox'&&o.visible){o.geometry.computeBoundingBox();const b=o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld);if(isFinite(b.min.x))bx.union(b)}});const m=bx.getCenter(new THREE.Vector3()),s=bx.getSize(new THREE.Vector3()),r=Math.max(s.y,s.x)*.56;ca.position.set(m.x+r*.7,m.y+r*.25,m.z+r/Math.tan(PI/12));ca.lookAt(m);const ex=renderer.toneMappingExposure;renderer.toneMappingExposure=1;renderer.setRenderTarget(rt);renderer.render(sc,ca);const px=new Uint8Array(148*148*4);renderer.readRenderTargetPixels(rt,0,0,148,148,px);renderer.setRenderTarget(old);renderer.toneMappingExposure=ex;rt.dispose();const q=c.getContext('2d'),im=q.createImageData(148,148);for(let y=0;y<148;y++)for(let x=0;x<148;x++){const a=((147-y)*148+x)*4,b=(y*148+x)*4,l=Math.min(255,Math.pow((px[a]*.3+px[a+1]*.55+px[a+2]*.15)/255,.55)*255);im.data[b]=l*.42;im.data[b+1]=l*.95+8;im.data[b+2]=l*.55;im.data[b+3]=255}q.putImageData(im,0,0)}catch(e){console.warn('dex',e.message)}return dxPic[k]=c}
+function drawDex(L){L.replaceChildren(...Object.entries(GH).map(([k,q])=>{const h=S.dex?.[k],d=DEXI[k],n=S.dxn?.[k],e=el('div','pi'+(h?' own':'')),t=el('div','tx'),pc=el('div','pic');if(h)pc.append(dexPic(k));else pc.classList.add('unk');t.append(el('b','',h?q.n:'？？？'));if(!h)t.append(el('span','','まだ出会っていない'),el('i','',`出る場所：${d?.[1]||'？'}`));else{t.append(el('i','',`危険度 ${'★'.repeat(d[0])+'☆'.repeat(3-d[0])}　チップ $${tipK(k)}${n?`　遭遇 ${n[0]}・退治 ${n[1]}`:''}`));for(const [a,b] of[['場所',d[1]+'（'+d[2]+'）'],['予兆',d[3]],['道具',d[4]],['対処',d[5]]])t.append(el('span','',`${a}：${b}`))}e.append(pc,t);return e}))}

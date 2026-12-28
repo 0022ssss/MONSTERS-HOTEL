@@ -12,7 +12,7 @@ def write(name, text):
 
 write('index.html', page('motel'))
 # ランクアップしたときに、同じページの中で読み込むファイル(建物ごとに .html と .js)
-for game in ('inn', 'hotel'):
+for game in ('inn', 'hotel', 'resort'):
     text = page(game)
     write(f'{game}-standalone.html', text)
     m = re.search(r'<script type="module">\n(.*)</script></body></html>', text, re.S)

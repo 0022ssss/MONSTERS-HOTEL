@@ -1,21 +1,17 @@
 from tl import *
+import sys,json
+nb=int(sys.argv[1]);KS=sys.argv[2].split(',')
 def f(pg,shot):
-    # player-side: set scene with tickets and trays
-    pg.evaluate("""()=>{const t=__test,S=t.S;t.PLAN.ev.length=0;S.h=19;const mk=(seat,order,osp,room,rs)=>{const g=t.newGuest({ty:'tour',name:'客'+room,foot:1,lug:0,per:'mild',dinner:0});g.room=room;S.rooms[room].guest=g.id;S.rooms[room].st='occupied';const p=t.POINTS.seats.find(p=>p.id===seat)||{x:0,y:.3,z:-10,yaw:0};Object.assign(g,{ph:rs?'stay':'meal',seat,x:p.x,y:p.y,z:p.z,yaw:p.yaw,an:'sit',hid:0,order,osp,ask:0,oT:0,inr:rs?1:0,req:rs?{k:'rs',t:0}:null});g.co=(function*(){while(true)yield})();return g};
-     const a=mk('Dining_4_1_1',['steak','bpot','latte'],{steak:1,bpot:1},4),b=mk('Dining_Window_1_1',['fondue','dips','choco'],{},1),c=mk('x',['pizza','pie'],{pizza:2},3,1),d=mk('Dining_Long_1',['stew','salad','juice'],{},5);t.ff(1);
-     const put=(n,food,sp)=>{const it=S.items['tray'+n];Object.assign(it,{x:t.PASS.x,y:t.PASS.y+.002,z:t.PASS.z-(n-1.5)*t.PASS.gap,r:Math.PI/2,at:'pass:'+n,d:{food,sp,tk:0}})};
-     put(0,{steak:3,bpot:3,latte:3},{steak:{dn:1},bpot:{v:1}});put(1,{fondue:3,choco:3},{});put(2,{pizza:3},{pizza:{v:2,cut:1}});t.ff(1);
-     S.cook.cs[0]={k:'steak',t:3,f:null};S.cook.cs[1]={k:'steak',t:7,f:4.6};S.cook.cs[2]={k:'steak',t:14,f:4.6};S.cook.cs[3]={k:'fries',t:8};S.cook.cs[5]={k:'waffle',t:6};S.cook.cs[6]={k:'pizza',t:7,v:1};S.cook.cs[7]={k:'pizza',t:9,v:0};S.cook.cs[8]={k:'pie',t:17,n:4,q:2};S.cook.cs[9]={k:'crois',t:9,n:4,q:null};S.cook.cs[10]={k:'latte',t:5};S.cook.cs[11]={k:'choco',t:6,m:1};S.cook.cs[12]={k:'fondue',t:6,c:1,m:1,sr:0,bq:0};S.cook.cs[13]={k:'stew',t:30,b:1,r:1,n:4};S.pz={k:'pizza',v:2}}""")
-    S="()=>{see(%s)}"
-    pg.evaluate(S%"-20.35,.3,-15.4,-1.57,-.22");shot('e1')
-    pg.evaluate(S%"-19.95,.3,-14.3,-1.9,-.5");shot('e2')
-    pg.evaluate(S%"-22.0,.3,-23.3,.35,-.6");shot('e3')
-    pg.evaluate(S%"-21.4,.3,-23.2,-.3,-.45");shot('e4')
-    pg.evaluate(S%"-24.4,.3,-22.9,.35,-.4");shot('e5')
-    pg.evaluate(S%"-24.4,.3,-18.8,1.57,-.35");shot('e6')
-    pg.evaluate(S%"-22.6,.3,-17.2,.0,-.55");shot('e7')
-    pg.evaluate(S%"-22.3,.3,-20.8,.1,-.7");shot('e8')
-    pg.evaluate(S%"-16.6,.3,-15.4,1.57,-.1");shot('e9')
-    pg.evaluate(S%"-24.1,.3,-12.6,1.57,-.45");shot('e10')
-    sheet('e.jpg',['e%d'%i for i in range(1,11)],2,.95)
-run(f)
+    pg.evaluate("""nb=>{const t=__test,S=t.S;t.pl.x=30;t.pl.z=20;for(let i=0;i<nb;i++)t.addBot(i);t.PLAN.ev=t.PLAN.ev.filter(e=>e.arr);window.LOG=[];}""",nb)
+    pg.evaluate("()=>{const t=__test;Object.assign(t.pl,{x:14,y:7.78,z:-7});t.ff(330);t.PLAN.ev.length=0}")
+    print(pg.evaluate("()=>[__test.S.h,Object.values(__test.S.guests).map(g=>g.ph+g.room).join()]"))
+    for k in KS:
+        r=pg.evaluate("""k=>{const t=__test,S=t.S,o=[];S.h=21;S.day=6;S.power=true;const oc=Object.values(S.guests).filter(g=>g.ph==='stay').map(g=>g.room);t.dayMode=1;if(k==='howl')S.evts=['storm'];
+          const om=t.mkOmen(k,/frost|mirr/.test(k)?oc[0]??0:-1);o.push(k+' omen '+[om.x,om.y,om.z].map(v=>v.toFixed(1))+' '+om.room);om.t=.1;t.ff(.4);let last='',t0=t.T(),g;
+          for(let i=0;i<260*2;i++){t.ff(.5);g=Object.values(S.ghosts).find(q=>q.k===k);const b=t.actors.filter(a=>a.kind==='bot').map(a=>(a.task||'-')+'/'+(a.held?S.items[a.held]?.t:'')+'@'+[a.x,a.y,a.z].map(v=>v.toFixed(0)));
+           const s=g?[g.st,g.cs,(g.hp/g.mx).toFixed(1),'@',g.x.toFixed(0),g.y.toFixed(0),g.z.toFixed(0),b.join(' ')].join(' '):'GONE';const key=g?g.st+g.cs+b.map(q=>q.split('@')[0]):'GONE';if(key!==last){last=key;o.push((t.T()-t0).toFixed(1)+' '+s)}if(!g||g.st==='bye')break}
+          t.ff(3);o.push('hp '+t.actors.map(a=>Math.round(a.hp??100))+' dxn '+JSON.stringify(S.dxn)+' items '+Object.values(S.items).filter(i=>/core|badge|recipe|trap|radio|heater/.test(i.t)).map(i=>i.id+':'+(i.at||'')+(i.d.on||'')).join(' ')+' frz '+S.rooms.map(r=>r.frz||0)+' chef '+JSON.stringify(S.chef)+' sc '+Object.values(S.items).filter(i=>i.d.st0).length);
+          for(const id in S.ghosts)S.ghosts[id].hp=S.ghosts[id].hp;t.ff(25);return o}""",k)
+        L=r if len(r)<46 else r[:30]+['...']+r[-14:]
+        print('\n'.join(L));print()
+run(f,q='low')

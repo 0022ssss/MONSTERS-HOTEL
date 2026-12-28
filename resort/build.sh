@@ -3,7 +3,7 @@
 cd "$(dirname "$0")"; mkdir -p dist; python3 - <<'P'
 import glob
 s=''.join(open(f).read()+'\n' for f in sorted(glob.glob('src/*.js'),key=lambda f:f.split('/')[-1]))
-open('dist/index.html','w').write(open('index.tpl.html').read().replace('/*__SRC__*/',s))
+open('dist/index.html','w').write(open('src/index.tpl.html').read().replace('/*__SRC__*/',s))
 open('dist/_check.mjs','w').write("import * as THREE from 'three';\n"+s)
 P
 node --check dist/_check.mjs && rm dist/_check.mjs && wc -c dist/index.html
