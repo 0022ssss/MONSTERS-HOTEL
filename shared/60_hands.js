@@ -84,9 +84,10 @@ function qChange(it,it2){const a=[vm.iid||null,vm2.iid||null],b=[it?.id||null,it
  vm.iid=b[0];vm2.iid=b[1]}
 const qFrom2=h=>({p:qSt[h].p.clone(),q:qSt[h].q.clone()});
 /* ---------- 毎フレーム ---------- */
+const qActs=[];/* 操作した瞬間に呼ばれる(k,場所) */
 const qHook=[];/* 除霊装置などが、持ち姿勢に手を加える口 */
 vmUpdate=function(me,dt){cam.updateMatrixWorld();const it=heldOf(me),it2=other(me),cart=me.cart;
- /* 操作の瞬間を拾う */if(vm.reach===1){qHit={t:T,p:qSpot(tgtK||''),k:tgtK||''};vm.reach=.99;qGes={k:qKind(qHit.k),p:qHit.p,t:0,d:QGD[qKind(qHit.k)],w:T}}
+ /* 操作の瞬間を拾う */if(vm.reach===1){qHit={t:T,p:qSpot(tgtK||''),k:tgtK||''};vm.reach=.99;for(const f of qActs)f(qHit.k,qHit.p);qGes={k:qKind(qHit.k),p:qHit.p,t:0,d:QGD[qKind(qHit.k)],w:T}}
  qChange(it,it2);vm.reach=Math.max(0,vm.reach-dt*3);const D=it?IT[it.t]:null,run=pl.run?1:0,sp=clamp(Math.hypot(pl.vx||0,pl.vz||0)/3),lk=1-Math.exp(-dt*14),W=QFEEL.sway,hv=it&&QHEAVY.test(it.t)?1.5:1;
  /* 揺れ・遅れ・着地 */vm.swy=lerp(vm.swy||0,sp,lk*.6);const G=qLag,idt=Math.max(dt,.004);const wy=clamp((pl.yaw-(G.ly??pl.yaw))/idt,-7,7),wp=clamp((pl.pitch-G.lp)/idt,-5,5);G.ly=pl.yaw;G.lp=pl.pitch;
  const spr=(k,v,to,K,c)=>{G[v]+=((to-G[k])*K-G[v]*c)*dt;G[k]+=G[v]*dt};spr('x','vx',clamp(wy*.0062*hv,-.042,.042)*W,190/hv,20);spr('y','vy',clamp(-wp*.005*hv,-.03,.03)*W,190/hv,20);const vy=pl.vy||0;if(G.lvy<-2.2&&vy>-.4)G.kv-=.32*W*hv;G.lvy=vy;G.kv+=(-G.kick*150-G.kv*15)*dt;G.kick=clamp(G.kick+G.kv*dt,-.06,.06);G.bk=lerp(G.bk,0,1-Math.exp(-dt*7));
