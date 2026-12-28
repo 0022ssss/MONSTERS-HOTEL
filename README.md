@@ -47,3 +47,10 @@ npm start
 ```
 
 `src` を変えたら `python3 build.py` で `dist` を作り直してからコミットします。サーバーは `dist` の通信部分を読み替えて使うため、`src/*_net.js` を変えたときは協力プレーも確かめてください。
+
+## 運用書と調理書
+
+フロントの「運用書」と厨房の「調理書」は、`shared/90_book.js` の1ファイルで4つの建物すべてに入ります（`build.py` が各ページの最後に足します）。
+建物ごとに載せるページは、`TP`（運用書）と `RC`（調理書）の中で分けています。
+文章を直して新しい漢字が増えたときは、`python3 shared/make_font.py Yomogi-Regular.ttf` で手書き文字を作り直します。
+手書き文字は Yomogi（SIL Open Font License 1.1）です。
