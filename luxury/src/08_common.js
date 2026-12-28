@@ -16,7 +16,7 @@ function commonFloor(F){const n=F.id,up=TF.includes(F),ug=F.n<2,cir=ug?(F===FB2?
  hangSign(hk+'_DirW',-7.6,0,PI/2,[DIRS[0],[F.lab+'　エレベーター']],2.2,.36,hexs(F.th));hangSign(hk+'_DirE',7.6,0,-PI/2,[DIRS[1],[F.lab+'　エレベーター']],2.2,.36,hexs(F.th));
  swt(hk+'_Switch',[1,2,3].map(i=>hk+'_L'+i),-4.6,HZ-.082,PI,F.lab+'ホール');{const t=wallSign(hk+'_StaffLift',['従業員用エレベーター'],.9,.13,'#28363c','#e8d8a8');PS(t,SX_,F.fy+2.62,HZ-.092,PI)}
  {/* 階の案内板 */const G_=[['R','ヘリポート・庭園'],['6','バー・プール・スパ'],['5','スイート 501–503'],['4','客室 401–406'],['3','客室 301–306'],['2','レストラン・宴会場'],['1','ロビー・フロント'],['B1','従業員'],['B2','駐車場']];if(F!==FB1)PS(wallSign(hk+'_Guide',G_.map(([a,b])=>[a,(a===n.replace('F','')?'● ':'')+b]),.86,1.05,'#241c16'),4.75,F.fy+1.62,-HZ+.091,0)}
- if(!ug){{const x=-1.0;const v=console_(hk+'_Console'+x,1.0,F===F6?0x16282c:WAL2);if(x<0){setP_(v,0,0,-HZ+.29,0);setP_(bigFlowers(hk+'_Flower',.55,F===F6?[0x8ae0e0,0xf4f0ea]:undefined,F.th),0,.858,-HZ+.27)}}
+ if(!ug){/* 中央の壁ぎわは、壁に沿って歩けるように何も置かない */
   if(F!==FR){setP_(statue(hk+'_Statue1',F.n%3),CX-.42+.0,0,HZ-.42-.0,PI);if(F.n!==2)setP_(palm(hk+'_Palm1',.95),-CX+.42,0,HZ-.42);}
   for(const x of up?[-8.1+3.0]:[])0;spot('elevator',hk,-2.7,-1.2);spot('window',hk,7,0)}
  if(F===FB2||F===FR)return;
