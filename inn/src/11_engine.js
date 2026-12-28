@@ -7,12 +7,12 @@ const touch=matchMedia('(pointer:coarse)').matches;
 let Q=window.__Q; // 'low' | 'mid' | 'high'
 const canvas=$('view');
 const renderer=new THREE.WebGLRenderer({canvas,antialias:Q!=='low',powerPreference:'high-performance'});
-renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.shadowMap.enabled=Q!=='low';renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;
 let pr=Math.min(devicePixelRatio||1,Q==='high'?1.75:Q==='mid'?1.25:1);renderer.setPixelRatio(pr);
 const scene=new THREE.Scene();scene.fog=new THREE.FogExp2(0x0c141d,.015);
 const cam=new THREE.PerspectiveCamera(68,1,.05,480);cam.rotation.order='YXZ';scene.add(cam);
 const hemi=new THREE.HemisphereLight(0xffffff,0x4a4030,1);scene.add(hemi);
-const sun=new THREE.DirectionalLight(0xffffff,1);sun.castShadow=true;const sm=Q==='high'?4096:Q==='mid'?3072:2048;sun.shadow.mapSize.set(sm,sm);Object.assign(sun.shadow.camera,{left:-38,right:38,top:36,bottom:-36,near:5,far:170});sun.shadow.bias=-.0004;sun.shadow.normalBias=.035;sun.shadow.autoUpdate=false;scene.add(sun,sun.target);sun.target.position.set(1,0,4);
+const sun=new THREE.DirectionalLight(0xffffff,1);sun.castShadow=Q!=='low';const sm=Q==='high'?4096:Q==='mid'?3072:2048;sun.shadow.mapSize.set(sm,sm);Object.assign(sun.shadow.camera,{left:-38,right:38,top:36,bottom:-36,near:5,far:170});sun.shadow.bias=-.0004;sun.shadow.normalBias=.035;sun.shadow.autoUpdate=false;scene.add(sun,sun.target);sun.target.position.set(1,0,4);
 const hero=new THREE.PointLight(0xffffff,1,0,0);hero.castShadow=Q!=='low';hero.shadow.mapSize.set(Q==='high'?1024:512,Q==='high'?1024:512);hero.shadow.camera.near=.06;hero.shadow.camera.far=20;hero.shadow.bias=-.004;hero.shadow.normalBias=.02;hero.shadow.radius=3;hero.shadow.autoUpdate=false;scene.add(hero);
 const torch=new THREE.SpotLight(0xfff0d8,0,24,.46,.55,1.1);torch.castShadow=Q!=='low';torch.shadow.mapSize.set(1024,1024);torch.shadow.camera.near=.2;torch.shadow.bias=-.002;torch.shadow.normalBias=.02;torch.shadow.autoUpdate=false;cam.add(torch,torch.target);torch.position.set(.18,-.2,.05);torch.target.position.set(0,-.04,-4);let torchOn=false;
 
@@ -82,8 +82,8 @@ const smalls=[];root.traverse(o=>{if(o.userData.small)smalls.push([o,o.getWorldP
 const BSM=[];/* 名前で物を取り出す。まとめて描いている物なら、その分だけ元に戻してから渡す */
 const byN=n=>{const o=root.getObjectByName(n);return window.__batch?unbatch(o):o};
 function cull(p,all){VIS.clear();const cur=zone?(zones[zone].bath||zone):null;if(all)MAINZ.forEach(k=>VIS.add(k));else if(cur){const add=k=>{for(const q of PUBLIC[k]||[k])VIS.add(q)};add(cur);VIS.add(cur);if(LINK[cur]&&openD(cur))LINK[cur].forEach(add);for(const k in LINK)if(k!==cur&&openD(k)&&LINK[k].some(q=>VIS.has(q)))VIS.add(k)}
- else for(const k of MAINZ){const d=dist2Box(p,zones[k].box);if(d<(/^Room/.test(k)?17:30))VIS.add(k)}
- for(const k of MAINZ){const v=VIS.has(k);zones[k].f.visible=v;zones[k].i.visible=v}/* 描いていない部屋の明かりのにじみは、壁越しに見えないので描かない */for(const L of lights)if(L.sprite&&L._z){L._off=!VIS.has(L._z);L.sprite.visible=!L._off&&L.level>.004}const D=Q==='low'?9:all?24:cur?17:13;for(const [o,w] of smalls)o.visible=!o.userData.hide&&w.distanceTo(p)<D;for(const b of BSM)b.visible=b.userData.c.distanceTo(p)<D+b.userData.r}
+ else for(const k of MAINZ){const d=dist2Box(p,zones[k].box);if(d<(Q==='low'?.6:1)*(/^Room/.test(k)?17:30))VIS.add(k)}
+ for(const k of MAINZ){const v=VIS.has(k);zones[k].f.visible=v;zones[k].i.visible=v}/* 描いていない部屋の明かりのにじみは、壁越しに見えないので描かない */for(const L of lights)if(L.sprite&&L._z){L._off=!VIS.has(L._z);L.sprite.visible=!L._off&&L.level>.004}const D=Q==='low'?7.5:all?24:cur?17:13;for(const [o,w] of smalls)o.visible=!o.userData.hide&&w.distanceTo(p)<D;for(const b of BSM)b.visible=b.userData.c.distanceTo(p)<D+b.userData.r}
 
 /* ---------- 毎フレームのライト割り当て ---------- */
 for(const L of lights){L._z=null;if(L.box&&!L.virtual||L.box){for(const k of MAINZ)if(inB(L.pos,zones[k].box)){L._z=k;break}if(!L._z&&L.pos.y>3.4&&Math.abs(L.pos.x)<6)L._z='Lobby'}}

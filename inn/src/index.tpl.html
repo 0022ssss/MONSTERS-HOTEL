@@ -81,7 +81,7 @@ kbd{font:700 14px/1 inherit;background:var(--ink);color:#2a1c12;border-radius:4p
 <button class="over" id="read" hidden><span><b id="readT"></b><i id="readB" style="font-style:normal"></i></span></button>
 <div id="load">建物を組み立てています…</div>
 <script>
-(()=>{let q;try{q=localStorage.getItem('inn_quality')}catch(e){}window.__Q=q||(matchMedia('(pointer:coarse)').matches?'low':'mid');window.__NL=window.__Q==='low'?22:44;addEventListener('error',e=>{const l=document.getElementById('load');if(l)l.textContent='読み込めませんでした：'+(e.message||'通信環境を確認してください')})})();
+(()=>{let q;try{q=['inn_quality','mh_quality','inn_quality','hotel_quality'].map(k=>localStorage.getItem(k)).find(v=>v)}catch(e){}window.__Q=q||((matchMedia('(pointer:coarse)').matches||(navigator.deviceMemory||8)<=4||(navigator.hardwareConcurrency||8)<=4)?'low':'mid');window.__NL=window.__Q==='low'?22:44;addEventListener('error',e=>{const l=document.getElementById('load');if(l)l.textContent='読み込めませんでした：'+(e.message||'通信環境を確認してください')})})();
 </script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script type="module">

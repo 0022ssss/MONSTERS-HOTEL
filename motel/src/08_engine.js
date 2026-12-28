@@ -6,12 +6,12 @@ const touch=matchMedia('(pointer:coarse)').matches;
 let Q=window.__Q; // 'low' | 'mid' | 'high'
 const canvas=$('view');
 const renderer=new THREE.WebGLRenderer({canvas,antialias:Q!=='low',powerPreference:'high-performance'});
-renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.shadowMap.enabled=Q!=='low';renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;
 let pr=Math.min(devicePixelRatio||1,Q==='high'?1.75:Q==='mid'?1.25:1);renderer.setPixelRatio(pr);
 const scene=new THREE.Scene();scene.fog=new THREE.FogExp2(0x0c141d,.015);
 const cam=new THREE.PerspectiveCamera(68,1,.05,480);cam.rotation.order='YXZ';scene.add(cam);
 const hemi=new THREE.HemisphereLight(0xffffff,0x4a4030,1);scene.add(hemi);
-const sun=new THREE.DirectionalLight(0xffffff,1);sun.castShadow=true;const sm=Q==='high'?4096:Q==='mid'?3072:2048;sun.shadow.mapSize.set(sm,sm);Object.assign(sun.shadow.camera,{left:-30,right:30,top:26,bottom:-26,near:5,far:140});sun.shadow.bias=-.0004;sun.shadow.normalBias=.035;sun.shadow.autoUpdate=false;scene.add(sun,sun.target);sun.target.position.set(1,0,0);
+const sun=new THREE.DirectionalLight(0xffffff,1);sun.castShadow=Q!=='low';const sm=Q==='high'?4096:Q==='mid'?3072:2048;sun.shadow.mapSize.set(sm,sm);Object.assign(sun.shadow.camera,{left:-30,right:30,top:26,bottom:-26,near:5,far:140});sun.shadow.bias=-.0004;sun.shadow.normalBias=.035;sun.shadow.autoUpdate=false;scene.add(sun,sun.target);sun.target.position.set(1,0,0);
 const hero=new THREE.PointLight(0xffffff,1,0,0);hero.castShadow=Q!=='low';hero.shadow.mapSize.set(Q==='high'?1024:512,Q==='high'?1024:512);hero.shadow.camera.near=.06;hero.shadow.camera.far=17;hero.shadow.bias=-.004;hero.shadow.normalBias=.02;hero.shadow.radius=3;hero.shadow.autoUpdate=false;scene.add(hero);
 const torch=new THREE.SpotLight(0xfff0d8,0,24,.46,.55,1.1);torch.castShadow=Q!=='low';torch.shadow.mapSize.set(1024,1024);torch.shadow.camera.near=.2;torch.shadow.bias=-.002;torch.shadow.normalBias=.02;torch.shadow.autoUpdate=false;cam.add(torch,torch.target);torch.position.set(.18,-.2,.05);torch.target.position.set(0,-.04,-4);let torchOn=false;
 
@@ -79,7 +79,7 @@ const interiors=[...new Set(Object.values(zones).map(z=>z.g))];const smalls=[];r
 const BSM=[];/* 名前で物を取り出す。まとめて描いている物なら、その分だけ元に戻してから渡す */
 const byN=n=>{const o=root.getObjectByName(n);return window.__batch?unbatch(o):o};
 function cull(p,all){const cur=zone?zones[zone].g:null;for(const g of interiors){if(all){g.visible=true;continue}if(cur)g.visible=g===cur;else{const x=g===zones.Lobby.g?clamp(p.x,FHX,0):clamp(p.x,g.parent.position.x,g.parent.position.x+ROOMW);g.visible=Math.hypot(p.x-x,p.z-clamp(p.z,-8,0))<26}}
- const v=new THREE.Vector3();for(const o of smalls){o.getWorldPosition(v);o.visible=!o.userData.hide&&(all||v.distanceTo(p)<(Q==='low'?8:15))}for(const b of BSM)b.visible=!!all||b.userData.c.distanceTo(p)<(Q==='low'?8:15)+b.userData.r}
+ const v=new THREE.Vector3();for(const o of smalls){o.getWorldPosition(v);o.visible=!o.userData.hide&&(all||v.distanceTo(p)<(Q==='low'?7:15))}for(const b of BSM)b.visible=!!all||b.userData.c.distanceTo(p)<(Q==='low'?7:15)+b.userData.r}
 
 /* ---------- 監視カメラ ---------- */
 const cctv={rt:new THREE.WebGLRenderTarget(320,236),i:0,t:0,cams:[[[-13.55,2.24,2.05],[-5,.2,8]],[[17.6,2.25,1.7],[4,.9,1.0]],[[.5,2.72,-8.72],[-9,0,-10.4]],[[-7.3,2.5,-.5],[-11.5,.8,-3.4]]].map(([p,t])=>{const c=new THREE.PerspectiveCamera(70,320/236,.1,120);c.position.set(...p);c.lookAt(...t);return c})};window.__cctv.mat.map=cctv.rt.texture;window.__cctv.mat.color.setRGB(1.7,2.1,1.85);window.__cctvNext=()=>{cctv.i=(cctv.i+1)%cctv.cams.length;cctv.t=0};
