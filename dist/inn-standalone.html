@@ -3238,7 +3238,7 @@ function drawTab(L_){const rs=S.rooms.map((r,i)=>{const g=guestIn(i),u=roomGhost
  $('tabS').replaceChildren(...[['clean','清潔さ'],['food','食事'],['serve','接客'],['equip','設備'],['safe','安全性']].map(([k,n])=>{const e=el('div','bar');const b=el('i');b.style.width=(S.rate[k]-1)/4*100+'%';const q=el('span','tr');q.append(b);e.append(el('span','',n),q,el('b','',S.rate[k].toFixed(1)));return e}));
  const s=S.stock;$('tabE').textContent=[S.power?'電気：正常':'電気：停電中',`洗濯機：${S.wsh.map(w=>w.done?'完了':w.t>0?'洗濯中':'空き').join('・')}　洗い待ちシーツ${S.lin.s}`,`1階の棚　タオル${s.towel}・シーツ${s.sheet}・枕${s.pillow}`,`2階の棚　タオル${s.towel2}・シーツ${s.sheet2}・枕${s.pillow2}`,`厨房　卵${s.egg}・パン${s.bread}・ベーコン${s.bacon}・生地${s.batter}・野菜${s.veg}・ジュース${s.juice}・水${s.water}`].join('\n');
  $('tabV').replaceChildren(...(S.reviews.length?S.reviews.slice(0,3).map(r=>{const e=el('p');e.append(el('b','','★'.repeat(r.st)+'☆'.repeat(5-r.st)),document.createTextNode(' '+r.t));return e}):[el('p','','口コミはまだありません')]))}
-$('certX').onclick=()=>{$('cert').hidden=true;lock()};
+const certOff=()=>{$('cert').hidden=true;if(shopOpen)closeShop();else lock()};$('certX').onclick=certOff;
 
 /* ---------- 入力 ---------- */
 const LKE=document.documentElement;let locked=document.pointerLockElement===LKE,wantLock=locked;const uiOpen=()=>!$('read').hidden||shopOpen||!$('pause').hidden||!$('cert').hidden;
@@ -3260,7 +3260,7 @@ addEventListener('pointerup',e=>{if(e.pointerType!=='touch')mDown=false});let wh
 addEventListener('pointermove',e=>{if(e.pointerType==='touch'||mode!=='play'||uiOpen())return;if(locked||freeLook)mouseLook(e)});
 const doVote=()=>{isHost()?voteFast(ME):NET.send(['v'])};
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'&&e.target.type==='text')return;if(mode!=='play')return;if(['Space','ArrowUp','ArrowDown','Tab'].includes(e.code))e.preventDefault();if(e.repeat)return;
- if(e.code==='Escape'){if(!$('cert').hidden){$('cert').hidden=true;lock()}else if(!$('read').hidden){$('read').hidden=true;lock()}else if(shopOpen)closeShop();else if(!$('pause').hidden)lock();else openPause();return}
+ if(e.code==='Escape'){if(!$('cert').hidden)certOff();else if(!$('read').hidden){$('read').hidden=true;lock()}else if(shopOpen)closeShop();else if(!$('pause').hidden)lock();else openPause();return}
  if(!$('read').hidden){if(e.code==='KeyE'){$('read').hidden=true;lock()}return}if(shopOpen){if(e.code==='KeyE')closeShop();const d={Digit1:'up',Digit2:'rank',Digit3:'dex'}[e.code];if(d){shopTab=d;drawShop(1)}return}if(uiOpen())return;keys[e.code]=true;if(free){if(e.code==='KeyR')cutaway();if(e.code==='KeyV')setFree(false);return}
  if(e.code==='KeyE'){eDown=true;holdT=0;if(tgtP?.e&&!tgtP.hold)perform(tgtK)}if(e.code==='KeyG')dropHere();if(e.code==='KeyF')toggleTorch();if(e.code==='KeyR')swapMe();if(e.code==='KeyQ')showGuide();if(e.code==='KeyT')doVote();if(e.code==='Tab'){tabOpen=true;$('tab').hidden=false;drawTab(taskList())}});
 addEventListener('keyup',e=>{keys[e.code]=false;if(e.code==='KeyE'){eDown=false;holdT=0}if(e.code==='Tab'){tabOpen=false;$('tab').hidden=true}});addEventListener('blur',()=>{for(const k in keys)keys[k]=false;mDown=eDown=false;tabOpen=false;$('tab').hidden=true});
