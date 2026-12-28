@@ -38,7 +38,7 @@ const stars=()=>{const r=S.rate;return clamp((r.clean+r.food+r.serve+r.equip+r.s
 const UP=k=>S.upg[k]||0;
 
 /* ---------- 在庫 ---------- */
-const CAP=()=>{const f=[1,1.6,2.3,3][UP('fridge')];const q=n=>Math.round(n*f);return{beef:q(5),cheese:q(6),milk:q(6),dough:q(6),crois:q(4),apple:q(5),roots:q(5),poti:q(6),mush:q(4),salami:q(4),fpot:3,towel:10,towel2:10,towel3:10,sheet:6,sheet2:7,sheet3:7,pillow:4,pillow2:4,pillow3:4,bag:6,bulb:3,logs:14,logs2:8,coal:10,cider:12,bread:q(8),egg:q(6),bacon:q(6),batter:q(6),veg:q(5),juice:q(6),water:q(5),mug:10,saus:q(6),patty:q(5),potato:q(6),fruit:q(4),ice:q(8),robe:4,amen:6,ptow:18,bar:12}};
+const CAP=()=>{const f=[1,1.6,2.3,3][UP('fridge')];const q=n=>Math.round(n*f);return{beef:q(5),cheese:q(6),milk:q(6),dough:q(6),crois:q(4),apple:q(5),roots:q(5),poti:q(6),mush:q(4),salami:q(4),fpot:3,towel:10,towel2:10,towel3:10,sheet:6,sheet2:7,sheet3:7,pillow:4,pillow2:4,pillow3:4,bag:6,bulb:3,logs:14,logs2:8,coal:10,cider:12,bread:q(8),egg:q(6),bacon:q(6),batter:q(6),veg:q(5),juice:q(6),water:q(5),mug:10,saus:q(6),ham:q(8),patty:q(5),potato:q(6),fruit:q(4),ice:q(8),robe:4,amen:6,ptow:18,bar:12}};
 Object.assign(S.stock,CAP());
 
 /* ---------- 経路探索:床の高さつきの2層グリッド(1階と2階は階段でつながる) ---------- */

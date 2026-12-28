@@ -110,9 +110,9 @@ const promptOf=(a,k)=>{const [t,g]=kArg(k),A=ACT[t];if(!A)return null;const p=A.
  if(canFree(a)&&t==='stock'&&SAME.test(g)){const q=free();if(q)return{...q,md:2}}if(p?.e)return p;
  if(a.held2){swapH(a);const q=A.p(a,g);swapH(a);if(q?.e)return{...q,md:1};if(!p&&/^(item|stock)$/.test(t)&&free())return need('両手がふさがっている')}
  else if(canFree(a)){const q=free();if(q)return{...q,md:2}}return p};
-const iaPos=k=>{const e=IA.find(q=>q.k===k);if(!e)return null;const o=Array.isArray(e.o)?e.o[0]:e.o;return o.getWorldPosition(new THREE.Vector3())};
+const iaPos=(k,a)=>{let b=null,bd=1e9;for(const e of IA){if(e.k!==k)continue;for(const o of Array.isArray(e.o)?e.o:[e.o]){const p=o.getWorldPosition(new THREE.Vector3()),d=a?Math.hypot(p.x-a.x,(p.y-(a.y||0)-1.1)*1.5,p.z-a.z):0;if(d<bd){bd=d;b=p}if(!a)return p}}return b};
 /* ホスト側の実行口。距離と条件をここで必ず確認する */
-function doAct(a,k,far=3.1){const p=promptOf(a,k);if(!p||!p.e)return false;const [t,g]=kArg(k);let w=t==='item'?S.items[g]:t==='guest'?S.guests[g]:t==='cart'?S.cart:null;if(!w)w=iaPos(k);if(!w||Math.hypot(w.x-a.x,w.z-a.z)>far)return false;if(p.md===1){swapH(a);ACT[t].e(a,g);if(a.held)swapH(a)}else if(p.md===2){const h=a.held;a.held=null;ACT[t].e(a,g);if(a.held)a.held2=h;else a.held=h}else ACT[t].e(a,g);normH(a);a.didAct=T;return true}
+function doAct(a,k,far=3.1){const p=promptOf(a,k);if(!p||!p.e)return false;const [t,g]=kArg(k);let w=t==='item'?S.items[g]:t==='guest'?S.guests[g]:t==='cart'?S.cart:null;if(!w)w=iaPos(k,a);if(!w||Math.hypot(w.x-a.x,w.z-a.z)>far)return false;if(p.md===1){swapH(a);ACT[t].e(a,g);if(a.held)swapH(a)}else if(p.md===2){const h=a.held;a.held=null;ACT[t].e(a,g);if(a.held)a.held2=h;else a.held=h}else ACT[t].e(a,g);normH(a);a.didAct=T;return true}
 function dropCart(a){if(a.cart){a.cart=false;if(S.cart)S.cart.by=null;fx('put',at3(a.x,a.z))}}
 
 /* ---------- 道具(左クリック長押し) ---------- */
