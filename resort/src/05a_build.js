@@ -9,7 +9,7 @@ function buildShell(){registerWalls();registerOpenings();for(const F of FALL)BF.
  /* ---- 1階 ---- */
  R('Corr1W',FIN.back,[-EX,-9,-10.8,-8.6],{floor:['check',0xb9b8a4],skip:'s'});R('Corr1E',FIN.hall2,[9,EX,-10.8,-8.6],{floor:['runner',0x6e1f26],skip:'s'});
  {const S1=FIN.back(F1),S2=FIN.hall2(F1);setF(F1);face(bl(F1),'x',-EX+.1,-9.1,-8.68,F1.fy,F1.ce,opsOn(F1,'x',-8.6,-26,-9),S1,-1);face(bl(F1),'x',9.1,20,-8.68,F1.fy,F1.ce,opsOn(F1,'x',-8.6,9,20),S2,-1);face(bl(F1),'x',20,EX-.1,-8.8,F1.fy,F1.ce,opsOn(F1,'x',SZ,20,26),S2,-1);face(bl(F1),'z',-8.8,-8.68,20,F1.fy,F1.ce,[],S2,1)}
- R('Restaurant',FIN.rest,[-19,-9,NZ,-10.8],{floor:['parquet',0x8a5a36],ceil:0xc99c66,ceilM:'plank'});R('Kitchen',FIN.kitchen,[-EX,-19,NZ,-10.8],{floor:['tile',0xb9b4a8]});R('Pantry',FIN.kitchen,[-EX,-23.2,-13.4,-10.8],{ceil:null});{setF(F1);const K_=FIN.kitchen(F1),b=bl(F1);face(b,'x',-25.8,-23.12,-13.48,F1.fy,F1.ce,[],K_,-1);face(b,'z',-13.48,-10.88,-23.12,F1.fy,F1.ce,opsOn(F1,'z',-23.2,-13.4,-10.8),K_,1)}R('Office',FIN.office,[-21,-15.3,-8.6,-4.1],{floor:['carpet',0x33503f]});R('Delivery',FIN.plant,[-EX,-21,-8.6,-4.1],{floor:['concrete',0x8d897e],ceil:0xb9b4a6});
+ R('Restaurant',FIN.rest,[-19,-9,NZ,-10.8],{skip:'n',floor:['parquet',0x8a5a36],ceil:0xc99c66,ceilM:'plank'});R('Kitchen',FIN.kitchen,[-EX,-19,NZ,-10.8],{skip:'n',floor:['tile',0xb9b4a8]});diningExt(bl);R('Office',FIN.office,[-21,-15.3,-8.6,-4.1],{floor:['carpet',0x33503f]});R('Delivery',FIN.plant,[-EX,-21,-8.6,-4.1],{floor:['concrete',0x8d897e],ceil:0xb9b4a6});
  R('Security',FIN.back,[9,13.4,NZ,-10.8],{floor:['carpet',0x4a5560]});R('Staff',FIN.back,[13.4,18,NZ,-10.8],{floor:['plank',0x8a6240]});R('Locker',FIN.back,[18,21.2,NZ,-10.8],{floor:['tile',0xa9b0a4]});R('SkiExit',FIN.lodge,[21.2,EX,NZ,-10.8],{floor:['stone',0x8d877c],ceil:0xc99c66,ceilM:'plank'});R('WC',FIN.wc,[15.3,19.9,-8.6,-4.1],{floor:['tile',0x8fa598]});
  R('Baggage',FIN.office,[-12.2,-9,-5.8,-2.7],{floor:['carpet',0x5a2a26]});R('Bell',FIN.lobby,[9,12.2,-5.8,-2.7],{floor:['stone',0xb0a898]});
  /* ---- 2・3階 ---- */
@@ -40,6 +40,17 @@ function buildShell(){registerWalls();registerOpenings();for(const F of FALL)BF.
  slab(26,37.2,-10.9,-8.5,-.5,.3);slab(37,54,-12,-4.5,-.5,.3);slab(50,54,-18.6,-12,-.5,.3);/* プール棟の床は水槽を抜いて buildSpa で張る */slab(6,20,-42,-33,-.5,.3);
  /* 天井(ジャンプで抜けないように)は上の階の床が兼ねる */
  grandStairs();towerStairs('StairS',-15.2,-12.28,[F0,F1,F2,F3,F4],0);towerStairs('StairG',12.28,15.2,[F1,F2,F3,F4],1);boilerStairs();buildRoofs();buildOpenings()}
+/* ---------- レストランと厨房の増築部(平屋。客席側は勾配天井) ---------- */
+function diningExt(bl){setF(FX);const b=bl(FX),F=FX,N=-24.9,S=-17.9,y0=F.fy,y1=F.ce,A=FIN.rest(F),K_=FIN.kitchen(F),op=(ax,c,p,q)=>opsOn(F,ax,c,p,q);
+ face(b,'x',-18.92,-9.1,N,y0,y1,op('x',-25,-19,-8.9),A,1);face(b,'z',N,S,-18.92,y0,y1,op('z',-19,-25,-18),A,1);face(b,'z',N,S,-9.1,y0,y1,op('z',-9,-25,-18),A,-1);
+ face(b,'x',-25.8,-19.08,N,y0,y1,op('x',-25,-26,-19),K_,1);face(b,'z',N,S,-25.8,y0,y1,op('z',-EX,-25,-18),K_,1);face(b,'z',N,S,-19.08,y0,y1,op('z',-19,-25,-18),K_,-1);
+ fq(b,'parquet',0x8a5a36,-19,-9.0,N,S,y0);fq(b,'tile',0xb9b4a8,-25.9,-19,N,S,y0);cq(b,IVORY,-25.8,-19.08,N,S,'plaster',y1);
+ /* 客席の天井:軒は低く、棟へ向かって上がる */const x0=-18.92,x1=-9.1,zr=-22.4,ze=-19.8,yr=4.0,W=0xc99c66;cq(b,W,x0,x1,ze,S,'plank',y1);b.quad('plank',W,[x0,yr,zr],[x1,yr,zr],[x1,y1,ze],[x0,y1,ze]);b.quad('plank',W,[x0,y1,N],[x1,y1,N],[x1,yr,zr],[x0,yr,zr]);
+ b.tri('plank',[x0,y1,ze,x0,yr,zr,x0,y1,N],[1,0,0,1,0,0,1,0,0],col(0xa87848));b.tri('plank',[x1,y1,N,x1,yr,zr,x1,y1,ze],[-1,0,0,-1,0,0,-1,0,0],col(0xa87848));
+ beam(b,[x0,yr-.13,zr],[x1,yr-.13,zr],.22,.26);for(const x of[-17.4,-15.1,-12.1,-10.2]){beam(b,[x,y1-.12,ze],[x,yr-.14,zr],.2,.22);beam(b,[x,y1-.12,N],[x,yr-.14,zr],.2,.22)}
+ /* 2階の外壁を受ける大梁。柱は立てずに床を広くあける */b.box('woodraw',DW,[16.7,.34,.34],[-17.45,F1.ce-.17,S+.02],{ch:.03,wear:.3}).box('siding',0x7a4b30,[17.0,.5,.2],[-17.5,3.82,S],{ch:.004});
+ /* 平らな屋根(バルコニーの足元) */b.box('shingle',SHG,[17.4,.1,2.0],[-17.4,3.63,-18.9],{ch:.004});for(const [p,q] of[[-26.2,-21.68],[-18.02,-16.98],[-13.32,-8.7]])b.box('snow',SNOWC,[q-p,.3,1.75],[(p+q)/2,3.82,-18.95],{ch:.07,wear:0});
+ slabCol(-26,-9,-.1,y0,-25,-17.9)}
 /* ---------- ロビー:床・回廊・骨組み ---------- */
 const GAL=7;/* 回廊の内側の縁 */
 function lobbyShell(bl){const b1=bl(F1),x0=-8.9,x1=8.9;

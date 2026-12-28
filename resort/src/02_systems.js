@@ -12,7 +12,7 @@ const _b3=new THREE.Box3();
 function boxOf(o){o.updateWorldMatrix(true,true);return _b3.setFromObject(o).clone()}
 function setCol(c,b,s=0){c.x0=b.min.x+s;c.x1=b.max.x-s;c.y0=b.min.y;c.y1=b.max.y;c.z0=b.min.z+s;c.z1=b.max.z-s}
 const late=[]; // ワールド配置完了後に実行
-const solid=(o,shrink=.02)=>{late.push(()=>{const c=addCol(0,0,0,0,0,0,o.name);{const b=boxOf(o),w=Math.min(b.max.x-b.min.x,b.max.z-b.min.z);setCol(c,b,shrink+Math.min(.06,w*.1))}/* 角に引っかからないよう、見た目より少し小さく */o.userData.col=c;o.userData.colShrink=shrink});return o};
+const solid=(o,shrink=.02)=>{late.push(()=>{/* 取り除いた家具や、見えない家具の当たりは残さない */for(let p=o;p!==root;p=p.parent)if(!p||!p.visible){(window.__ghosts??=[]).push(o.name);return}const c=addCol(0,0,0,0,0,0,o.name);{const b=boxOf(o),w=Math.min(b.max.x-b.min.x,b.max.z-b.min.z);setCol(c,b,shrink+Math.min(.06,w*.1))}/* 角に引っかからないよう、見た目より少し小さく */o.userData.col=c;o.userData.colShrink=shrink});return o};
 
 /* ---------- インタラクション ---------- */
 const acts=[]; const tweens=[];
