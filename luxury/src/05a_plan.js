@@ -21,9 +21,9 @@ const FIN={
  back:wfin(0xd6d4c8,1.15,'plaster',0x5f7480,'plaster',{base:0x3a4248}),conc:F=>({m:'concrete',c:0x9a9a96,low:{m:'concrete',c:0x5a7084,h:F.fy+1.15}}),park:F=>({m:'concrete',c:0xa4a29a,low:{m:'concrete',c:0xb8982e,h:F.fy+.75}}),
  linen:wfin(0xf0efe8,1.35,'tile',0xdfe6e6,'plaster',{base:0x5a6a70}),wc:wfin(0xefe8da,1.5,'tile',0x4f7f78,'plaster',{crown:CRM}),kitchen:wfin(0xf0eee6,2.1,'tile',0xe8eeec,'plaster',{crown:0xd8d4c8}),
  cafe:wfin(0xe9d6b0,1.05,'wood',0x5c3a28),shop:wfin(0xf0e2cc,1.05,'wood',0x7a3a34),flower:wfin(0xe6ecd8,1.05,'wood',0x4a6a4c),rest:wfin(0xe6d3ac,1.1,'wood',0x4a2c1e),banq:wfin(0xefe2c2,1.15,'wood',0x6a4a34,'deco',{base:WAL,rail:true,crown:GOLD}),chapel:wfin(0xf4f0e6,.9,'marble',0xe6dfd0,'plaster',{base:0xc9b48a,rail:true,crown:GOLD}),office:wfin(0xd4cdb0,1.05,'wood',0x4c2f1e),
- bar:wfin(0x232a30,1.1,'wood',0x1a1414,'deco',{base:0x0e1214,rail:true,crown:0x3f9a9c}),pool:wfin(0xe6ece8,1.4,'tile',0x3f9a9c,'plaster',{crown:0xd8e6e4}),gym:wfin(0xd8dcdc,1.0,'wood',0x2a3438,'plaster',{base:0x16282c}),spa:wfin(0xd9c8a6,1.1,'marble',0x6a7f78,'plank',{base:WAL,rail:true})};
+ bar:wfin(0x4a6068,1.1,'wood',0x2a2422,'deco',{base:0x0e1214,rail:true,crown:0x3f9a9c}),pool:wfin(0xe6ece8,1.4,'tile',0x3f9a9c,'plaster',{crown:0xd8e6e4}),gym:wfin(0xd8dcdc,1.0,'wood',0x2a3438,'plaster',{base:0x16282c}),spa:wfin(0xd9c8a6,1.1,'marble',0x6a7f78,'plank',{base:WAL,rail:true})};
 /* 外壁:白い切り石。1階は少し濃い石 */
-const EXT=F=>F===F1?{m:'cut',c:0xd9ceb4}:F===FR?{m:'cut',c:0xe4dcc6}:{m:'cut',c:0xf0e8d4};
+const EXT=F=>F===F1?{m:'cut',c:0xcfc2a4}:F===FR?{m:'cut',c:0xd9cdb0}:{m:'cut',c:0xe4d8bc};
 const zn=(k,l,x0,x1,z0,z1,F,e)=>zone_(k,l,[x0,x1,z0,z1],F,e);
 /* ---- 区画 ---- */
 for(const F of FALL){const n=F.id;if(F!==FR){zn('Hall'+n,F.lab+' EVホール',-CX,CX,-HZ,HZ,F)}
