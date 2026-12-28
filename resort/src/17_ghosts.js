@@ -19,7 +19,7 @@ const LVD=()=>clamp(S.day,1,10),LK=()=>(LVD()-1)/9*(actors.length<=2?.75:1);
 const DIFF=()=>([.55,.75,.9][S.day-1]||.9+(LVD()-3)*.075)*(S.evt('moon')?1.25:1);
 const crewK=()=>1+.3*(actors.length-1);
 const farSpot=o=>o.map(s=>({s,d:Math.min(99,...actors.map(a=>Math.hypot(a.x-s[0],a.z-s[1])+Math.abs(a.y-s[2])*3))})).sort((a,b)=>b.d-a.d)[RI(0,Math.min(1,o.length-1))].s;
-const CORR=[[-17.6,-9.7,FB],[19.3,-9.7,FB],[-17.6,-9.7,FC],[19.3,-9.7,FC],[20,-9.7,FA]];
+const CORR=[[-17.6,-9.7,FB],[19.3,-9.7,FB],[-17.6,-9.7,FC],[19.3,-9.7,FC],[20,-9.7,FA],[31.5,-9.7,FB],[31.5,-9.7,FC]];
 /* ---------- 前兆 ---------- */
 function omen(k,room=-1){let x=0,y=FA+1.2,z=0;if(room>=0){x=RCX(room);z=RCZ;y=RY(room)+1.2;if(k==='slime'){[x,z]=BTH(room)}}else if(k==='spark'){x=ELEC[0];z=ELEC[1];y=FG+1.2}else if(k==='drown'){x=RR(-4.5,4.5);z=CHANCE(.6)?RR(-25,-23.9):RR(-29,-26);y=FA+.9}else if(k==='lift'){x=SHX;z=-9.0;y=fyOf(LF.f)+1.2}else if(k==='crawl'){{const n=CHANCE(.5)?2:1;x=CHANCE(.5)?RR(-24,-10.5):RR(10.5,24);z=-9.7;y=n>1?10.0:6.2}}else{const s=farSpot(CORR);x=s[0];z=s[1];y=s[2]+1.2}
  if(k==='drown'&&room>=0){[x,z]=BTH(room)}const o={id:'o'+uid(),k,room,x,y,z,t:S.day===1?16:RR(11,15),p:0,s:0};S.omens.push(o);if(UP('cctv')>2)note(`監視カメラ：${omPlace(o)}に異変の気配`,'bad');return o}
@@ -39,7 +39,7 @@ function spawnGhost(k,room,o={}){const id='x'+uid(),D=GH[k];const hp=k==='slime'
  if(k==='crawl'){g.x=g.ox??RR(11,24);g.z=-9.7;g.fl=(g.oy??9.4)>7?2:1;g.y=CEILY(g);g.st='ceil';g.room=-1}
  if(k==='doppel'){const v=PICK(Object.values(S.guests).filter(q=>q.ph==='stay'&&!q.flee&&q.room>=0));if(!v)return null;const s=g.ox!=null?[g.ox,g.oz,g.oy-1.2]:farSpot(CORR);Object.assign(g,{x:s[0],z:s[1],y:s[2],look:v.look,vid:v.id,room:-1,rv:0,an:'stand',no:PICK([205,206,213,305,306,401]),vis:0,sayT:0,say:''});const emp=RN.filter(i=>!S.rooms[i].guest).map(RNO);if(CHANCE(.65)){g.fake={no:CHANCE(.5)&&emp.length?PICK(emp):g.no,k:PICK(['towel','pillow','water'])};S.phone={no:g.fake.no,msg:PICK(['タオルを……ください……。','部屋が……暗いんです……。','だれか……来て……。'])}}g.co=dopLife(g)}
  if(SPN[k]&&SPN[k](g,o)===false)return null;S.ghosts[id]=g;g.born=T;return g}
-const CEILY=g=>FLOORS[g.fl].ce-.05,GFY=g=>g.k==='crawl'?FYS[g.fl||0]:FN(g.y);const CX0=g=>g.x<0?-25.2:9.6,CX1=g=>g.x<0?-9.6:25.2;
+const CEILY=g=>FLOORS[g.fl].ce-.05,GFY=g=>g.k==='crawl'?FYS[g.fl||0]:FN(g.y);const CX0=g=>g.x<0?-25.2:9.6,CX1=g=>g.x<0?-9.6:(g.fl===1||g.fl===2)?33.7:25.2;
 function banish(g,a){g.st='bye';g.t=0;const y=g.y+(g.k==='shadow'||g.k==='doppel'?1.1:0);fx('rest',at3(g.x,g.z,y));fx('!soul',at3(g.x,g.z,y),g.k);if(g.k==='slime'&&!g.mini&&S.day>1){for(const s of[-1,1]){const m=spawnGhost('slime',g.room,{mini:1});m.x=g.x+s*.35;m.z=g.z;m.y=RY(g.room);m.cd=1.4}note('分裂した！','bad');return}
  S.today.ghosts++;S.total.ghosts++;money(tipOf(g)*(S.evt('moon')?2:1),at3(g.x,g.z,y),'tip');if(!g.mini)fx('!done',null,[`${GH[g.k].n}を退治した`,`チップ $${tipOf(g)*(S.evt('moon')?2:1)}`+(g.rg?'（強敵ボーナス込み）':'')]);rate('safe',4.8,g.mini?.03:.08);for(const q of nearGuest(g,9)){q.fear=Math.max(0,q.fear-18);q.sat.safe+=.5}if(g.k==='shadow'||g.k==='crawl')S.lampOff={};if(g.room>=0){S.rooms[g.room].flick=0;if(S.rooms[g.room].tv===2&&S.rooms[g.room].tvok)S.rooms[g.room].tv=0}}
 const flyTo=(g,x,y,z,v,dt)=>{const dx=x-g.x,dy=y-g.y,dz=z-g.z,d=Math.hypot(dx,dy,dz)||1,s=Math.min(d,v*dt);g.x+=dx/d*s;g.y+=dy/d*s;g.z+=dz/d*s;if(d>.05)g.yaw=angTo(g.yaw,Math.atan2(dx,dz),dt*6);return d};

@@ -61,13 +61,13 @@ function* goRoom(g,k){if(g.inr)return;yield* standUp(g);yield* walk(g,L(g,DV+.1)
 function* leaveRoom(g){if(!g.inr)return;yield* standUp(g);const r=S.rooms[g.room];g.inr=0;r.lit=0;r.tv=r.tvok?0:r.tv}
 
 /* ---------- 車 ---------- */
-const SX=k=>PSLOT[k][0],SZ=k=>PSLOT[k][1],PORD=[0,4,1,5,2,6,3,7,8];
+const SX=k=>PSLOT[k][0],SZ=k=>PSLOT[k][1],PORD=[0,4,1,5,2,6,3,7,8,9,10],TXK=x=>Math.min(x+4.2,35.6);
 const mkC=(p,t=.35)=>new THREE.CatmullRomCurve3(p.map(q=>new THREE.Vector3(q[0],0,q[1])),false,'catmullrom',t);
 const LZ=25.2;/* 駐車場の通路の中央 */
 const carPath=k=>{const x=SX(k),s=SZ(k)<20?-1:1;return mkC([[-92,50.3],[-50,50.3],[-16,50.3],[-6,49.6],[-.4,47.4],[1.7,42.6],[1.9,37.4],[3.4,33.2],[6.4,30.6],[9.6,26.6],[12.6,24.4],...(x-4>14.6?[[x-4,LZ-.6]]:[]),[x-1.1,LZ+s*.7],[x,LZ+s*2.9],[x,SZ(k)]])};
-const outBack=k=>{const x=SX(k),s=SZ(k)<20?1:-1;return mkC([[x,SZ(k)],[x,SZ(k)+s*3.4],[x+1.5,LZ-s*.6],[x+4.2,LZ]],.4)};
+const outBack=k=>{const x=SX(k),s=SZ(k)<20?1:-1;return mkC([[x,SZ(k)],[x,SZ(k)+s*3.4],[x+1.5,LZ-s*.6],[TXK(x),LZ]],.4)};
 /* 帰りは車寄せの前を回って、海岸通りへ出る */
-/* 帰りは樅の木をぐるりと回って、車寄せの前から山道へ出る */const outFwd=k=>{const x=SX(k);return mkC([[x+4.2,LZ],[x-1,LZ],...(x>19?[[16.5,24.2]]:[]),[12.4,21.8],[9.6,18.4],[6.6,14.9],[2.6,12.9],[-2.6,12.9],[-6.6,14.9],[-9,19],[-9.1,24],[-7.2,28.8],[-4.0,32.2],[-2.0,36],[-1.8,41],[-.2,45.6],[5,47.5],[14,47.7],[40,47.7],[92,47.7]])};
+/* 帰りは樅の木をぐるりと回って、車寄せの前から山道へ出る */const outFwd=k=>{const x=SX(k);return mkC([[TXK(x),LZ],[x-1,LZ],...(x>19?[[16.5,24.2]]:[]),[12.4,21.8],[9.6,18.4],[6.6,14.9],[2.6,12.9],[-2.6,12.9],[-6.6,14.9],[-9,19],[-9.1,24],[-7.2,28.8],[-4.0,32.2],[-2.0,36],[-1.8,41],[-.2,45.6],[5,47.5],[14,47.7],[40,47.7],[92,47.7]])};
 function* drive(c,cv,v0,back){const len=cv.getLength();let s=0,v=v0>6?v0:.2,hold=0;const p=new THREE.Vector3(),t=new THREE.Vector3(),q=new THREE.Vector3();while(s<len){const dt=yield;const left=len-s;cv.getPointAt(Math.min(1,s/len),p);cv.getTangentAt(Math.min(1,s/len),t);cv.getTangentAt(Math.min(1,(s+4)/len),q);let mx=clamp(1-t.angleTo(q)*1.1,.3,1)*(p.z>46.4?14:back?2.6:6);if(!(back||cv.__out))mx=Math.min(mx,.35+left*.95);
   let stop=false;for(const a of crowd()){if((a.y||0)>1)continue;const dx=a.x-p.x,dz=a.z-p.z,f=(dx*t.x+dz*t.z),l=Math.abs(-dx*t.z+dz*t.x);if(f>0&&f<4.4&&l<1.3){stop=true;if(!c.hk||T-c.hk>4){c.hk=T;fx('horn',at3(p.x,p.z))}}}
   for(const o of Object.values(S.cars)){if(o===c)continue;const dx=o.x-p.x,dz=o.z-p.z,f=dx*t.x+dz*t.z,l=Math.abs(-dx*t.z+dz*t.x);if(f>0&&f<(o.v>.05?7.5:5.4)&&l<1.7&&!(o.v<.05&&left<6))stop=true}
@@ -129,7 +129,7 @@ function settle(g,a){g.paid=1;const q=g.sat;q.clean+=.12*UP('carpet');q.equip+=.
  const base=BASE(g.room)*(1+.1*UP('bed'))+4*UP('wall');const pay=Math.round(base*TY[g.ty].m*(.55+avg*.11)*(S.evt('full')?1.2:1)*(1+.04*UP('paint')));money(pay,FRP,'room');const tip=st>=4?Math.round((st===5?RI(7,12):RI(2,5))*TM(g,2.2)):0;if(tip)money(tip,FRP,'tip');if(st<=1&&g.sat.safe<2.4){const b=Math.round(pay*.4);money(-b,FRP,'返金')}
  for(const k in q)rate(k,q[k],g.insp?.34:.18);S.today.guests++;S.total.guests++;pushReview(st,(g.insp?'【覆面調査員】':g.ty==='vip'?'【VIP】':'')+reviewText(g,st));if(g.insp)inspResult(g,st);
  if(a)say(g,st>=4?PICK(['お世話になりました。また来ます。','いい宿でした。ありがとう！']):PICK(['……ええ、どうも。','なかなか忘れられない夜でした。']));
- const k=S.items['key'+RNO(g.room)];if(k){Object.assign(k,{x:-5.42,y:FA+1.108,z:-2.12+g.room*.075,r:1.2,by:null,at:null,room:null})}g.key=null;fx('key',FRP)}
+ const k=S.items['key'+RNO(g.room)];if(k){Object.assign(k,{x:-5.42,y:FA+1.108,z:-2.12+g.room*.054,r:1.2,by:null,at:null,room:null})}g.key=null;fx('key',FRP)}
 function* leave(g){g.ph='leave';g.inr=0;const c=S.cars[g.id];yield* standUp(g);if(!c){yield* walk(g,1.6,9.0,0,{run:g.flee});yield* walk(g,-2.4,45.5,0,{run:g.flee});delete S.guests[g.id];return}yield* walk(g,SX(g.k)-1.45,SZ(g.k)<20?20.2:30.4,0,{run:g.flee});yield* walk(g,SX(g.k)-1.45,SZ(g.k),0,{run:g.flee,yaw:PI/2});g.carry=0;fx('cardoor',at3(c.x,c.z));yield* wait(.5);g.hid=1;yield* wait(.8);fx('cardoor',at3(c.x,c.z));yield* wait(.6);yield* drive(c,outBack(g.k),1,true);yield* wait(.4);const f=outFwd(g.k);f.__out=1;yield* drive(c,f,1);delete S.cars[g.id];delete S.guests[g.id]}
 
 /* ---------- 恐怖 ---------- */
