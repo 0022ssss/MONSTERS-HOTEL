@@ -3,6 +3,12 @@
    見た目は同じまま、描画命令だけを減らす。元の物は当たり判定・選択用に残す
    ============================================================ */
 var BNO=()=>{};const BL=8,BATCH=[],CAST=[];let _bf=-1;ray.layers.enable(BL);
+/* 同じ面に重なった素材どうしがちらつかないよう、前後の順番を決めておく。壁の芯→下地→床→木→金物→布→札 の順に手前 */
+function layerRank(){const R={M_asphalt:0,M_plaster:1,M_concrete:1,M_stone:1,M_brick:1,M_siding:1,M_shingle:1,M_grass:0,M_sand:0,M_damask:2,M_tile:2,M_carpet:2,M_parquet:2,M_check:2,M_plank:2,M_deckw:2,M_wood:3,M_woodraw:3,M_rust:3,M_gloss:3,M_foliage:3,M_metal:4,M_runner:4,M_matte:4,M_satin:5,M_fabric:6},U=4,seen=new Set();
+ const set=m=>{if(!m||seen.has(m)||m.isSpriteMaterial||m.isShaderMaterial)return;seen.add(m);if(m.polygonOffset){m.polygonOffsetUnits-=40;m.needsUpdate=true;return}if(m.transparent&&/glass|water|frost/i.test(m.name))return;const r=R[m.name]??(/^[ME]_/.test(m.name)?8:null);if(r==null)return;m.polygonOffset=true;m.polygonOffsetFactor=0;m.polygonOffsetUnits=-r*U;m.needsUpdate=true};
+ let core=null;root.traverse(o=>{if(!/^Wall_Core/.test(o.name)||!o.isMesh)return;core??=(m=>{const c=m.clone();c.name='M_Core';c.onBeforeCompile=m.onBeforeCompile;c.customProgramCacheKey=m.customProgramCacheKey;c.polygonOffset=true;c.polygonOffsetFactor=0;c.polygonOffsetUnits=12;return c})([].concat(o.material)[0]);seen.add(core);o.material=core});
+ for(const k in M)set(M[k]);scene.traverse(o=>{if(o.material)[].concat(o.material).forEach(set)})}
+layerRank();
 function batchInit(){
  for(const q of smalls){const o=Array.isArray(q)?q[0]:q;o.visible=!o.userData.hide}root.updateMatrixWorld(true);const cont=new Set();for(const k in zones)for(const q of['g','f','i','shell'])if(zones[k][q]?.isObject3D){cont.add(zones[k][q]);if(q==='g'&&zones[k].g.parent!==root)cont.add(zones[k].g.parent)}
  /* いつも動いている物だけは最初から外す。ほかは「動いた・消えた・色や形が変わった」瞬間に、自動でまとめから取り出す(guard) */
