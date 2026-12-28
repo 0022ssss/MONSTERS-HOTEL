@@ -12,7 +12,7 @@ const _b3=new THREE.Box3();
 function boxOf(o){o.updateWorldMatrix(true,true);return _b3.setFromObject(o).clone()}
 function setCol(c,b,s=0){c.x0=b.min.x+s;c.x1=b.max.x-s;c.y0=b.min.y;c.y1=b.max.y;c.z0=b.min.z+s;c.z1=b.max.z-s}
 const late=[]; // ワールド配置完了後に実行
-const solid=(o,shrink=.02)=>{late.push(()=>{const c=addCol(0,0,0,0,0,0,o.name);setCol(c,boxOf(o),shrink);o.userData.col=c;o.userData.colShrink=shrink});return o};
+const solid=(o,shrink=.02)=>{late.push(()=>{const c=addCol(0,0,0,0,0,0,o.name);{const b=boxOf(o),w=Math.min(b.max.x-b.min.x,b.max.z-b.min.z);setCol(c,b,shrink+Math.min(.06,w*.1))}/* 角に引っかからないよう、見た目より少し小さく */o.userData.col=c;o.userData.colShrink=shrink});return o};
 
 /* ---------- インタラクション ---------- */
 const acts=[]; const tweens=[];
@@ -34,7 +34,7 @@ function hinge(leaf,label,ang,{sound='door',col=false,dur=.55}={}){
  if(col)late.push(()=>{const r=leaf.rotation.y;const A=boxOf(leaf);leaf.rotation.y=r+ang;const Bx=boxOf(leaf);leaf.rotation.y=r;leaf.updateWorldMatrix(true,true);c=addCol(0,0,0,0,0,0,leaf.name);const shut=()=>setCol(c,A),op=()=>setCol(c,Bx,.0);shut();leaf.userData.setCol=o=>{o?op():shut()};leaf.userData.colRef=c});
  const base=leaf.rotation.y;
  leaf.userData.toggle=(want,quiet)=>{const h=leaf.userData.hinge;if(want===h.open)return;h.open=!h.open;const a=leaf.rotation.y,b=base+(h.open?ang:0);if(!quiet)sfx(sound,leaf,h.open);if(c)c.on=false;
-  tween(dur,k=>{leaf.rotation.y=lerp(a,b,sstep(0,1,k));shadowAt(leaf)},()=>{if(c){leaf.userData.setCol(h.open);c.on=true}})};
+  tween(dur,k=>{leaf.rotation.y=lerp(a,b,sstep(0,1,k));shadowAt(leaf)},()=>{/* 開いた扉は通り道をふさがない */if(c){leaf.userData.setCol(h.open);c.on=!h.open}})};
  return act(leaf,()=>label+(leaf.userData.hinge.open?'を閉める':'を開ける'),()=>leaf.userData.toggle());
 }
 /* 直線移動(引き出し・引き違い窓) */

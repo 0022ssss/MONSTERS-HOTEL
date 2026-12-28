@@ -118,31 +118,31 @@ function registerWalls(){
  W_(FL_,'x',6,20,-41.9,.2,-1);W_(FL_,'x',6,20,-33.1,.2,1);W_(FL_,'z',-42,-33,6.1,.2,-1);W_(FL_,'z',-42,-33,19.9,.2,1);W_(FL_,'z',-42,-38.4,16.4);W_(FL_,'x',16.4,20,-38.4);
 }
 const TALLX=[-4.75,4.75];
-function registerOpenings(){const G_=PINE,win=(F,ax,c,a,w,h,s,z,id,o={})=>O_(F,ax,c,a,w,h,s,{k:'win',z,id,...o}),door=(F,ax,c,a,id,z,ry,o={})=>O_(F,ax,c,a,o.w||1.0,o.h||2.1,0,{k:'door',id,z,ry,...o});
+function registerOpenings(){const G_=PINE,win=(F,ax,c,a,w,h,s,z,id,o={})=>O_(F,ax,c,a,w,h,s,{k:'win',z,id,...o}),door=(F,ax,c,a,id,z,ry,o={})=>O_(F,ax,c,a,o.w||1.14,o.h||2.1,0,{k:'door',id,z,ry,...o});
  /* ---- 1階 ---- */
  O_(F1,'x',-.1,0,3.5,2.95,0,{k:'revolve'});door(F1,'x',-.1,3.05,'Entrance_SideDoor','Lobby',0,{w:1.1,h:2.3,sign:['ENTRANCE','#3a2114','#e8c878'],dc:0x5a2a1c,glassH:1.5,ext:1});
  for(const x of[-6.7,-3.6,6.7])win(F1,'x',-.1,x,x===-3.6?1.5:2.4,1.9,.65,'Lobby','Lobby_Front_'+(x===-6.7?1:x<0?2:3),{cur:BORD});
  for(const x of TALLX)for(const F of[F1,F2,F3])O_(F,'x',NZ,x,3.7,F===F1?3.44:F===F2?3.74:2.7,F===F1?.3:0,{k:'tall'});
  for(const F of[F1,F2,F3])for(const s of[-1,1])win(F,'x',NZ,s*7.95,1.3,2.0,.6,'Lobby',`Lobby_North_${F.n}_${s<0?'W':'E'}`,{fixed:1,F_:F});
- O_(F1,'z',-9,-13.9,3.4,2.75,0,{k:'gap'});O_(F1,'z',-9,-9.7,1.05,2.1,0,{k:'door',id:'StaffPass_Door',z:'Corr1W',ry:-PI/2,sign:['STAFF ONLY','#28483a','#f3dfae'],dc:PINE,glassH:.5});O_(F1,'z',9,-9.7,1.8,2.6,0,{k:'gap'});
+ O_(F1,'z',-9,-13.9,3.4,2.75,0,{k:'gap'});O_(F1,'z',-9,-9.7,1.3,2.1,0,{k:'door',id:'StaffPass_Door',z:'Corr1W',ry:-PI/2,sign:['STAFF ONLY','#28483a','#f3dfae'],dc:PINE,glassH:.5});O_(F1,'z',9,-9.7,1.96,2.6,0,{k:'gap'});
  door(F1,'z',-9,-4.3,'Baggage_Door','Baggage',-PI/2,{sign:['荷物預かり室'],dc:0x5a3320});O_(F1,'z',9,-4.2,2.2,2.5,0,{k:'gap'});
  door(F1,'x',-10.8,-20.4,'Kitchen_Door','Kitchen',0,{w:1.15,sign:['厨房'],steel:1,glassH:.5});door(F1,'z',-19,-16.2,'Kitchen_ServeDoor','Restaurant',PI/2,{w:1.1,sign:['配膳口'],steel:1,glassH:.5});O_(F1,'z',-19,-13.6,2.4,1.1,1.0,{k:'pass'});door(F1,'z',-23.2,-12.1,'Pantry_Door','Pantry',-PI/2,{sign:['食材保管室'],steel:1});
  for(const x of[-17,-13.9,-10.9])win(F1,'x',NZ,x,2.3,2.1,.55,'Restaurant','Restaurant_Window_'+Math.round(-x),{cur:0x7a2a24});win(F1,'x',NZ,-22.5,2.2,1.05,1.15,'Kitchen','Kitchen_Window');win(F1,'z',-EX,-15.8,1.5,.95,1.4,'Kitchen','Kitchen_Window_W',{});
  door(F1,'x',-8.6,-18.6,'Office_Door','Office',PI,{sign:['支配人室'],dc:0x4c2a1b});win(F1,'x',-4.1,-18.2,2.4,1.5,.8,'Office','Office_Window',{cur:PINE});
- door(F1,'x',-8.6,-24.2,'Delivery_Inner','Delivery',PI,{w:1.15,sign:['搬入口'],steel:1});O_(F1,'x',-4.1,-23.5,2.4,2.4,0,{k:'shutter',z:'Delivery',id:'Delivery_Shutter'});
+ door(F1,'x',-8.6,-23.4,'Delivery_Inner','Delivery',PI,{w:1.15,sign:['搬入口'],steel:1});O_(F1,'x',-4.1,-23.5,2.4,2.4,0,{k:'shutter',z:'Delivery',id:'Delivery_Shutter'});
  for(const [x,id,z,l,c] of[[11.6,'Security_Door','Security','防災センター',0x4a5a52],[15.6,'Staff_Door','Staff','スタッフ休憩室',PINE],[19.6,'Locker_Door','Locker','従業員更衣室',PINE]])door(F1,'x',-10.8,x,id,z,0,{sign:[l],dc:c,...(z==='Security'?{steel:1,glassH:.5}:{})});
  O_(F1,'x',-10.8,23.6,2.0,2.5,0,{k:'gap'});O_(F1,'x',NZ,23.6,2.0,2.4,0,{k:'pair',z:'SkiExit',id:'SkiExit_Doors',label:'ゲレンデへの扉'});win(F1,'x',NZ,11.2,1.8,1.1,1.1,'Security','Security_Window');win(F1,'x',NZ,15.7,2.0,1.4,.85,'Staff','Staff_Window',{cur:0x8a3a2a});win(F1,'x',NZ,19.6,1.0,.7,1.6,'Locker','Locker_Window',{frost:1});
  door(F1,'x',-8.6,17.2,'WC_Door','WC',PI,{sign:['お手洗い','#28483a','#f3dfae'],dc:PINE});win(F1,'x',-4.1,17.8,1.4,.7,1.7,'WC','WC_Window',{frost:1});for(const x of[21.6,24.2])win(F1,'x',SZ,x,1.7,1.6,.75,'Corr1E','Corr1E_Window_'+Math.round(x),{cur:BORD});
  O_(F1,'z',EX,-9.7,1.8,2.5,0,{k:'pairz',z:'Passage',id:'Passage_Door_W',label:'渡り廊下の扉'});
  for(const s of[-1,1])win(F1,'x',-2.7,s*10.6,1.6,1.3,.95,s<0?'Baggage':'Bell',(s<0?'Baggage':'Bell')+'_Window',{});
  /* ---- 階段塔と昇降機 ---- */
- for(const F of[F0,F1,F2,F3,F4]){O_(F,'x',-8.6,-13.8,1.6,2.4,0,{k:'gap'});O_(F,'x',-8.6,LSX,1.3,2.2,0,{k:'lift'});if(F!==F0){O_(F,'x',-8.6,13.8,1.6,2.4,0,{k:'gap'});O_(F,'x',-8.6,LGX,1.2,2.2,0,{k:'lift'});for(const s of[-1,1])win(F,'x',-2.7,s*13.8,1.2,1.7,1.0,s<0?'StairS':'StairG',`Stair_Window_${F.n}_${s<0?'W':'E'}`,{fixed:1,F_:F})}}
+ for(const F of[F0,F1,F2,F3,F4]){O_(F,'x',-8.6,-13.8,2.1,2.4,0,{k:'gap'});O_(F,'x',-8.6,LSX,1.3,2.2,0,{k:'lift'});if(F!==F0){O_(F,'x',-8.6,13.8,2.1,2.4,0,{k:'gap'});O_(F,'x',-8.6,LGX,1.2,2.2,0,{k:'lift'});for(const s of[-1,1])win(F,'x',-2.7,s*13.8,1.2,1.7,1.0,s<0?'StairS':'StairG',`Stair_Window_${F.n}_${s<0?'W':'E'}`,{fixed:1,F_:F})}}
  /* ---- 2・3階 ---- */
- for(const F of[F2,F3]){const n=F.n;for(const s of[-1,1])O_(F,'z',s*9,-9.7,1.8,2.6,0,{k:'gap'});
+ for(const F of[F2,F3]){const n=F.n;for(const s of[-1,1])O_(F,'z',s*9,-9.7,1.96,2.6,0,{k:'gap'});
   for(const x of[-24.6,-22.4])win(F,'x',SZ,x,1.5,1.7,.7,`Corr${n}W`,`Corr${n}W_Window_${Math.round(-x)}`,{cur:n===2?BORD:PINE});for(const x of[17.2,20.4,23.6])win(F,'x',SZ,x,1.7,1.7,.7,`Corr${n}E`,`Corr${n}E_Window_${Math.round(x)}`,{cur:n===2?BORD:PINE});
   door(F,'x',-8.6,-16.8,`Linen${n}_Door`,'Linen'+n,PI,{sign:['リネン庫'],dc:0x5a6a5c});door(F,'x',-8.6,-19.6,`Clean${n}_Door`,'Clean'+n,PI,{sign:['清掃用具室'],dc:0x5a6a5c});win(F,'x',-4.1,-16.8,1.3,1.1,1.0,'Linen'+n,`Linen${n}_Window`);win(F,'x',-4.1,-19.6,1.1,.8,1.4,'Clean'+n,`Clean${n}_Window`,{frost:1});
   for(const x of n===2?[-6.4,6.4]:[-6.4,-2.4,2.4,6.4])win(F,'x',-.1,x,1.9,2.0,.55,'Lobby',`Gallery${n}_Window_${x<-4?1:x<0?2:x<4?3:4}`,{cur:n===2?BORD:PINE,F_:F})}
- for(const r of ROOMS_){O_(r.F,'x',NZ,roomBalX(r),2.7,2.45,0,{k:'balc'});O_(r.F,'x',NZ,roomWinX(r),r.F===F3?1.2:1.9,1.6,.8,{k:'room',r});if(r.F===F3)O_(r.F,'x',NZ,rX(r,1.55),1.8,1.35,.95,{k:'room',r,bath:1});O_(r.F,'x',-10.8,roomDoorX(r),1.0,2.15,0,{k:'rdoor'});if(r.no%100===1||r.no%100===4)O_(r.F,'z',r.x<0?-EX:EX,r.F===F3?-16.75:-16.95,r.F===F3?1.9:1.2,r.F===F3?1.7:1.5,r.F===F3?.75:.85,{k:'rside'})}
+ for(const r of ROOMS_){O_(r.F,'x',NZ,roomBalX(r),2.7,2.45,0,{k:'balc'});O_(r.F,'x',NZ,roomWinX(r),r.F===F3?1.2:1.9,1.6,.8,{k:'room',r});if(r.F===F3)O_(r.F,'x',NZ,rX(r,1.55),1.8,1.35,.95,{k:'room',r,bath:1});O_(r.F,'x',-10.8,roomDoorX(r),1.16,2.15,0,{k:'rdoor'});if(r.no%100===1||r.no%100===4)O_(r.F,'z',r.x<0?-EX:EX,r.F===F3?-16.75:-16.95,r.F===F3?1.9:1.2,r.F===F3?1.7:1.5,r.F===F3?.75:.85,{k:'rside'})}
  /* ---- 4階 ---- */
  for(const x of[-6.6,-2.75,2.75,6.6])O_(F4,'x',NZ,x,3.3,2.75,.0,{k:'deckglass',i:x});for(const s of[-1,1]){win(F4,'z',s*8.9,-14.6,2.6,1.7,.95,'Lounge4','Lounge4_Side_'+(s<0?'W':'E'),{fixed:1,cur:PINE});O_(F4,'z',s*8.9,-9.7,1.7,2.4,0,{k:'gap'})}
  win(F4,'x',-10.7,13.8,1.5,1.2,1.45,'Hall4E','Hall4E_Window',{cur:PINE});win(F4,'x',-10.7,-12,1.5,1.1,1.5,'Hall4W','Hall4W_Window');door(F4,'x',-6.5,-1.5,'Clock_Door','Clock',PI,{w:.86,sign:['時計塔 点検口','#d9b23c','#1d1a14'],dc:0x5a4632});

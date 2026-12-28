@@ -53,7 +53,7 @@ function setHour(h){h=(h%24+24)%24;E.hour=h;let i=0;while(i<KEYS.length-2&&h>=KE
 /* ---------- プレイヤー ---------- */
 const START={x:0,z:12.6,yaw:0,pitch:.16};
 const pl={x:START.x,y:.13,z:START.z,vy:0,yaw:0,pitch:.1,bob:0,step:0,ground:true};
-const R=.24,STEP=.34,CELL=4,GRID=new Map();
+const R=.2,STEP=.34,CELL=4,GRID=new Map();
 /* 当たり判定を 4m マスに振り分けておく(扉は開閉で動くので 1.4m 広めに登録) */
 for(const c of colliders)for(let i=Math.floor((Math.max(c.x0,-110)-1.4)/CELL);i<=Math.floor((Math.min(c.x1,110)+1.4)/CELL);i++)for(let j=Math.floor((Math.max(c.z0,-190)-1.4)/CELL);j<=Math.floor((Math.min(c.z1,90)+1.4)/CELL);j++){const k=i*1000+j;let a=GRID.get(k);if(!a)GRID.set(k,a=[]);a.push(c)}
 const NONE=[];const near_=(x,z)=>GRID.get(Math.floor(x/CELL)*1000+Math.floor(z/CELL))||NONE;

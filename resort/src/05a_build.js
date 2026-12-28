@@ -54,8 +54,8 @@ function lobbyShell(bl){const b1=bl(F1),x0=-8.9,x1=8.9;
  for(const F of[F2,F3]){setF(F);const b=bl(F),cp=F===F2?0x6e1f26:0x23402f,lo=F===F2?F1.ce:F2.ce;for(const [a,c,d,e] of[[x0,-GAL,-17.8,-5],[GAL,x1,-17.8,-5],[x0,x1,-5,-.2]]){fq(b,'plank',0x7a4a2c,a,c,d,e);cq(b,0xa98a62,a,c,d,e,'plank',lo)}
   fq(b,'runner',cp,-8.55,-7.35,-17.4,-1.2,F.fy+.004);fq(b,'runner',cp,7.35,8.55,-17.4,-1.2,F.fy+.004);fq(b,'runner',cp,-7.35,7.35,-4.4,-3.2,F.fy+.004);galleryEdge(b,F)}
  /* 吹き抜けの丸太柱 */{const b=bl(F1);const post=(x,z,y1,r=.24)=>{b.cyl('woodraw',0x7a5234,r*.9,r,y1-F1.fy-.5,[x,(F1.fy+.5+y1)/2,z],{seg:14}).box('ashlar',0xa39d92,[r*3.1,.62,r*3.1],[x,F1.fy+.3,z],{ch:.05,j:0}).box('stone',0xc2bbad,[r*3.4,.09,r*3.4],[x,F1.fy+.64,z],{ch:.02,wear:.3});for(const Y of[F1.fy+.76,y1-.5])b.cyl('metal',0x2b2826,r+.018,r+.018,.07,[x,Y,z],{seg:14});addCol(x-r*1.5,x+r*1.5,0,F1.fy+.68,z-r*1.5,z+r*1.5,'pillar');addCol(x-r,x+r,F1.fy+.6,y1,z-r,z+r,'pillar')};
-  for(const s of[-1,1])for(const z of[-5,-11.6,-17.45])post(s*GAL,z,F3.ce,.23);for(const s of[-1,1])post(s*4.6,-.62+-4.38+.0,F1.ce-.2,.2);
-  /* 方杖(ほおづえ) */for(const F of[F1,F2,F3])for(const s of[-1,1])for(const z of[-5,-11.6]){const yT=F.ce-.18;for(const e of[-1,1]){if(z===-5&&e>0)continue;beam(b,[s*GAL,yT-.95,z+e*.12],[s*GAL,yT,z+e*1.0],.13,.15,OAK)}}}
+  for(const s of[-1,1])for(const z of[-4.62,-13.4,-17.45])post(s*(GAL+(z>-5?.42:0)),z,F3.ce,.23);for(const s of[-1,1])post(s*4.6,-.62+-4.38+.0,F1.ce-.2,.2);
+  /* 方杖(ほおづえ) */for(const F of[F1,F2,F3])for(const s of[-1,1])for(const z of[-13.4]){const yT=F.ce-.18;for(const e of[-1,1]){if(z===-5&&e>0)continue;beam(b,[s*GAL,yT-.95,z+e*.12],[s*GAL,yT,z+e*1.0],.13,.15,OAK)}}}
  /* 天井:大きなトラスと格子の梁 */
  {const b=bl(F3),Y=F3.ce;cq(b,0xa08058,x0,x1,-17.8,-.2,'plank',Y);for(const z of[-2.6,-5,-8.3,-11.6,-14.9,-17.5]){beam(b,[x0,Y-.21,z],[x1,Y-.21,z],.3,.42);if(z<-4&&z>-17){for(const s of[-1,1]){beam(b,[s*8.7,Y-1.7,z],[s*6.0,Y-.42,z],.2,.24,OAK);b.box('metal',0x2b2826,[.34,.5,.34],[s*6.0,Y-.3,z],{ch:.01})}b.box('metal',0x2b2826,[.36,.5,.34],[0,Y-.22,z],{ch:.01})}}for(const x of[-6.4,-3.2,0,3.2,6.4])b.box('woodraw',0x5a3520,[.16,.2,17.4],[x,Y-.12,-9],{ch:.014,wear:.2})}}
 /* 床の紋章:円の中に山と月 */
@@ -64,13 +64,13 @@ function crest(b,cx,cz,y,R){const v=(r,a,d=0)=>[cx+Math.sin(a)*r,y+d,cz-Math.cos
  for(let i=0;i<24;i++){const a=i/24*2*PI,c=Math.cos(a),s=Math.sin(a),r=.865;T3([[s*r-.022*c,c*r+.022*s],[s*r+.022*c,c*r-.022*s],[s*(r+.045),c*(r+.045)]],BRASS,'metal',.003)}}
 /* 回廊の縁 */
 function galleryEdge(b,F){const y=F.fy,fas=(ax,a0,a1,c,s)=>{const L=a1-a0,m=(a0+a1)/2,p=(yy,d)=>ax==='x'?[m,yy,c+s*d]:[c+s*d,yy,m],z=(hh,t)=>ax==='x'?[L,hh,t]:[t,hh,L];b.box('woodraw',DW,z(.36,.16),p(y-.19,0),{ch:.018,wear:.3}).box('wood',OAK,z(.06,.24),p(y+.0,.01),{ch:.014,wear:.4}).box('metal',BRASS,z(.022,.02),p(y-.32,.085),{ch:.004});const n=Math.round(L/1.1);for(let i=0;i<n;i++){const a=a0+(i+.5)*L/n,q=ax==='x'?[a,y-.17,c+s*.09]:[c+s*.09,y-.17,a];/* 彫り物:小さな山並み */for(const [dx,h] of[[-.13,.13],[0,.19],[.12,.12]]){const A=ax==='x'?[q[0]+dx,q[1]-.09+h/2,q[2]]:[q[0],q[1]-.09+h/2,q[2]+dx];b.box('wood',OAK,ax==='x'?[h*.7,h*.7,.02]:[.02,h*.7,h*.7],A,{r:ax==='x'?[0,0,PI/4]:[PI/4,0,0],ch:.006,wear:.4})}}};
- fas('x',-GAL,GAL,-5,-1);balustrade(b,'x',-GAL+.24,GAL-.24,-4.94,y,{ends:false});for(const s of[-1,1]){fas('z',-17.8,-5,s*GAL,-s);if(F===F2){balustrade(b,'z',-12.5,-5.24,s*(GAL+.05),y,{ends:true});balustrade(b,'z',-17.2,-14.35,s*(GAL+.05),y,{ends:true})}else balustrade(b,'z',-17.2,-5.24,s*(GAL+.05),y,{ends:false})}}
+ fas('x',-GAL,GAL,-5,-1);balustrade(b,'x',-GAL+.24,GAL-.24,-4.94,y,{ends:false});for(const s of[-1,1]){fas('z',-17.8,-5,s*GAL,-s);if(F===F2){balustrade(b,'z',-10.75,-5.24,s*(GAL+.05),y,{ends:true});balustrade(b,'z',-17.2,-12.6,s*(GAL+.05),y,{ends:true})}else balustrade(b,'z',-17.2,-5.24,s*(GAL+.05),y,{ends:false})}}
 /* ---------- 段の部品 ---------- */
 function flight(b,{x0,x1,z,dir,y0,n,rise,tr,m='wood',c=OAK,rc,runner,riser=0x6a4128,brass=true}){const cx=(x0+x1)/2,w=x1-x0;for(let i=1;i<=n;i++){const y=y0+i*rise,za=z+dir*(i-1)*tr,zb=z+dir*i*tr,last=i===n;b.box(m,riser,[w-.02,rise,.02],[cx,y-rise/2-.02,za+dir*.012],{ch:.002,j:.02});if(runner){b.box('runner',rc,[runner,rise,.008],[cx,y-rise/2-.01,za-dir*.004],{ch:0});if(brass)b.cyl('metal',BRASS,.007,.007,runner+.08,[cx,y-rise+.02,za-dir*.016],{seg:6,r:[0,0,PI/2]})}
   if(last)break;b.box(m,c,[w,.055,tr+.04],[cx,y-.027,(za+zb)/2-dir*.014],{ch:.014,wear:.5});if(runner)b.box('runner',rc,[runner,.012,tr+.045],[cx,y+.004,(za+zb)/2-dir*.014],{ch:0});addCol(x0,x1,y-.34,y,Math.min(za,zb),Math.max(za,zb),'floor')}}
 function railSlope(b,x,za,ya,zb_,yb,{h=1.0,c=OAK,bal=1}={}){const L=Math.hypot(zb_-za,yb-ya);beam(b,[x,ya+h,za],[x,yb+h,zb_],.12,.08,c,{ch:.026,wear:.5});beam(b,[x,ya+.13,za],[x,yb+.13,zb_],.07,.06,DW);if(bal){const k=Math.round(L/.17);for(let i=0;i<=k;i++){const t=i/k,z=lerp(za,zb_,t),y=lerp(ya,yb,t);b.box('metal',i%5===2?BRASS:0x2b2826,[.018,h-.2,.018],[x,y+.12+(h-.2)/2,z],{ch:.003})}}}
 /* ---------- 左右の大階段 ---------- */
-const GS={x0:5.0,x1:6.82,z:-6.95,n:22,tr:.262};
+const GS={x0:5.0,x1:6.82,z:-5.25,n:22,tr:.262};
 function grandStairs(){inZone('Lobby');setF(F1);const b=new B(),{n,tr}=GS,rise=(F2.fy-F1.fy)/n,zA=GS.z,zT=zA-(n-1)*tr,RED=0x74222a;GS.zT=zT;
  for(const s of[-1,1]){const x0=s<0?-GS.x1:GS.x0,x1=s<0?-GS.x0:GS.x1,cx=(x0+x1)/2,xi=s*GS.x0,xo=s*GS.x1;
   /* 広がる最初の2段は石 */for(let i=0;i<2;i++){const w=2.55-i*.3,d=.66-i*.3,y=F1.fy+(i+1)*rise;b.box('stone',0xc2bbad,[w,rise,d],[cx-s*.12,y-rise/2,zA+d/2-.27],{ch:.03,j:0}).box('runner',RED,[1.25,.012,d+.01],[cx,y+.004,zA+d/2-.27],{ch:0})}addCol(cx-1.3,cx+1.2,0,F1.fy+rise,zA-.27,zA+.38,'floor');
@@ -82,7 +82,7 @@ function grandStairs(){inZone('Lobby');setF(F1);const b=new B(),{n,tr}=GS,rise=(
   railSlope(b,xi,zA-.02,F1.fy+rise,zT,F2.fy);railSlope(b,xo,zA-.02,F1.fy+rise,zT,F2.fy);
   for(const x of[xi,xo]){for(let i=0;i<n-1;i++){const z=zA-i*tr;addCol(x-.06,x+.06,Math.max(0,F1.fy+(i+1)*rise-.42),F1.fy+(i+1)*rise+1.05,z-tr,z,'rail')}
    b.box('ashlar',0xa39d92,[.4,.36,.4],[x,F1.fy+.18,zA+.16],{ch:.03,j:0}).box('wood',0x7a4a2c,[.27,1.0,.27],[x,F1.fy+.84,zA+.16],{ch:.024,wear:.4}).box('wood',DW,[.36,.07,.36],[x,F1.fy+1.37,zA+.16],{ch:.02,wear:.4});for(const [e,f] of[[1,0],[-1,0],[0,1]])b.box('wood',OAK,[f?.14:.02,.14,f?.02:.14],[x+e*.14,F1.fy+.95,zA+.16+f*.14],{r:f?[0,0,PI/4]:[PI/4,0,0],ch:.01,wear:.4});addCol(x-.18,x+.18,0,1.8,zA-.02,zA+.34,'post')}
-  addCol(x0,x1,0,2.1,zT,zA-3.0,'under')}
+  for(let k=0;k<6;k++)addCol(x0,x1,0,FY+(1.6+k*.3)/GS.tr*(F2.fy-F1.fy)/GS.n-.3,zA-1.9-k*.3,zA-1.6-k*.3,'under')/* 段の下だけをふさぐ */}
  g_st.add(b.build('Stairs_Grand'));
  for(const s of[-1,1])for(const x of[GS.x0,GS.x1]){const id=`Newel_${s<0?'W':'E'}${x<6?1:2}`,g=lantern(id,.2);at(g,s*x,F1.fy+1.4,zA+.16);g_st.add(g);light(id,{circuit:'lobby',color:0xffc37a,intensity:1.5,radius:3.4,bounce:.03,box:LBX.Lobby,auto:()=>true,pos:v3([s*x,F1.fy+1.62,zA+.16]),glow:g.userData.glow,halo:.4})}}
 /* 小さな四角いランタン(原点は底) */
