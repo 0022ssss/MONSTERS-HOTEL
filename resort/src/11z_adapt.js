@@ -18,7 +18,7 @@ const usedTow=()=>[],TB_=0;function* changeTo(){}function* swim(){}function* poo
 {const mv=(n,x,z)=>{const o=root.getObjectByName(n);if(!o)return;const ox=o.position.x,oz=o.position.z;for(const c of colliders)if(Math.abs((c.x0+c.x1)/2-ox)<.4&&Math.abs((c.z0+c.z1)/2-oz)<.4&&c.y1<4&&c.y1>.8&&c.x1-c.x0>1.4){for(const a of GRID.values()){const i=a.indexOf(c);if(i>=0)a.splice(i,1)}c.x0+=x-ox;c.x1+=x-ox;c.z0+=z-oz;c.z1+=z-oz;for(let i=Math.floor((c.x0-1.4)/CELL);i<=Math.floor((c.x1+1.4)/CELL);i++)for(let j=Math.floor((c.z0-1.4)/CELL);j<=Math.floor((c.z1+1.4)/CELL);j++){const k=i*1000+j;let a=GRID.get(k);if(!a)GRID.set(k,a=[]);a.push(c)}}
  if(window.__BM){const b=blobs.findIndex(q=>q.o===o);if(b>=0){const M4=new THREE.Matrix4();window.__BM.getMatrixAt(b,M4);M4.elements[12]+=x-ox;M4.elements[14]+=z-oz;window.__BM.setMatrixAt(b,M4);window.__BM.instanceMatrix.needsUpdate=true}}o.position.x=x;o.position.z=z};
  mv('Car_SUV',33.25,17.0);mv('Car_SkiWagon',36.35,17.1);mv('Car_Wagon_2',36.35,33.6)}
-const PSLOT=[[20.85,17],[23.95,17],[27.05,17],[30.15,17],[17.75,33.6],[20.85,33.6],[23.95,33.6],[27.05,33.6],[30.15,33.6]];
+const PSLOT=[[20.85,17],[23.95,17],[27.05,17],[30.15,17],[17.75,33.6],[20.85,33.6],[23.95,33.6],[27.05,33.6],[30.15,33.6],[17.75,17],[33.25,33.6]];
 /* 外の客用の車。ランク3と同じ形の車をこの建物の「vehicle」で作り、部品だけ借りる */
 function car(id,c,x,z,r,type){const L=colliders.length,B0=blobs.length,P0=PARK.length;const o=vehicle(id+'_'+Math.random().toString(36).slice(2,7),{sedan:'wagon',wagon:'wagon',sport:'suv'}[type]||'wagon',c,0,60,0);colliders.length=L;blobs.length=B0;PARK.length=P0;o.parent?.remove(o);const g=new THREE.Group();o.position.set(0,0,0);o.rotation.set(0,PI/2,0);g.add(o);g.name=id;return g}
 /* ---------- 天気:ランク3の「hour / over」に当たる物 ---------- */

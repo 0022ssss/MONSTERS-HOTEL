@@ -169,4 +169,4 @@ const SHOP=[
 const upSum=()=>SHOP.reduce((n,s)=>n+UP(s.k),0);
 function buy(a,k){const s=SHOP.find(q=>q.k===k);if(!s)return false;const l=UP(k);if(l>=3||S.money<s.c[l])return false;S.money-=s.c[l];S.today.out+=s.c[l];S.upg[k]=l+1;if(k==='fridge'){const c=CAP();for(const q of['egg','bacon','batter','veg','ham','juice','water','bread'])S.stock[q]=c[q]}if(/bed|wall|sofa/.test(k))rate('equip',5,.14);if(k==='carpet')rate('clean',5,.1);if(/cctv|gen|glight|det/.test(k))rate('safe',5,.08);fx('cash',atA(a));fx('!done',null,[`${s.n}　レベル${l+1}`,s.l[l]]);saveGame();return true}
 /* 宿泊台帳:ここに載っていない「宿泊客」は、客ではない */
-function ledgerText(){const L=RN.map(i=>{const r=S.rooms[i],g=guestIn(i);return `${RNO(i)}　`+(g?`${g.name}　${PERS[g.per].n}`:r.st==='dirty'?'（清掃待ち）':'空室')});return[`宿泊台帳　DAY ${S.day}`,L.join('\n')+'\n\n同じ顔の人物を二度見かけたら、台帳の部屋番号と、手に持った鍵を確かめること。']}
+function ledgerText(){const L=RNS.map(i=>{const r=S.rooms[i],g=guestIn(i);return `${RNO(i)}　`+(g?`${g.name}　${PERS[g.per].n}`:r.st==='dirty'?'（清掃待ち）':'空室')});return[`宿泊台帳　DAY ${S.day}`,L.join('\n')+'\n\n同じ顔の人物を二度見かけたら、台帳の部屋番号と、手に持った鍵を確かめること。']}

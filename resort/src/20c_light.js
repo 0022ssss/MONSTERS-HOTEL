@@ -9,7 +9,7 @@
    見る側が別の部屋・廊下・正面の庭にいるときだけ休ませる。入口の扉と枠は廊下から見えるので、いつも描く */
 var SUBOF=(m,c)=>{if(!/^Room\d+$/.test(c.name)||zones[c.name]?.shell!==c)return'';let o=m;while(o.parent!==c)o=o.parent;return o.name===c.name+'_Door'?'':c.name};
 let INNER=null;
-{const f=cull;cull=function(p,all){f(p,all);INNER??=BATCH.filter(b=>b.userData.sub);const cur=zone?(zones[zone].bath||zone):null,front=!cur&&p.z>-8.5&&Math.abs(p.x)<25.5;for(const r of ROOMS_){const k=r.k;r._in=!!(all||cur===k||!cur&&!front||openD(k));if(front&&!all&&!r._in){zones[k].f.visible=zones[k].i.visible=false;VIS.delete(k);}}for(const b of INNER)b.visible=ROOMS_IN[b.userData.sub]._in}}
+{const f=cull;cull=function(p,all){f(p,all);INNER??=BATCH.filter(b=>b.userData.sub);const cur=zone?(zones[zone].bath||zone):null,front=!cur&&p.z>-8.5&&p.x>-25.5&&p.x<34;for(const r of ROOMS_){const k=r.k;r._in=!!(all||cur===k||!cur&&!front||openD(k));if(front&&!all&&!r._in){zones[k].f.visible=zones[k].i.visible=false;VIS.delete(k);}}for(const b of INNER)b.visible=ROOMS_IN[b.userData.sub]._in}}
 const ROOMS_IN=Object.fromEntries(ROOMS_.map(r=>[r.k,r]));
 /* 見えない部屋に置いてある道具を休ませる。壁・床・天井・扉は、どこから見えるか分からないので決して消さない */
 {const f=cull;cull=function(p,all){f(p,all);

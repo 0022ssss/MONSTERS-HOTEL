@@ -59,7 +59,7 @@ const KEYL=[];
 function itemsInit(){
  root.traverse(o=>{if(/^(Key_\d+|Tool_Mop_\d|Equip_(Toolbox|Flashlight_\d)|(Tool_Never_\d)|Kitchen_ServingTray_\d|Gear_(Detector|Device|GhostLight|Salt)_\d|Cart_.*)$/.test(o.name))hideO(o)});
  const kb=N('Reception_KeyBox');kb.updateWorldMatrix(true,true);root.traverse(o=>{if(/^Key_\d+_Spare/.test(o.name))hideO(o)});
- for(const i of RN){const k0=root.getObjectByName('Key_'+RNO(i)),v=k0.getWorldPosition(new THREE.Vector3()),l0=kb.worldToLocal(v.clone()),cx=l0.x+.09,cy=l0.y+.02;v.x+=.02;HOME['key'+RNO(i)]=[v.x,v.y,v.z,PI/2];
+ for(const i of RN){const k0=root.getObjectByName('Key_'+RNO(i)),v=k0.getWorldPosition(new THREE.Vector3()),l0=kb.worldToLocal(v.clone()),cx=l0.x+.073,cy=l0.y+.02;v.x+=.02;HOME['key'+RNO(i)]=[v.x,v.y,v.z,PI/2];
   const l=new THREE.Mesh(new THREE.SphereGeometry(.016,10,8),new THREE.MeshBasicMaterial({name:'E_KeyLamp',color:0x2a2018}));l.position.set(cx,cy-.19,.05);l.castShadow=false;kb.add(l);KEYL.push(l)}
  const wp=n=>N(n).getWorldPosition(new THREE.Vector3());const from=(id,n,r=0)=>{const v=wp(n);HOME[id]=[v.x,v.y,v.z,r]};
  for(const [a,f] of[[0,FB],[2,FC]])for(const j of[0,1])HOME['mop'+(a+j)]=[-20.66,f,-7.75+j*.36,PI/2];HOMEQ.mop0=HOMEQ.mop1=HOMEQ.mop2=HOMEQ.mop3=[-.1,0,.05];

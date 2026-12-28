@@ -43,7 +43,7 @@ function slide(o,label,axis,dist,sound='drawer'){o.userData.slide={axis,dist,ope
 
 /* ---------- 配電と照明器具 ---------- */
 const power={main:true,circuits:{}};
-const CIRCUIT={lobby:'ロビー・受付',food:'食堂・厨房',back:'裏方の部屋',hall:'廊下・階段',rooms2:'客室 2階',rooms3:'客室 3階',lounge:'展望ラウンジ',spa:'スパ別館',walk:'建物の外灯',sign:'看板・駐車場',base:'地下設備',ski:'ロッジ・ゲレンデ'};
+const CIRCUIT={lobby:'ロビー・受付',food:'食堂・厨房',back:'裏方の部屋',hall:'廊下・階段',rooms2:'客室 1・2階',rooms3:'客室 3階',lounge:'展望ラウンジ',spa:'スパ別館',walk:'建物の外灯',sign:'看板・駐車場',base:'地下設備',ski:'ロッジ・ゲレンデ'};
 for(const k in CIRCUIT)power.circuits[k]=true;
 const lights=[], lightById={};
 /* 1つの照明器具 = 1つのLightFixture。個別にON/OFF・故障・点滅を制御できる */
