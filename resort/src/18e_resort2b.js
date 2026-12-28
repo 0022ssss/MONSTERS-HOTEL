@@ -56,12 +56,14 @@ function* skiRun(g,ph){const Z0=-124,Z1=-57,bd=g.gr.k==='board';let z=Z0;const X
 function* chairUp(g){const R=SKI[0],LL=(R.S-2*PI*R.off)/2,y0=2.62;let u=1.6,b=null,w=0;const p0=R.pos(1.6);yield* pathGo(g,[[p0[0],p0[2]+.4]],1.6);/* 次の搬器を待つ */let ph=R.ph;while(w<5){w+=yield;const i=R.items.find(s=>{const q=(s+R.ph)%R.S;return q>1&&q<2.2});if(i!==undefined){b=i;break}}
  if(b!==null)u=(b+R.ph)%R.S;g.an='chair';let t=0,last=R.ph;while(u<LL-2.2&&t<60){const dt=yield;t+=dt;if(b!==null&&R.ph!==last){u=(b+R.ph)%R.S;last=R.ph}else u+=3*dt;const p=R.pos(u);g.x=p[0];g.z=p[2];const k=Math.min(1,t/.9);g.y=lerp(FYat(p0[0],p0[2],2),p[1]-y0,k);g.yaw=p[3]}
  const y=FYat(g.x,g.z,99);yield* hopTo(g,-29,-124.6,hgt(-29,-124.6),null,'stand',1.6,.2)}
-function* skiTrip(g){g.used.ski=1;const i=SKQ.findIndex((q,i)=>seatFree('skq'+i));if(i<0)return;g.seat='skq'+i;const q=SKQ[i];if(!(yield* walk(g,q[0],q[1],FA,{yaw:PI})))return;if(g.panic)return;g.rent=skiWant(g);g.rT=0;fx('bell',[15.45,1.4,-39.2]);say(g,PICK(['すみません、道具を借りたいのですが。','滑りに行きたいんです。貸し出しはこちらですか？']));const P=PERS[g.per].w;let nag=0;
+function* skiTrip(g){g.used.ski=1;const i=SKQ.findIndex((q,i)=>seatFree('skq'+i));if(i<0)return;g.seat='skq'+i;const q=SKQ[i];if(!(yield* walk(g,q[0],q[1],FA,{yaw:PI})))return;if(g.panic)return;g.rent=skiWant(g);g.rT=0;fx('bell',[15.45,1.4,-39.2]);say(g,PICK(['すみません、道具を借りたいのですが。','滑りに行きたいんです。貸し出しはこちらですか？']));yield* skiGo(g)}
+function* skiGo(g){const P=PERS[g.per].w;let nag=0;
  while(!g.gr){g.rT+=yield;if(g.gr)break;if(g.panic||!g.rent)return;if(g.rT>45*P&&!nag){nag=1;fx('bell',[15.45,1.4,-39.2]);g.sat.serve-=.2}if(g.rT>105*P){say(g,'もう日が暮れてしまいますね。やめておきます。');g.sat.serve-=.5;g.ev.push('norent');rate('serve',2.2,.07);g.rent=0;g.seat=null;return}}
  g.seat=null;yield* walk(g,9.6+RR(-.6,.6),-35.75,FA,{yaw:PI});yield* wait(1.4);if(g.panic)return;g.sw=2;fx('cloth',at3(g.x,g.z,FA+1));yield* wait(.6);
  yield* walk(g,9.3,-43.6,.3);if(g.panic)return;g.away=1;yield* pathGo(g,[[6.6,-47],[0,-51.2],[-9,-52.6]],2.3);
  let n=0;const m=S.h<17.4&&CHANCE(.4)?2:1;while(n++<m&&!badWx()){yield* pathGo(g,[[-15.6,-52.8]],2.2);g.gr={...g.gr,m:'on'};yield* wait(1);yield* chairUp(g);yield* wait(.8);yield* skiRun(g,g.look*1.7+n)}
- g.gr={...g.gr,m:0};yield* wait(1);yield* pathGo(g,[[0,-51.4],[6.6,-47],[9.3,-43.6]],2.4);g.away=0;
+ yield* skiEnd(g)}
+function* skiEnd(g){g.gr={...g.gr,m:0};yield* wait(1);yield* pathGo(g,[[0,-51.4],[6.6,-47],[9.3,-43.6]],2.4);g.away=0;
  yield* walk(g,18.75,-34.5+RR(-.3,.3),FA,{yaw:PI/2});const r=g.gr;if(r){S.ski.ret.push({k:r.k,s:r.s,b:r.b?1:0,w:CHANCE([.5,.36,.24,.14][UP('skiq')])?1:0});g.gr=0;fx('set',at3(g.x,g.z,FA+1),'suitcase')}g.sw=0;g.ev.push('ski');g.sat.equip+=.25;say(g,PICK(['最高の雪でした！','滑った滑った。体が冷えましたね。','いいゲレンデですね！']));if(g.star){g.star=0;money(60,atA(g),'tip');note(`有名スキー選手の${g.name}様が、ゲレンデを絶賛している`,'good');rate('equip',5,.12)}yield* wait(1.5)}
 
 /* ---------- ラウンジ ---------- */

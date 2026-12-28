@@ -13,7 +13,7 @@ const network={
   this.connecting=true
   const net=this,stage='STAGE_TOKEN',now=()=>performance.now(),nap=t=>new Promise(r=>setTimeout(r,t))
   const sid=Array.from(crypto.getRandomValues(new Uint8Array(16)),v=>v.toString(16).padStart(2,'0')).join('')
-  const FINAL={4001:'合言葉が重なりました。もう一度営業を始めてください',4003:'満室です（最大4人）',4004:'ホストが退出しました'}
+  const FINAL={4001:'合言葉が重なりました。もう一度営業を始めてください',4003:'満室です（最大6人）',4004:'ホストが退出しました'}
   let conn=null,kind='ws',done=false,lastRx=now(),lastTx=0,lastHost=now(),away=false,busy=false,timer=0
   const say=t=>{if(!started){$('msg').textContent=t;return}let b=document.getElementById('netb');if(!b){b=document.createElement('div');b.id='netb';b.setAttribute('role','status');b.style.cssText='position:fixed;left:50%;top:6px;transform:translateX(-50%);z-index:60;background:#8c2418;color:#ffe9c4;border-radius:14px;padding:4px 16px;font-size:14px;font-weight:700;pointer-events:none;white-space:nowrap;box-shadow:0 2px 8px #0008';document.body.append(b)}b.textContent=t;b.hidden=!t}
   // --- 2種類の通り道。どちらも {send,close,room()} をそろえる ---
@@ -255,7 +255,7 @@ function enter(c,d,ready){
     if(!room){const at=STAGES.find(s=>s!==stage&&rooms.has(s+'-'+code));return c.end(4002,at?'at:'+at:'missing')}
     seat=room.guests.get(id)
     if(!seat){
-      if(room.guests.size>=3){const idle=[...room.guests.values()].find(g=>!g.conn);if(!idle)return c.end(4003,'full');drop(room,idle,'left')}
+      if(room.guests.size>=5){const idle=[...room.guests.values()].find(g=>!g.conn);if(!idle)return c.end(4003,'full');drop(room,idle,'left')}
       seat={id};room.guests.set(id,seat)
     }
   }

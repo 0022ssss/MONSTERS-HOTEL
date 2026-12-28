@@ -9,12 +9,12 @@ const roadOpen=()=>!!window.__W&&(PINN||!!S.rank||window.__W.ranked());
 const houseBusy=()=>Object.values(S.guests).some(g=>!g.paid&&g.ph!=='leave'&&g.ph!=='drive');
 function roadSign(){const b=new B();b.box('woodraw',0x6b543c,[.12,2.5,.12],[0,1.25,0],{ch:.012,wear:.3}).box('wood',0x5b4030,[1.9,.56,.05],[0,2.05,.07],{ch:.012,wear:.35});const g=G('Sign_ToNext',b.build('Sign_ToNext_Post'));for(const s of[1,-1]){const f=textPlane('Sign_ToNext_Face'+s,1.78,.46,(q,w,h)=>{q.fillStyle='#2f4f44';q.fillRect(0,0,w,h);q.fillStyle='#f6ead0';q.textBaseline='middle';q.textAlign='center';q.font=`700 ${h*.42}px sans-serif`;const L=RD.sg*s<0;q.fillText((L?'← ':'')+(PINN?'旧モーテル':'MONSTERS INN')+(L?'':' →'),w/2,h*.53)},512);f.position.set(0,2.05,s>0?.1:-.03);f.rotation.y=s>0?0:PI;if(s<0)f.position.z=.043;g.add(f)}
  at(g,PINN?15:-21,0,PINN?35.6:19.3,PINN?PI:0);root.add(g);g.updateMatrixWorld(true)}
-/* 建物を離れる:所持金は持っていく。宿泊中の客がいれば、その日の営業はそこで終わる */
+/* 建物を離れる:所持金は持っていく。客・荷物・掃除の途中もそのまま残り、戻ると続きから始まる */
 function leaveTo(n){if(!window.__W||window.__W.busy)return;const host=isHost(),role=NET.role,code=role==='solo'?'':NET.code;if(host&&role==='host')fx('!go',null,n);unlockKeys();
- window.__W.go(n,{role,code,nb:actors.filter(a=>a.kind==='bot').length,torch:torchOn,col:'#'+scene.fog.color.getHexString(),night:E.night,leave:()=>{let carry=0;if(host){carry=S.money;S.money=0;if(S.h>18)S.day++;S.today.rev=[];saveGame();recOut(S);S.money=carry}try{NET.room?.leave?.()}catch(e){}NET.role='solo';return carry}}).then(ok=>{if(!ok){toast('道の先を読み込めませんでした。通信を確かめて、もう一度歩いてください','bad');pl.x=RD.sg*(RD.warn-2);roadSeen=0}})}
+ window.__W.go(n,{role,code,nb:actors.filter(a=>a.kind==='bot').length,torch:torchOn,col:'#'+scene.fog.color.getHexString(),night:E.night,leave:()=>{let carry=0;if(host){carry=S.money;S.money=0;saveGame();recOut(S);S.money=carry}try{NET.room?.leave?.()}catch(e){}NET.role='solo';return carry}}).then(ok=>{if(!ok){toast('道の先を読み込めませんでした。通信を確かめて、もう一度歩いてください','bad');pl.x=RD.sg*(RD.warn-2);roadSeen=0}})}
 const unlockKeys=()=>{mDown=eDown=false};
 function roadTick(){if(!window.__W||!started||mode!=='play'||window.__W.busy)return;const u=pl.x*RD.sg,on=pl.z>RD.z[0]&&pl.z<RD.z[1];if(u<RD.warn-6)roadSeen=0;if(!on||u<RD.warn)return;
- if(!roadSeen){roadSeen=1;if(roadOpen()){window.__W.pre(RD.to);toast(isHost()?`この先は${RD.name}。`+(houseBusy()?'お客様がいるので、進むと今日の営業はここで終わりになります':'そのまま歩いていけます'):`この先は${RD.name}。ホストが向かうと一緒に移動します`)}else toast('この先に2階建ての宿屋がある。フロントのパソコンでランクアップすると、行けるようになる')}
+ if(!roadSeen){roadSeen=1;if(roadOpen()){window.__W.pre(RD.to);toast(isHost()?`この先は${RD.name}。`+(houseBusy()?'いまの状態は残り、戻ると続きから始まります':'そのまま歩いていけます'):`この先は${RD.name}。ホストが向かうと一緒に移動します`)}else toast('この先に2階建ての宿屋がある。フロントのパソコンでランクアップすると、行けるようになる')}
  if(!roadOpen()){if(u>RD.warn+3)pl.x=RD.sg*(RD.warn+3);return}if(u>RD.end){if(isHost())leaveTo(RD.to);else pl.x=RD.sg*RD.end}}
 /* 着いたとき:道の端から、歩いてきた向きのまま始める */
 async function arrive(A){const T0=performance.now(),nap=t=>new Promise(r=>setTimeout(r,t));try{if(A.carry>0)localStorage.setItem('mh_carry',String((+localStorage.getItem('mh_carry')||0)+A.carry))}catch(e){A.keep=A.carry}
