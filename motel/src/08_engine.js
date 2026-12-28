@@ -43,7 +43,7 @@ function setHour(h){h=(h%24+24)%24;E.hour=h;let i=0;while(i<KEYS.length-2&&h>=KE
  mixHex(skyU.top.value,A[1],Z[1],t);mixHex(skyU.hor.value,A[2],Z[2],t);mixHex(sun.color,A[3],Z[3],t);mixHex(hemi.color,A[5],Z[5],t);mixHex(scene.fog.color,A[7],Z[7],t);skyU.gnd.value.copy(scene.fog.color).multiplyScalar(.7);
  E.night=n(9);E.day=n(10);sun.intensity=n(4)*1.15;hemi.intensity=n(6)*1.25;hemi.groundColor.copy(hemi.color).multiplyScalar(.55).lerp(_ca.set(0x8a7452),.55);scene.fog.density=n(8);U.uIn.value=lerp(.62,.22,E.day);
  const isDay=h>5.4&&h<18.9,a=(h-6)/12.6*PI;const sd=new THREE.Vector3(Math.cos(a),Math.max(.05,Math.sin(a)*.95),.62).normalize();skyU.sd.value.copy(sd);skyU.sunC.value.copy(sun.color).multiplyScalar(isDay?clamp(sun.intensity*.32):0);skyU.night.value=clamp(E.night*1.15-.15);
- const dir=isDay?sd:skyU.md.value.set(-.42,.62,.5).normalize();sun.position.copy(sun.target.position).addScaledVector(dir,70);if(Math.abs(lastSun-h)>.08){lastSun=h;shadowDirty=true}
+ const dir=isDay?sd:skyU.md.value.set(-.42,.62,.5).normalize();sun.position.copy(sun.target.position).addScaledVector(dir,70);{const k_=isDay?h:-50;if(Math.abs(lastSun-k_)>.08){lastSun=k_;shadowSun=true}}
  for(const L of lights)if(L.sky)L.c.copy(hemi.color).lerp(sun.color,.45);
  renderer.toneMappingExposure=lerp(1.02,1.28,E.night);for(const m of mist)m.material.color.copy(scene.fog.color).lerp(_ca.set(0xb8c4d4),.35);
  

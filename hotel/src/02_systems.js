@@ -24,6 +24,8 @@ const furn=(o,label,{hp=100,price=0,move=true}={})=>{o.userData.item={kind:'furn
 const item=(o,label,{hp=20}={})=>{o.userData.item={kind:'prop',label,movable:true,hp,maxHp:hp,state:'ok'};o.userData.small=true;act(o,label,null,{grab:'hold'});return o};
 const sfx=(n,o,a)=>window.__sfx&&window.__sfx(n,o,a);
 let shadowDirty=true;
+/* 遠くの扉が動いただけなら、日差しの影だけをあとで描き直す。近くなら手元の灯りの影もすぐ描き直す */
+let shadowSun=true;const shadowAt=o=>{shadowSun=true;const e=o.matrixWorld.elements,h=hero.position;if(Math.hypot(e[12]-h.x,(e[13]-h.y)*1.5,e[14]-h.z)<11)shadowNear=true};let shadowNear=false,sunAt_=-9;
 
 /* 回転する扉。leaf はヒンジ位置が原点 */
 function hinge(leaf,label,ang,{sound='door',col=false,dur=.55}={}){
@@ -32,7 +34,7 @@ function hinge(leaf,label,ang,{sound='door',col=false,dur=.55}={}){
  if(col)late.push(()=>{const r=leaf.rotation.y;const A=boxOf(leaf);leaf.rotation.y=r+ang;const Bx=boxOf(leaf);leaf.rotation.y=r;leaf.updateWorldMatrix(true,true);c=addCol(0,0,0,0,0,0,leaf.name);const shut=()=>setCol(c,A),op=()=>setCol(c,Bx,.0);shut();leaf.userData.setCol=o=>{o?op():shut()};leaf.userData.colRef=c});
  const base=leaf.rotation.y;
  leaf.userData.toggle=(want,quiet)=>{const h=leaf.userData.hinge;if(want===h.open)return;h.open=!h.open;const a=leaf.rotation.y,b=base+(h.open?ang:0);if(!quiet)sfx(sound,leaf,h.open);if(c)c.on=false;
-  tween(dur,k=>{leaf.rotation.y=lerp(a,b,sstep(0,1,k));shadowDirty=true},()=>{if(c){leaf.userData.setCol(h.open);c.on=true}})};
+  tween(dur,k=>{leaf.rotation.y=lerp(a,b,sstep(0,1,k));shadowAt(leaf)},()=>{if(c){leaf.userData.setCol(h.open);c.on=true}})};
  return act(leaf,()=>label+(leaf.userData.hinge.open?'を閉める':'を開ける'),()=>leaf.userData.toggle());
 }
 /* 直線移動(引き出し・引き違い窓) */
