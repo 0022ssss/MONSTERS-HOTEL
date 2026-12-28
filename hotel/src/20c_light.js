@@ -16,3 +16,5 @@ const ROOMS_IN=Object.fromEntries(ROOMS_.map(r=>[r.k,r]));
  for(const id in S.items){const it=S.items[id],o=IV[id]?.o;if(!o||it.by)continue;const z=all?null:zoneOf(v_3.set(it.x,it.y+.12,it.z)),q=z&&(zones[z].bath||z);o.userData.far=!!(q&&!VIS.has(q));}}}
 var v_3=new THREE.Vector3();
 {const f=itemsView;itemsView=function(dt,a){f(dt,a);for(const id in S.items){const o=IV[id]?.o;if(o&&!S.items[id].by)o.visible=o.visible&&!o.userData.far}}}
+
+/* 「軽い」では、空の海鳥は4羽だけ */if(Q==='low'){const L=[];root.traverse(o=>{const n=+/^Seabird_(\d+)$/.exec(o.name)?.[1];if(n>4)L.push(o)});for(const o of L)o.removeFromParent()}

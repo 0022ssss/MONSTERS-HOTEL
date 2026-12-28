@@ -79,7 +79,7 @@ kbd{font:700 14px/1 inherit;background:var(--ink);color:#2a1c12;border-radius:4p
 <button class="over" id="read" hidden><span><b id="readT"></b><i id="readB" style="font-style:normal"></i></span></button>
 <div id="load">建物を組み立てています…</div>
 <script>
-(()=>{let q;try{q=localStorage.getItem('mh_quality')}catch(e){}window.__Q=q||(matchMedia('(pointer:coarse)').matches?'low':'mid');window.__NL=window.__Q==='low'?12:32;addEventListener('error',e=>{const l=document.getElementById('load');if(l)l.textContent='読み込めませんでした：'+(e.message||'通信環境を確認してください')})})();
+(()=>{let q;try{q=['mh_quality','mh_quality','inn_quality','hotel_quality'].map(k=>localStorage.getItem(k)).find(v=>v)}catch(e){}window.__Q=q||((matchMedia('(pointer:coarse)').matches||(navigator.deviceMemory||8)<=4||(navigator.hardwareConcurrency||8)<=4)?'low':'mid');window.__NL=window.__Q==='low'?12:32;addEventListener('error',e=>{const l=document.getElementById('load');if(l)l.textContent='読み込めませんでした：'+(e.message||'通信環境を確認してください')})})();
 </script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script>
@@ -91,7 +91,7 @@ let R=null;W.env=()=>{const q=R={ev:[],iv:[],to:[],wk:[],ac:[],on:true};return{o
 const clean=b=>{const c=b.cloneNode(true);c.querySelectorAll('script').forEach(s=>s.remove());return c.innerHTML},css=D.querySelector('head style'),M1={css:css.textContent,html:clean(D.body)};const P={},FL={2:'inn',3:'hotel'},LEAD={2:'いまは2階建ての宿屋を営業中。前の道を東へ歩くと、旧モーテルにも戻れる。',3:'いまは海辺の3階建てホテルを営業中。フロントのパソコンから、前の建物にも戻れる。'},QK=['','mh_quality','inn_quality','hotel_quality'],TO=['','旧モーテル','宿屋','MONSTERS HOTEL'];
 const ready=new Promise(r=>D.readyState==='loading'?D.addEventListener('DOMContentLoaded',r):r());
 W.pre=n=>n>1?(P[n]??=(async()=>{const [h,j]=await Promise.all([FL[n]+'.html',FL[n]+'.js'].map(async u=>{const r=await fetch(u);if(!r.ok)throw Error(u);return r.text()})),d=new DOMParser().parseFromString(h,'text/html');if(!d.getElementById('title')||!d.getElementById('crt')||j.length<1e4)throw Error(FL[n]);d.querySelector('#title h1').innerHTML='Monsters<br>Hotel';d.querySelector('#title p').textContent=LEAD[n];return{css:d.querySelector('head style').textContent,html:clean(d.body),js:j}})().catch(e=>{delete P[n];throw e})):Promise.resolve(M1);
-function mount(n,p){W.stage=n;css.textContent=p.css;D.body.innerHTML=p.html;D.body.dataset.mode='title';delete D.body.dataset.free;let q=null;try{q=localStorage.getItem(QK[n])}catch(e){}window.__Q=q||(matchMedia('(pointer:coarse)').matches?'low':'mid');window.__NL=window.__Q==='low'?(n>1?22:12):(n>1?44:32);window.__from1=n>1?1:0;window.__two=false;const s=D.createElement('script');s.type='module';s.textContent=p.js;D.body.append(s)}
+function mount(n,p){W.stage=n;css.textContent=p.css;D.body.innerHTML=p.html;D.body.dataset.mode='title';delete D.body.dataset.free;let q=null;try{q=[QK[n],...Object.values(QK)].map(k=>localStorage.getItem(k)).find(v=>v)}catch(e){}window.__Q=q||((matchMedia('(pointer:coarse)').matches||(navigator.deviceMemory||8)<=4||(navigator.hardwareConcurrency||8)<=4)?'low':'mid');window.__NL=window.__Q==='low'?(n>1?22:12):(n>1?44:32);window.__from1=n>1?1:0;window.__two=false;const s=D.createElement('script');s.type='module';s.textContent=p.js;D.body.append(s)}
 function clear_(){if(!R)return;R.on=false;for(const f of R.ev)f();R.iv.forEach(i=>clearInterval(i));R.wk.forEach(w=>w.terminate());R.ac.forEach(c=>c.close?.().catch?.(()=>{}));R=null;try{const r=window.__test?.renderer;r?.dispose();r?.forceContextLoss()}catch(e){}for(const k of Object.keys(window))if(/^__(?!W$|Q$|NL$|two$|stop$|arrive$|trial$)/.test(k))delete window[k]}
 /* 山道の幕。変形と不透明度だけで動かすので、裏で組み立てているあいだも止まらない */
 function curtain(o){const e=D.createElement('div');e.id='__walk';const nt=o.night??.5,mix=(a,b)=>a.map((v,i)=>Math.round(v+(b[i]-v)*nt)),rgb=c=>`rgb(${c})`,far=mix([150,170,160],[34,46,58]),mid=mix([70,98,74],[17,27,30]),near=mix([34,54,40],[7,12,13]),rd=mix([104,98,88],[30,31,35]);
@@ -326,6 +326,39 @@ function clothGeo(nx,nz,f){const g=new THREE.PlaneGeometry(1,1,nx,nz);g.rotateX(
 /* ---------- 接地影(1つのInstancedMeshに集約) ---------- */
 const blobs=[];
 const addBlob=(o,w,d,a=.55)=>{if(window.__noreg)return o;blobs.push({o,w,d,a});return o};
+
+/* ============================================================
+   LITE — 画質「軽い」専用。形・質感・影を減らして、古い機種でも動くようにする。
+   ほかの画質では何もしない。物の配置を決める乱数は、ほかの画質と同じ数だけ使う
+   (協力プレーで、画質の違う人どうしの物の位置がずれないように)
+   ============================================================ */
+if(window.__Q==='low'){const P=B.prototype,O={box:P.box,cyl:P.cyl,sph:P.sph,lathe:P.lathe,prism:P.prism,build:P.build};
+ const eat=mat=>{if(!MATDEF[mat]?.w){rnd();rnd()}},sg=(n,k,lo)=>Math.min(n,Math.max(lo,Math.round(n*k)));
+ /* 角の丸めは省く。大きな丸めはその形の特徴なので残す */
+ P.box=function(mat,c,s,p,o={}){const k=Math.min(o.ch??.006,s[0]*.25,s[1]*.25,s[2]*.25);if(k>.034||k<=.0015)return O.box.call(this,mat,c,s,p,o);O.box.call(this,mat,c,s,p,{...o,ch:0});eat(mat);return this};
+ P.cyl=function(mat,c,rt,rb,h,p,o={}){return O.cyl.call(this,mat,c,rt,rb,h,p,{...o,seg:sg(o.seg??12,Math.max(rt,rb)>.6?.75:.55,5)})};
+ P.sph=function(mat,c,r,p,s,ws=12,hs=8){return O.sph.call(this,mat,c,r,p,s,sg(ws,r>.09?.75:.55,5),sg(hs,r>.09?.75:.55,4))};
+ P.lathe=function(mat,c,pts,p,seg=14){return O.lathe.call(this,mat,c,pts,p,sg(seg,.6,6))};
+ P.torus=function(mat,c,R,r,[x,y,z]=[0,0,0],rot=[0,0,0],arc=2*PI,ts=16){const g=new THREE.TorusGeometry(R,r,4,sg(ts,.65,6),arc);this.push(x,y,z,rot[1],rot[0],rot[2]);this.geo(mat,c,g);return this.pop()};
+ P.rod=function(mat,c,a,b,r=.02,seg=8){const A=new THREE.Vector3(...a),E_=new THREE.Vector3(...b),d=E_.clone().sub(A),L=d.length(),g=new THREE.CylinderGeometry(r,r,L,sg(seg,.55,r<.03?3:5),1,r<.03);g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize()));g.translate((A.x+E_.x)/2,(A.y+E_.y)/2,(A.z+E_.z)/2);return this.geo(mat,c,g,{grain:1})};
+ P.pipe=function(mat,c,pts,r=.02,seg=8){for(let i=0;i<pts.length-1;i++){this.rod(mat,c,pts[i],pts[i+1],r,seg);if(i){if(r>.04)this.sph(mat,c,r*1.12,pts[i],[1,1,1],8,6);else{if(typeof c!=='object')rnd();eat(mat)}}}return this};
+ P.prism=function(mat,c,pts,d,p,o={}){return O.prism.call(this,mat,c,pts,d,p,(o.bevel||0)<.03?{...o,bevel:0}:o)};
+ /* 向きと色は半分の大きさで持つ */
+ P.build=function(...a){const m=O.build.apply(this,a),g=m.geometry.attributes;for(const [k,T_,s] of[['normal',Int16Array,32767],['color',Uint16Array,65535]]){const f=g[k]?.array;if(!f)continue;const q=new T_(f.length);for(let i=0;i<f.length;i++)q[i]=Math.max(-s,Math.min(s,Math.round(f[i]*s)));m.geometry.setAttribute(k,new THREE.BufferAttribute(q,3,true))}return m};
+ /* 模様は半分の大きさ、斜めのぼけ止めは切る */
+ for(const k in TX){const t=TX[k],c=t.image;t.anisotropy=1;if(!c?.getContext||c.width<256)continue;const n=document.createElement('canvas');n.width=c.width/2;n.height=c.height/2;const g=n.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(c,0,0,n.width,n.height);t.image=n;t.needsUpdate=true;c.width=c.height=0}
+ for(const k in M)if(M[k].bumpMap)M[k].bumpMap=null;
+ /* 光の計算は「当たった量」だけ。つや・映り込み・凹凸は計算しない */
+ const C=THREE.ShaderChunk;C.bumpmap_pars_fragment='';C.normal_fragment_maps='';C.clearcoat_normal_fragment_begin='';C.clearcoat_normal_fragment_maps='';
+ C.lights_physical_pars_fragment=`struct PhysicalMaterial{vec3 diffuseColor;vec3 specularColor;float roughness;float specularF90;};
+void RE_Direct_Lite(const in IncidentLight l,const in vec3 gp,const in vec3 n,const in vec3 v,const in vec3 cn,const in PhysicalMaterial m,inout ReflectedLight r){r.directDiffuse+=saturate(dot(n,l.direction))*l.color*RECIPROCAL_PI*m.diffuseColor;}
+void RE_IndirectDiffuse_Lite(const in vec3 irr,const in vec3 gp,const in vec3 n,const in vec3 v,const in vec3 cn,const in PhysicalMaterial m,inout ReflectedLight r){r.indirectDiffuse+=irr*RECIPROCAL_PI*m.diffuseColor;}
+#define RE_Direct RE_Direct_Lite
+#define RE_IndirectDiffuse RE_IndirectDiffuse_Lite
+float computeSpecularOcclusion(const in float a,const in float b,const in float c){return 1.;}`;
+ C.lights_physical_fragment='PhysicalMaterial material;material.diffuseColor=diffuseColor.rgb*(1.-metalnessFactor*.45);material.specularColor=vec3(.04);material.roughness=1.;material.specularF90=1.;';
+ /* 影を描かないかわりに、日差しは建物の中へ入れない */
+ _lfb=_lfb.replace('getDirectionalLightInfo( directionalLight, directLight );',m=>m+`\n{vec3 q_=vWPos+inverseTransformDirection(geometryNormal,viewMatrix)*.05;if(${/bool indoor\(/.test(LIGHT_PARS)?'indoor(q_)':'inBox(q_,uBA,uBB)'})directLight.color*=.12;}`)}
 
 /* ============================================================
    02 SYSTEMS — 衝突 / インタラクション / 照明器具 / 配電
@@ -1317,12 +1350,12 @@ const touch=matchMedia('(pointer:coarse)').matches;
 let Q=window.__Q; // 'low' | 'mid' | 'high'
 const canvas=$('view');
 const renderer=new THREE.WebGLRenderer({canvas,antialias:Q!=='low',powerPreference:'high-performance'});
-renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.shadowMap.enabled=Q!=='low';renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;
 let pr=Math.min(devicePixelRatio||1,Q==='high'?1.75:Q==='mid'?1.25:1);renderer.setPixelRatio(pr);
 const scene=new THREE.Scene();scene.fog=new THREE.FogExp2(0x0c141d,.015);
 const cam=new THREE.PerspectiveCamera(68,1,.05,480);cam.rotation.order='YXZ';scene.add(cam);
 const hemi=new THREE.HemisphereLight(0xffffff,0x4a4030,1);scene.add(hemi);
-const sun=new THREE.DirectionalLight(0xffffff,1);sun.castShadow=true;const sm=Q==='high'?4096:Q==='mid'?3072:2048;sun.shadow.mapSize.set(sm,sm);Object.assign(sun.shadow.camera,{left:-30,right:30,top:26,bottom:-26,near:5,far:140});sun.shadow.bias=-.0004;sun.shadow.normalBias=.035;sun.shadow.autoUpdate=false;scene.add(sun,sun.target);sun.target.position.set(1,0,0);
+const sun=new THREE.DirectionalLight(0xffffff,1);sun.castShadow=Q!=='low';const sm=Q==='high'?4096:Q==='mid'?3072:2048;sun.shadow.mapSize.set(sm,sm);Object.assign(sun.shadow.camera,{left:-30,right:30,top:26,bottom:-26,near:5,far:140});sun.shadow.bias=-.0004;sun.shadow.normalBias=.035;sun.shadow.autoUpdate=false;scene.add(sun,sun.target);sun.target.position.set(1,0,0);
 const hero=new THREE.PointLight(0xffffff,1,0,0);hero.castShadow=Q!=='low';hero.shadow.mapSize.set(Q==='high'?1024:512,Q==='high'?1024:512);hero.shadow.camera.near=.06;hero.shadow.camera.far=17;hero.shadow.bias=-.004;hero.shadow.normalBias=.02;hero.shadow.radius=3;hero.shadow.autoUpdate=false;scene.add(hero);
 const torch=new THREE.SpotLight(0xfff0d8,0,24,.46,.55,1.1);torch.castShadow=Q!=='low';torch.shadow.mapSize.set(1024,1024);torch.shadow.camera.near=.2;torch.shadow.bias=-.002;torch.shadow.normalBias=.02;torch.shadow.autoUpdate=false;cam.add(torch,torch.target);torch.position.set(.18,-.2,.05);torch.target.position.set(0,-.04,-4);let torchOn=false;
 
@@ -1390,7 +1423,7 @@ const interiors=[...new Set(Object.values(zones).map(z=>z.g))];const smalls=[];r
 const BSM=[];/* 名前で物を取り出す。まとめて描いている物なら、その分だけ元に戻してから渡す */
 const byN=n=>{const o=root.getObjectByName(n);return window.__batch?unbatch(o):o};
 function cull(p,all){const cur=zone?zones[zone].g:null;for(const g of interiors){if(all){g.visible=true;continue}if(cur)g.visible=g===cur;else{const x=g===zones.Lobby.g?clamp(p.x,FHX,0):clamp(p.x,g.parent.position.x,g.parent.position.x+ROOMW);g.visible=Math.hypot(p.x-x,p.z-clamp(p.z,-8,0))<26}}
- const v=new THREE.Vector3();for(const o of smalls){o.getWorldPosition(v);o.visible=!o.userData.hide&&(all||v.distanceTo(p)<(Q==='low'?8:15))}for(const b of BSM)b.visible=!!all||b.userData.c.distanceTo(p)<(Q==='low'?8:15)+b.userData.r}
+ const v=new THREE.Vector3();for(const o of smalls){o.getWorldPosition(v);o.visible=!o.userData.hide&&(all||v.distanceTo(p)<(Q==='low'?7:15))}for(const b of BSM)b.visible=!!all||b.userData.c.distanceTo(p)<(Q==='low'?7:15)+b.userData.r}
 
 /* ---------- 監視カメラ ---------- */
 const cctv={rt:new THREE.WebGLRenderTarget(320,236),i:0,t:0,cams:[[[-13.55,2.24,2.05],[-5,.2,8]],[[17.6,2.25,1.7],[4,.9,1.0]],[[.5,2.72,-8.72],[-9,0,-10.4]],[[-7.3,2.5,-.5],[-11.5,.8,-3.4]]].map(([p,t])=>{const c=new THREE.PerspectiveCamera(70,320/236,.1,120);c.position.set(...p);c.lookAt(...t);return c})};window.__cctv.mat.map=cctv.rt.texture;window.__cctv.mat.color.setRGB(1.7,2.1,1.85);window.__cctvNext=()=>{cctv.i=(cctv.i+1)%cctv.cams.length;cctv.t=0};
@@ -2761,7 +2794,7 @@ function draw(dt){pcTick();if(shadowDirty){shadowNear=shadowSun=true;shadowDirty
  const b=renderer.getDrawingBufferSize(new THREE.Vector2());const mw=Q==='low'?b.x>>1:b.x,mh=Q==='low'?b.y>>1:b.y;if(mask.width!==mw||mask.height!==mh){mask.setSize(mw,mh);fsq.material.uniforms.px.value.set((Q==='low'?1.3:2.2)/mw,(Q==='low'?1.3:2.2)/mh);ptM.uniforms.h.value=b.y}
  cam.layers.set(0);composer?composer.render():renderer.render(scene,cam);if(started)passes()}
 setHour(18.75);document.body.dataset.mode='title';
-let last=performance.now();function loop(n){if(window.__stop)return;requestAnimationFrame(loop);const raw=(n-last)/1000;last=n;const dt=Math.min(.05,Math.max(.001,raw));step(dt);draw(dt);acc_+=raw;if(++cnt_===90){const f=90/acc_;if(f<34&&pr>.85){pr=Math.max(.85,pr*.93);size()}else if(f>57&&pr<Math.min(devicePixelRatio||1,Q==='high'?1.75:Q==='mid'?1.25:1)){pr*=1.06;size()}acc_=cnt_=0}}let acc_=0,cnt_=0;
+let last=performance.now();let slow_=0;function loop(n){if(window.__stop)return;requestAnimationFrame(loop);const raw=(n-last)/1000;last=n;const dt=Math.min(.05,Math.max(.001,raw));step(dt);draw(dt);acc_+=raw;const lw=Q==='low',nf=lw?45:90;if(++cnt_>=nf){const f=nf/acc_;if(f<(lw?42:34)&&pr>(lw?.5:.85)){pr=Math.max(lw?.5:.85,pr*(lw?.86:.93));size()}else if(!lw&&f<26&&mode==='play'&&++slow_===3)toast('動きが重いようです。ポーズ（Esc）の画質を「軽い」にして開き直すと、なめらかになります');else if(f>57&&pr<Math.min(devicePixelRatio||1,Q==='high'?1.75:Q==='mid'?1.25:1)){pr*=1.06;size()}acc_=cnt_=0}}let acc_=0,cnt_=0;
 /* ホストのタブが裏に回っても世界を止めない。裏では普通のタイマーが1秒に1回まで遅くなるので、別スレッドの時計を使う */
 {let lt=performance.now();const beat=()=>{const n=performance.now(),d=Math.min(1.2,(n-lt)/1000);lt=n;if(!started||!document.hidden||NET.role==='solo')return;for(let q=d;q>0;q-=.05){const e=Math.min(.05,q);T+=e;if(isHost())simTick(e)}NET.t=0;NET.tick(d)};let ok=false;try{const w=new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),60)'],{type:'text/javascript'})));w.onmessage=()=>{ok=true;beat()}}catch(e){}setInterval(()=>{if(!ok)beat()},250)}
 window.__test={get unbatch(){return unbatch},get BATCH(){return BATCH},zones,root,THREE,leftIn,saveGame,loadGame,applySave,human,guestLook,staffLook,animHuman,faceTick,animGhost,scene,MP,checkRoom,roomTodo,doneQ,hurtMe,ghostModel,MENU,hsec,SHOTS,ff(s){for(let i=0;i<s/.05;i++){T+=.05;simTick(.05)}},S,ME,pl,keys,step,draw,begin,perform,dropHere,taskList,findTarget,promptOf,doAct,spawnGhost,actors,IA,IT,colliders,DOORS,findPath,nFree,NET,renderer,cam,PLAN,buy,newGuest,request,addBot,standOf,makeDirty,GV,XV,vm,VM,setMouse:v=>mDown=v,setE:v=>eDown=v,torch:()=>toggleTorch(),simTick,areaOf,get tgt(){return[tgtK,tgtP]},get zone(){return zone},RXL,scare,openShop};
@@ -2926,6 +2959,8 @@ function layerRank(){const R={M_asphalt:0,M_plaster:1,M_concrete:1,M_stone:1,M_b
  for(const k in M)set(M[k]);scene.traverse(o=>{if(o.material)[].concat(o.material).forEach(set)})}
 layerRank();
 /* 奥行きを書かない薄い板(窓ガラス・隅の陰)は、まとめても見た目が変わらない */
+/* 「軽い」では、模様の無い素材はつやの差を描かないので、同じ1つの素材にまとめて描く回数を減らす */
+const CELL_=Q==='low'?70:24,plain_=new Set(Q==='low'?['satin','gloss','metal','leather_'].map(k=>M[k]).filter(Boolean):[]),same_=m=>plain_.has(m)?M.matte:m;
 const flat_=q=>/^(M_glass|FX_AO)$/.test(q.name)&&!q.depthWrite;
 /* 描いている最中だけ、まとめ終えた元の物を子の一覧から外して見せる。何千個もの物を毎コマたどらずに済む */
 let _ren=0;const slim=p=>{if(!p||p.userData.slim)return;p.userData.slim=1;let all=p.children,few=null;Object.defineProperty(p,'children',{configurable:true,enumerable:true,get:()=>_ren?few||(few=all.filter(o=>o.updateMatrixWorld!==BNO)):all,set:v=>{all=v;few=null}});p.userData.slimR=()=>{few=null}};const fat=o=>{for(let p=o;p;p=p.parent)p.userData.slimR?.()};
@@ -2941,13 +2976,13 @@ function batchInit(){
   let c=null,small=false;for(let o=m;o&&o!==root;o=o.parent){if(!o.visible&&!cont.has(o)||o.userData.hide)return;if(o.userData.small)small=true;if(cont.has(o)&&!c)c=o;}
   if(!c)c=m.parent===root?null:(()=>{let o=m;while(o.parent!==root)o=o.parent;return o})();if(!c||c===m)return;
   const ms=[].concat(m.material),gr=ms.length>1||g.groups.length?g.groups:[{start:0,count:(g.index||at.position).count,materialIndex:0}];if(ms.some(q=>q.transparent&&!flat_(q)||q.isShaderMaterial||!q.visible||(q.vertexColors&&!at.color)))return;
-  /* 屋外は24mごとに分けて、後ろ側を描かないようにする */const w=m.matrixWorld.elements,cell=cont.has(c)?'':Math.floor(w[12]/24)+'/'+Math.floor(w[14]/24);const sub=typeof SUBOF==='function'?SUBOF(m,c):'';const key0=[c.uuid,cell,m.receiveShadow?1:0,small?1:0,sub].join();for(const r of gr){const mt=ms[r.materialIndex||0]||ms[0],k=key0+mt.uuid;let a=G_.get(k);if(!a)G_.set(k,a={c,mt,small,sub,rs:m.receiveShadow,L:[],n:0,ms:new Set()});a.L.push([m,r]);a.n+=r.count;a.ms.add(m);if(m.castShadow){const sd=mt.shadowSide??mt.side,ck=[c.uuid,cell,sd].join();let q=CS.get(ck);if(!q)CS.set(ck,q={c,sd,L:[],n:0});q.L.push([m,r]);q.n+=r.count}}});
+  /* 屋外は24mごとに分けて、後ろ側を描かないようにする */const w=m.matrixWorld.elements,cell=cont.has(c)?'':Math.floor(w[12]/CELL_)+'/'+Math.floor(w[14]/CELL_);const sub=typeof SUBOF==='function'?SUBOF(m,c):'';const key0=[c.uuid,cell,m.receiveShadow?1:0,small?1:0,sub].join();for(const r of gr){const mt=same_(ms[r.materialIndex||0]||ms[0]),k=key0+mt.uuid;let a=G_.get(k);if(!a)G_.set(k,a={c,mt,small,sub,rs:m.receiveShadow,L:[],n:0,ms:new Set()});a.L.push([m,r]);a.n+=r.count;a.ms.add(m);if(m.castShadow&&Q!=='low'){const sd=mt.shadowSide??mt.side,ck=[c.uuid,cell,sd].join();let q=CS.get(ck);if(!q)CS.set(ck,q={c,sd,L:[],n:0});q.L.push([m,r]);q.n+=r.count}}});
  const v=new THREE.Vector3(),nm=new THREE.Matrix3(),M4=new THREE.Matrix4(),inv=new THREE.Matrix4();
  for(const a of G_.values()){inv.copy(a.c.matrixWorld).invert();const P=new Float32Array(a.n*3),Nn=new Float32Array(a.n*3),Uv=new Float32Array(a.n*2),C=a.mt.vertexColors?new Float32Array(a.n*3):null;let j=0;
   const mesh=new THREE.Mesh(new THREE.BufferGeometry(),a.mt);
   for(const [m,r] of a.L){const g=m.geometry,at=g.attributes,ix=g.index;M4.multiplyMatrices(inv,m.matrixWorld);nm.getNormalMatrix(M4);const flip=M4.determinant()<0;(m.userData.bt??=[]).push({mesh,s:j,n:r.count});
    for(let q=0;q<r.count;q++){let t=r.start+q;if(flip&&q%3)t+=q%3===1?1:-1;const i=ix?ix.getX(t):t;v.fromBufferAttribute(at.position,i).applyMatrix4(M4);P[j*3]=v.x;P[j*3+1]=v.y;P[j*3+2]=v.z;v.fromBufferAttribute(at.normal,i).applyMatrix3(nm).normalize();Nn[j*3]=v.x;Nn[j*3+1]=v.y;Nn[j*3+2]=v.z;Uv[j*2]=at.uv.getX(i);Uv[j*2+1]=at.uv.getY(i);if(C){C[j*3]=at.color.getX(i);C[j*3+1]=at.color.getY(i);C[j*3+2]=at.color.getZ(i)}j++}}
-  const B_=(x,s)=>new THREE.BufferAttribute(x,s);mesh.geometry.setAttribute('position',B_(P,3));mesh.geometry.setAttribute('normal',B_(Nn,3));mesh.geometry.setAttribute('uv',B_(Uv,2));if(C)mesh.geometry.setAttribute('color',B_(C,3));mesh.geometry.computeBoundingSphere();
+  const B_=(x,s,t)=>{if(Q!=='low'||!t)return new THREE.BufferAttribute(x,s);const T_=t>0?Int16Array:Uint16Array,k=t>0?32767:65535,q=new T_(x.length);for(let i=0;i<x.length;i++)q[i]=Math.max(-k,Math.min(k,Math.round(x[i]*k)));return new THREE.BufferAttribute(q,s,true)};mesh.geometry.setAttribute('position',B_(P,3));mesh.geometry.setAttribute('normal',B_(Nn,3,1));mesh.geometry.setAttribute('uv',B_(Uv,2));if(C)mesh.geometry.setAttribute('color',B_(C,3,-1));mesh.geometry.computeBoundingSphere();
   mesh.name='Batch';mesh.receiveShadow=a.rs;mesh.userData.batch=1;mesh.userData.sub=a.sub;mesh.raycast=()=>{};mesh.matrixAutoUpdate=false;a.c.add(mesh);mesh.updateMatrixWorld(true);BATCH.push(mesh);if(a.small){mesh.userData.r=mesh.geometry.boundingSphere.radius;mesh.userData.c=mesh.geometry.boundingSphere.center.clone().applyMatrix4(a.c.matrixWorld);BSM.push(mesh)}n+=a.L.length}
  /* 影は、置き場所ごとに1つの形だけで落とす。影を描き直すフレーム以外は休ませる */
  for(const a of CS.values()){inv.copy(a.c.matrixWorld).invert();const P=new Float32Array(a.n*3);let j=0;const mesh=new THREE.Mesh(new THREE.BufferGeometry(),new THREE.MeshBasicMaterial({name:'FX_Caster',colorWrite:false,depthWrite:false,side:a.sd}));
