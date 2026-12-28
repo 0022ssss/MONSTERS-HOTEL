@@ -7,7 +7,7 @@
    渡り廊下 x 26..37 → スパ別館 x 37..54 → 露天風呂
    ============================================================ */
 const g_env=G('Environment'),g_bld=G('Building'),g_f0=G('Basement'),g_f1=G('Floor_01'),g_f2=G('Floor_02'),g_f3=G('Floor_03'),g_f4=G('Floor_04'),g_spa=G('Spa_Annex'),g_lodge=G('Ski_Lodge'),g_st=G('Stairs'),g_roof=G('Roof'),g_fur=G('Furniture'),g_itm=G('InteractableItems'),g_nav=G('Navigation');
-F0.g=FB.g=g_f0;F1.g=FX.g=g_f1;F2.g=g_f2;F3.g=g_f3;F4.g=g_f4;FS.g=FP.g=FW.g=g_spa;FL_.g=g_lodge;
+F0.g=FBB.g=g_f0;F1.g=FX.g=g_f1;F2.g=g_f2;F3.g=g_f3;F4.g=g_f4;FS.g=FP.g=FW.g=g_spa;FL_.g=g_lodge;
 g_bld.add(g_f0,g_f1,g_f2,g_f3,g_f4,g_spa,g_lodge,g_st,g_roof);root.add(g_env,g_bld,g_fur,g_itm,g_nav);
 const DW=0x4a2c1b,TR=0x4e2f1d,REDW=0x6a3c22,OAK=0x8f6038,HONEY=0xb07f4a,BRASS=0xc49f58,IVORY=0xefe4cc,STONE=0xa39d92,BORD=0x6e1f26,PINE=0x28483a,CREAM=0xe9dcc0,TEAL=0x3c4f48,SNOWC=0xe9eef5;
 const zones={};let Z=null;
@@ -67,7 +67,7 @@ function roomIn(b,F,fin,[x0,x1,z0,z1],{skip='',floor,ceil=IVORY,ceilM='plaster'}
  if(S){if(!skip.includes('n'))face(b,'x',X0,X1,Z0,F.fy,F.ce,opsOn(F,'x',z0,x0,x1),S,1);if(!skip.includes('s'))face(b,'x',X0,X1,Z1,F.fy,F.ce,opsOn(F,'x',z1,x0,x1),S,-1);if(!skip.includes('w'))face(b,'z',Z0,Z1,X0,F.fy,F.ce,opsOn(F,'z',x0,z0,z1),S,1);if(!skip.includes('e'))face(b,'z',Z0,Z1,X1,F.fy,F.ce,opsOn(F,'z',x1,z0,z1),S,-1)}
  if(floor)fq(b,floor[0],floor[1],x0,x1,z0,z1,F.fy);if(ceil!==null)cq(b,ceil,X0,X1,Z0,Z1,ceilM,F.ce);return[X0,X1,Z0,Z1]}
 /* ---------- 区画の定義 [x0,x1,z0,z1] ---------- */
-const NZ=-17.9,EX=25.9,SZ=-8.7;/* 外周の壁芯:北 / 東西 / 棟の南 */
+const NZ=-17.9,EX=25.9,SZW=-8.7;/* 外周の壁芯:北 / 東西 / 棟の南 */
 zone_('Lobby','グランドロビー',[-9,9,-18,0],F1,{top:11.5});
 zone_('Baggage','荷物預かり室',[-12.2,-9,-5.8,-2.6],F1);zone_('Bell','ベルデスク',[9,12.2,-5.8,-2.6],F1);
 zone_('Corr1W','従業員通路',[-26,-9,-10.8,-8.6],F1);zone_('Corr1E','東廊下',[9,26,-10.8,-8.6],F1);
@@ -81,7 +81,7 @@ zone_('LiftG','エレベーター',[9,12.2,-8.6,-5.8],F1);zones.LiftG.box=[[9,-.
 for(const [F,n] of[[F2,2],[F3,3]]){zone_('Corr'+n+'W',n+'階 西廊下',[-26,-9,-10.8,-8.6],F);zone_('Corr'+n+'E',n+'階 東廊下',[9,26,-10.8,-8.6],F);zone_('Linen'+n,n+'階 リネン庫',[-18.2,-15.4,-8.6,-4],F);zone_('Clean'+n,n+'階 清掃用具室',[-21,-18.2,-8.6,-4],F)}
 zone_('Lounge4','展望ラウンジ',[-9,9,-18,-6.4],F4);zone_('Hall4E','4階 ホール',[9,15.4,-10.8,-8.6],F4);zone_('Hall4W','4階 配膳室',[-15.4,-9,-10.8,-8.6],F4);zone_('Clock','時計塔 点検通路',[-2.6,2.6,-6.4,-1.4],F4,{top:21});
 /* 地下 */
-zone_('CorrB','地下通路',[-26,9,-10.8,-8.6],F0);zone_('Boiler','ボイラー室',[-9,9,-18,-10.8],FB);zone_('LaundryB','大型洗濯室',[-17.5,-9,-18,-10.8],F0);zone_('Storage','地下倉庫',[-26,-17.5,-18,-10.8],F0);zone_('Equip','設備管理室',[-9,-1,-8.6,-2.6],F0);zone_('Gen','発電機室',[-1,9,-8.6,-2.6],F0);
+zone_('CorrB','地下通路',[-26,9,-10.8,-8.6],F0);zone_('Boiler','ボイラー室',[-9,9,-18,-10.8],FBB);zone_('LaundryB','大型洗濯室',[-17.5,-9,-18,-10.8],F0);zone_('Storage','地下倉庫',[-26,-17.5,-18,-10.8],F0);zone_('Equip','設備管理室',[-9,-1,-8.6,-2.6],F0);zone_('Gen','発電機室',[-1,9,-8.6,-2.6],F0);
 /* スパ・渡り廊下・ロッジ */
 zone_('Passage','ガラスの渡り廊下',[26,37,-10.9,-8.5],FW);
 zone_('SpaHall','スパ 受付',[37,45,-12,-4.5],FS);zone_('Change','更衣室',[45,54,-12,-7.8],FS);zone_('Massage','マッサージルーム',[45,51,-7.8,-4.5],FS);zone_('PoolHall','温水プール',[37,50,-21.5,-12],FP);zone_('Sauna','サウナ',[50,54,-15.2,-12],FS);zone_('ColdBath','水風呂',[50,54,-18.6,-15.2],FS);
@@ -98,18 +98,18 @@ function registerWalls(){
   /* 塔とロビーの境、廊下の両側 */for(const s of[-1,1]){W_(F,'z',-18,-10.8,s*9,.2);W_(F,'z',-10.8,-8.6,s*9,.2);W_(F,'z',-8.6,-2.6,s*9,.2);W_(F,'z',-8.6,-2.6,s*12.2);W_(F,'z',-8.6,-2.6,s*15.3,.2,F===F1?0:s)}
   W_(F,'x',-26,-9,-10.8);W_(F,'x',9,26,-10.8);W_(F,'x',-15.4,-9,-8.6);W_(F,'x',9,15.4,-8.6);W_(F,'x',-21,-15.4,-8.6)}
  /* 1階の張り出しと間仕切り */
- W_(F1,'x',-26,-15.4,-4.1,.2,1);W_(F1,'z',-8.6,-4,-EX,.2,-1);W_(F1,'x',-26,-21,-8.6);W_(F1,'z',-8.6,-4,-21);W_(F1,'x',15.4,20,-8.6);W_(F1,'x',15.4,20,-4.1,.2,1);W_(F1,'z',-8.6,-4,19.9,.2,1);W_(F1,'x',20,26,SZ,.2,1);
+ W_(F1,'x',-26,-15.4,-4.1,.2,1);W_(F1,'z',-8.6,-4,-EX,.2,-1);W_(F1,'x',-26,-21,-8.6);W_(F1,'z',-8.6,-4,-21);W_(F1,'x',15.4,20,-8.6);W_(F1,'x',15.4,20,-4.1,.2,1);W_(F1,'z',-8.6,-4,19.9,.2,1);W_(F1,'x',20,26,SZW,.2,1);
  W_(F1,'z',-18,-10.8,-19);/* レストランと厨房の北側の増築 */W_(FX,'x',-26,-8.9,-25,.2,-1);W_(FX,'z',-25,-18,-EX,.2,-1);W_(FX,'z',-25,-18,-9,.2,1);W_(FX,'z',-25,-18,-19);for(const x of[13.4,18,21.2])W_(F1,'z',-18,-10.8,x);
  W_(F1,'x',-12.2,-9,-5.8);W_(F1,'x',9,12.2,-5.8);
  /* 2・3階 */
- for(const F of[F2,F3]){W_(F,'x',-26,-21,SZ,.2,1);W_(F,'x',15.4,26,SZ,.2,1);W_(F,'x',-21,-15.4,-4.1,.2,1);W_(F,'z',-8.6,-4,-20.9,.2,-1);W_(F,'z',-8.6,-4,-18.2)}
+ for(const F of[F2,F3]){W_(F,'x',-26,-21,SZW,.2,1);W_(F,'x',15.4,26,SZW,.2,1);W_(F,'x',-21,-15.4,-4.1,.2,1);W_(F,'z',-8.6,-4,-20.9,.2,-1);W_(F,'z',-8.6,-4,-18.2)}
  /* 4階 */
  W_(F4,'x',-9,9,NZ,.2,-1);for(const s of[-1,1]){W_(F4,'z',-18,-10.8,s*8.9,.2,s);W_(F4,'z',-10.8,-8.6,s*8.9,.2);W_(F4,'z',-8.6,-6.4,s*8.9,.2);W_(F4,'z',-6.4,-2.6,s*9.1,.2,-s);W_(F4,'z',-10.8,-2.6,s*15.3,.2,s);W_(F4,'z',-8.6,-2.6,s*12.2)}
  W_(F4,'x',-15.4,-9,-10.7,.2,-1);W_(F4,'x',9,15.4,-10.7,.2,-1);W_(F4,'x',-15.4,-9,-8.6);W_(F4,'x',9,15.4,-8.6);W_(F4,'x',-15.4,-9,-2.7,.2,1);W_(F4,'x',9,15.4,-2.7,.2,1);
  W_(F4,'x',-9,-2.6,-6.5,.2,1);W_(F4,'x',-2.6,2.6,-6.5,.2);W_(F4,'x',2.6,9,-6.5,.2,1);for(const s of[-1,1])W_(F4,'z',-6.4,-1.4,s*2.5,.2,s);W_(F4,'x',-2.6,2.6,-1.5,.2,1);
  /* 地下 */
- W_(F0,'x',-26,-9,NZ,.2);W_(FB,'x',-9,9,NZ,.2);W_(F0,'z',-18,-8.6,-EX,.2);W_(F0,'x',-26,-15.4,-8.6,.2);W_(F0,'x',-15.4,-9,-8.6);W_(F0,'x',-9,9,-8.6);W_(F0,'x',-26,-9,-10.8);W_(FB,'x',-9,9,-10.8,.2);W_(F0,'z',-10.8,-8.6,8.9,.2);
- W_(F0,'z',-18,-10.8,-17.5);W_(FB,'z',-18,-10.8,-9,.2);W_(FB,'z',-18,-10.8,8.9,.2);W_(F0,'z',-8.6,-2.6,-15.3,.2);W_(F0,'z',-8.6,-2.6,-12.2);W_(F0,'z',-8.6,-2.6,-9,.2);W_(F0,'x',-15.4,9,-2.7,.2);W_(F0,'z',-8.6,-2.6,-1);W_(F0,'z',-8.6,-2.6,8.9,.2);
+ W_(F0,'x',-26,-9,NZ,.2);W_(FBB,'x',-9,9,NZ,.2);W_(F0,'z',-18,-8.6,-EX,.2);W_(F0,'x',-26,-15.4,-8.6,.2);W_(F0,'x',-15.4,-9,-8.6);W_(F0,'x',-9,9,-8.6);W_(F0,'x',-26,-9,-10.8);W_(FBB,'x',-9,9,-10.8,.2);W_(F0,'z',-10.8,-8.6,8.9,.2);
+ W_(F0,'z',-18,-10.8,-17.5);W_(FBB,'z',-18,-10.8,-9,.2);W_(FBB,'z',-18,-10.8,8.9,.2);W_(F0,'z',-8.6,-2.6,-15.3,.2);W_(F0,'z',-8.6,-2.6,-12.2);W_(F0,'z',-8.6,-2.6,-9,.2);W_(F0,'x',-15.4,9,-2.7,.2);W_(F0,'z',-8.6,-2.6,-1);W_(F0,'z',-8.6,-2.6,8.9,.2);
  /* スパ別館 */
  W_(FP,'x',37,50,-21.4,.2,-1);W_(FP,'z',-21.5,-12,37.1,.2,-1);W_(FP,'z',-21.5,-18.6,49.9,.2,1);W_(FP,'z',-18.6,-12,49.9,.2);W_(FP,'x',37,50,-12,.2);
  W_(FS,'z',-12,-4.5,37.1,.2,-1);W_(FS,'x',37,45,-12,.2);W_(FS,'x',45,54,-12,.2);W_(FS,'x',37,51,-4.6,.2,1);W_(FS,'z',-12,-4.5,45);W_(FS,'x',45,54,-7.8);W_(FS,'z',-7.8,-4.5,50.9,.2,1);W_(FS,'x',51,54,-7.7,.2,1);W_(FS,'z',-12,-7.7,53.9,.2,1);
@@ -132,14 +132,14 @@ function registerOpenings(){const G_=PINE,win=(F,ax,c,a,w,h,s,z,id,o={})=>O_(F,a
  door(F1,'x',-8.6,-23.4,'Delivery_Inner','Delivery',PI,{w:1.15,sign:['搬入口'],steel:1});O_(F1,'x',-4.1,-23.5,2.4,2.4,0,{k:'shutter',z:'Delivery',id:'Delivery_Shutter'});
  for(const [x,id,z,l,c] of[[11.6,'Security_Door','Security','防災センター',0x4a5a52],[15.6,'Staff_Door','Staff','スタッフ休憩室',PINE],[19.6,'Locker_Door','Locker','従業員更衣室',PINE]])door(F1,'x',-10.8,x,id,z,0,{sign:[l],dc:c,...(z==='Security'?{steel:1,glassH:.5}:{})});
  O_(F1,'x',-10.8,23.6,2.0,2.5,0,{k:'gap'});O_(F1,'x',NZ,23.6,2.0,2.4,0,{k:'pair',z:'SkiExit',id:'SkiExit_Doors',label:'ゲレンデへの扉'});win(F1,'x',NZ,11.2,1.8,1.1,1.1,'Security','Security_Window');win(F1,'x',NZ,15.7,2.0,1.4,.85,'Staff','Staff_Window',{cur:0x8a3a2a});win(F1,'x',NZ,19.6,1.0,.7,1.6,'Locker','Locker_Window',{frost:1});
- door(F1,'x',-8.6,17.2,'WC_Door','WC',PI,{sign:['お手洗い','#28483a','#f3dfae'],dc:PINE});win(F1,'x',-4.1,17.8,1.4,.7,1.7,'WC','WC_Window',{frost:1});for(const x of[21.6,24.2])win(F1,'x',SZ,x,1.7,1.6,.75,'Corr1E','Corr1E_Window_'+Math.round(x),{cur:BORD});
+ door(F1,'x',-8.6,17.2,'WC_Door','WC',PI,{sign:['お手洗い','#28483a','#f3dfae'],dc:PINE});win(F1,'x',-4.1,17.8,1.4,.7,1.7,'WC','WC_Window',{frost:1});for(const x of[21.6,24.2])win(F1,'x',SZW,x,1.7,1.6,.75,'Corr1E','Corr1E_Window_'+Math.round(x),{cur:BORD});
  O_(F1,'z',EX,-9.7,1.8,2.5,0,{k:'pairz',z:'Passage',id:'Passage_Door_W',label:'渡り廊下の扉'});
  for(const s of[-1,1])win(F1,'x',-2.7,s*10.6,1.6,1.3,.95,s<0?'Baggage':'Bell',(s<0?'Baggage':'Bell')+'_Window',{});
  /* ---- 階段塔と昇降機 ---- */
  for(const F of[F0,F1,F2,F3,F4]){O_(F,'x',-8.6,-13.8,2.1,2.4,0,{k:'gap'});O_(F,'x',-8.6,LSX,1.3,2.2,0,{k:'lift'});if(F!==F0){O_(F,'x',-8.6,13.8,2.1,2.4,0,{k:'gap'});O_(F,'x',-8.6,LGX,1.2,2.2,0,{k:'lift'});for(const s of[-1,1])win(F,'x',-2.7,s*13.8,1.2,1.7,1.0,s<0?'StairS':'StairG',`Stair_Window_${F.n}_${s<0?'W':'E'}`,{fixed:1,F_:F})}}
  /* ---- 2・3階 ---- */
  for(const F of[F2,F3]){const n=F.n;for(const s of[-1,1])O_(F,'z',s*9,-9.7,1.96,2.6,0,{k:'gap'});
-  for(const x of[-24.6,-22.4])win(F,'x',SZ,x,1.5,1.7,.7,`Corr${n}W`,`Corr${n}W_Window_${Math.round(-x)}`,{cur:n===2?BORD:PINE});for(const x of[17.2,20.4,23.6])win(F,'x',SZ,x,1.7,1.7,.7,`Corr${n}E`,`Corr${n}E_Window_${Math.round(x)}`,{cur:n===2?BORD:PINE});
+  for(const x of[-24.6,-22.4])win(F,'x',SZW,x,1.5,1.7,.7,`Corr${n}W`,`Corr${n}W_Window_${Math.round(-x)}`,{cur:n===2?BORD:PINE});for(const x of[17.2,20.4,23.6])win(F,'x',SZW,x,1.7,1.7,.7,`Corr${n}E`,`Corr${n}E_Window_${Math.round(x)}`,{cur:n===2?BORD:PINE});
   door(F,'x',-8.6,-16.8,`Linen${n}_Door`,'Linen'+n,PI,{sign:['リネン庫'],dc:0x5a6a5c});door(F,'x',-8.6,-19.6,`Clean${n}_Door`,'Clean'+n,PI,{sign:['清掃用具室'],dc:0x5a6a5c});win(F,'x',-4.1,-16.8,1.3,1.1,1.0,'Linen'+n,`Linen${n}_Window`);win(F,'x',-4.1,-19.6,1.1,.8,1.4,'Clean'+n,`Clean${n}_Window`,{frost:1});
   for(const x of n===2?[-6.4,6.4]:[-6.4,-2.4,2.4,6.4])win(F,'x',-.1,x,1.9,2.0,.55,'Lobby',`Gallery${n}_Window_${x<-4?1:x<0?2:x<4?3:4}`,{cur:n===2?BORD:PINE,F_:F})}
  for(const r of ROOMS_){O_(r.F,'x',NZ,roomBalX(r),2.7,2.45,0,{k:'balc'});O_(r.F,'x',NZ,roomWinX(r),r.F===F3?1.2:1.9,1.6,.8,{k:'room',r});if(r.F===F3)O_(r.F,'x',NZ,rX(r,1.55),1.8,1.35,.95,{k:'room',r,bath:1});O_(r.F,'x',-10.8,roomDoorX(r),1.16,2.15,0,{k:'rdoor'});if(r.no%100===1||r.no%100===4)O_(r.F,'z',r.x<0?-EX:EX,r.F===F3?-16.75:-16.95,r.F===F3?1.9:1.2,r.F===F3?1.7:1.5,r.F===F3?.75:.85,{k:'rside'})}
@@ -148,7 +148,7 @@ function registerOpenings(){const G_=PINE,win=(F,ax,c,a,w,h,s,z,id,o={})=>O_(F,a
  win(F4,'x',-10.7,13.8,1.5,1.2,1.45,'Hall4E','Hall4E_Window',{cur:PINE});win(F4,'x',-10.7,-12,1.5,1.1,1.5,'Hall4W','Hall4W_Window');door(F4,'x',-6.5,-1.5,'Clock_Door','Clock',PI,{w:.86,sign:['時計塔 点検口','#d9b23c','#1d1a14'],dc:0x5a4632});
  /* ---- 地下 ---- */
  for(const [ax,c,a,id,z,ry,l,o] of[['x',-10.8,-13.2,'LaundryB_Door','LaundryB',0,'大型洗濯室',{w:1.2}],['x',-10.8,-21.7,'Storage_Door','Storage',0,'地下倉庫',{w:1.2}],['x',-8.6,-5,'Equip_Door','Equip',PI,'設備管理室',{glassH:.5}],['x',-8.6,3,'Gen_Door','Gen',PI,'発電機室',{}]])door(F0,ax,c,a,id,z,ry,{sign:['⚠ '.repeat(id==='Gen_Door'?1:0)+l,...(id==='Gen_Door'?['#d9b23c','#1d1a14']:[])],steel:1,...o});
- {const o=O_(F0,'x',-10.8,0,1.3,2.2,0,{k:'door',id:'Boiler_Door',z:'Boiler',ry:0,sign:['⚠ ボイラー室','#d9b23c','#1d1a14'],steel:1});OL.push({...o,F:FB,k:'hole'})}
+ {const o=O_(F0,'x',-10.8,0,1.3,2.2,0,{k:'door',id:'Boiler_Door',z:'Boiler',ry:0,sign:['⚠ ボイラー室','#d9b23c','#1d1a14'],steel:1});OL.push({...o,F:FBB,k:'hole'})}
  /* ---- スパ ---- */
  O_(FS,'z',37.1,-9.7,1.8,2.4,0,{k:'pairz',z:'SpaHall',id:'Passage_Door_E',label:'スパの扉'});O_(FS,'x',-12,42.5,2.0,2.35,0,{k:'gap'});{const o=OL.at(-1);OL.push({...o,F:FP,k:'hole'})}door(FS,'z',45,-10,'Change_Door','Change',PI/2,{sign:['更衣室','#28483a','#f3dfae'],dc:0x6a4a2c});door(FS,'z',45,-6.2,'Massage_Door','Massage',PI/2,{sign:['MASSAGE','#5a3a24','#f3dfae'],dc:0x6a4a2c});
  door(FS,'x',-12,47.6,'Change_PoolDoor','Change',PI,{sign:['プール・温泉'],dc:0x6a4a2c,glassH:1.0});{const o=OL.at(-1);OL.push({...o,F:FP,k:'hole'})}

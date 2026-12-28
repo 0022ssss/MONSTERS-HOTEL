@@ -11,10 +11,10 @@ const rnd=()=>{_seed|=0;_seed=_seed+0x6D2B79F5|0;let t=Math.imul(_seed^_seed>>>1
 const rr=(a,b)=>a+(b-a)*rnd(), pick=a=>a[Math.floor(rnd()*a.length)];
 
 /* ---------- 階の高さ。FY/CEIL は「いま組み立てている階」の値(setF で切替) ---------- */
-const F0={n:0,id:'B1',fy:-3.44,ce:-.14,y0:-3.44,y1:0},FB={n:0,id:'BP',fy:-5.3,ce:-.14,y0:-5.3,y1:0},
+const F0={n:0,id:'B1',fy:-3.44,ce:-.14,y0:-3.44,y1:0},FBB={n:0,id:'BP',fy:-5.3,ce:-.14,y0:-5.3,y1:0},
  F1={n:1,id:'1F',fy:.3,ce:3.7,y0:0,y1:4.04},F2={n:2,id:'2F',fy:4.04,ce:7.4,y0:4.04,y1:7.78},F3={n:3,id:'3F',fy:7.78,ce:11.1,y0:7.78,y1:11.52},F4={n:4,id:'4F',fy:11.52,ce:14.9,y0:11.52,y1:15.1},
  /* スパ別館:プール棟は天井が高い。渡り廊下・ロッジ */FS={n:1,id:'SPA',fy:.3,ce:3.3,y0:0,y1:3.5},FP={n:1,id:'POOL',fy:.3,ce:5.3,y0:0,y1:5.5},FW={n:1,id:'PASS',fy:.3,ce:2.95,y0:0,y1:3.1},FL_={n:1,id:'LODGE',fy:.3,ce:3.7,y0:0,y1:3.9},
- FX={n:1,id:'1X',fy:.3,ce:3.55,y0:0,y1:3.7},FLOORS=[F0,F1,F2,F3,F4],FALL=[F0,FB,F1,FX,F2,F3,F4,FS,FP,FW,FL_];
+ FX={n:1,id:'1X',fy:.3,ce:3.55,y0:0,y1:3.7},FLOORS=[F0,F1,F2,F3,F4],FALL=[F0,FBB,F1,FX,F2,F3,F4,FS,FP,FW,FL_];
 let FY=F1.fy,CEIL=F1.ce,FL=F1;
 const setF=f=>{FL=f;FY=f.fy;CEIL=f.ce};
 /* 屋内とみなす箱(環境光を弱め、屋外灯を遮る) */

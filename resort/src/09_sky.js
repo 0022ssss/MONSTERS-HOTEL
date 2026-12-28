@@ -37,4 +37,4 @@ const mixHex=(o,a,b,t)=>o.copy(_ca.set(a)).lerp(_cb.set(b),t);
 /* ---------- 天候 ----------
    cloud=雲 snow=降雪量 wind=風 fog=霧の濃さの倍率 sun=日差しの残り aur=オーロラ */
 const WEATHER={sunny:{n:'晴れ',cloud:.05,snow:0,wind:.6,fog:1,sun:1,aur:0},cloudy:{n:'曇り',cloud:.85,snow:0,wind:1,fog:1.7,sun:.3,aur:0},light:{n:'小雪',cloud:.7,snow:.3,wind:.9,fog:2.4,sun:.4,aur:0},heavy:{n:'大雪',cloud:.95,snow:.8,wind:2.2,fog:5,sun:.2,aur:0},blizzard:{n:'吹雪',cloud:1,snow:1,wind:9,fog:14,sun:.12,aur:0},clear:{n:'快晴の夜空',cloud:0,snow:0,wind:.4,fog:.8,sun:1.15,aur:0,night:21.5},aurora:{n:'オーロラの夜',cloud:0,snow:0,wind:.3,fog:.75,sun:.9,aur:1,night:23}};
-const WS={key:'light',cloud:.7,snow:.3,wind:.9,fog:2.4,sun:.4,aur:0};
+const WXS={key:'light',cloud:.7,snow:.3,wind:.9,fog:2.4,sun:.4,aur:0};

@@ -1,10 +1,9 @@
 #!/bin/bash
-# RANK 4 ステージの単独プレビューを組み立てる(ランク1〜3のファイルには触れない)
+# RANK 4 MONSTERS RESORT を1枚のHTMLに組み立てる(ランク1〜3のファイルには触れない)
 cd "$(dirname "$0")"; mkdir -p dist; python3 - <<'P'
 import glob
-fs=sorted(glob.glob('src/*.js'))
-s=''.join(open(f).read()+'\n' for f in fs)
+s=''.join(open(f).read()+'\n' for f in sorted(glob.glob('src/*.js'),key=lambda f:f.split('/')[-1]))
 open('dist/index.html','w').write(open('index.tpl.html').read().replace('/*__SRC__*/',s))
 open('dist/_check.mjs','w').write("import * as THREE from 'three';\n"+s)
 P
-node --check dist/_check.mjs && ls -la dist/index.html | awk '{print $5}'
+node --check dist/_check.mjs && rm dist/_check.mjs && wc -c dist/index.html
