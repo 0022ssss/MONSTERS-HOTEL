@@ -1,10 +1,17 @@
 """src をまとめて dist/ に出力する。使い方: python3 build.py"""
-import glob, os, re
+import base64, glob, os, re
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 os.makedirs('dist', exist_ok=True)
 
+STAGE = {'motel': 1, 'inn': 2, 'hotel': 3, 'resort': 4}
+
+def book(game):
+    """どの建物でも使う「運用書」と「調理書」。手書き文字のフォントもここで埋め込む"""
+    font = base64.b64encode(open('shared/yomogi-subset.woff2', 'rb').read()).decode()
+    return open('shared/90_book.js', encoding='utf-8').read().replace('/*__YOMOGI__*/', font).replace('BOOK_STAGE', str(STAGE[game]))
+
 def page(game):
-    js = ''.join(open(f, encoding='utf-8').read() + '\n' for f in sorted(glob.glob(f'{game}/src/[0-9]*.js')))
+    js = ''.join(open(f, encoding='utf-8').read() + '\n' for f in sorted(glob.glob(f'{game}/src/[0-9]*.js'))) + book(game)
     return open(f'{game}/src/index.tpl.html', encoding='utf-8').read().replace('/*__DIR__*/', open('motel/src/director.js', encoding='utf-8').read()).replace('/*__SRC__*/', js)
 
 def write(name, text):
@@ -12,7 +19,7 @@ def write(name, text):
 
 write('index.html', page('motel'))
 # ランクアップしたときに、同じページの中で読み込むファイル(建物ごとに .html と .js)
-for game in ('inn', 'hotel'):
+for game in ('inn', 'hotel', 'resort'):
     text = page(game)
     write(f'{game}-standalone.html', text)
     m = re.search(r'<script type="module">\n(.*)</script></body></html>', text, re.S)
