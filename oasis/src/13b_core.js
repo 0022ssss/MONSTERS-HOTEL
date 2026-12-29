@@ -20,7 +20,7 @@ const gripOf=t=>/^key/.test(t)?'1':GI[t]?.[1]||'1',wtOf=t=>GI[t]?.[2]||0,two_=t=
 const SRC={},SRCT={},GTN={};
 for(const o of acts){const u=o.userData;if(u.act.grab!=='hold'||!u.item||u.act.use)continue;let n=o.name;while(SRC[n])n+='_';o.name=n;const l=u.item.label,kd=u.kind||'';let t=/^key/.test(kd)?kd:kd==='gem'?'gem':kd==='food'?'dish':/^Linen6F_Sheets/.test(n)?'ptowel':kd==='carkey'?'carkey':LT[l]||'x_'+l;if(!GI[t]&&!/^key/.test(t))GTN[t]=l;SRC[n]={o,n,t,l,par:o.parent,w:wpos(o),ry:new THREE.Euler().setFromQuaternion(o.getWorldQuaternion(new THREE.Quaternion()),'YXZ').y,sc:o.getWorldScale(new THREE.Vector3()).x,z:zoneOf(wpos(o)),f:u.foodId,m:u.item};(SRCT[t]??=[]).push(n)}
 /* 形だけを写し取る(まとめ描き用の印は持ち込まない) */
-function cloneO(o){const q=o.isMesh?new THREE.Mesh(o.geometry,o.material):new THREE.Group();q.position.copy(o.position);q.quaternion.copy(o.quaternion);q.scale.copy(o.scale);q.castShadow=false;q.receiveShadow=!!o.receiveShadow;for(const c of o.children)if(!c.isLight&&!c.userData.batch)q.add(cloneO(c));return q}
+function cloneO(o){const q=o.isMesh?new THREE.Mesh(o.geometry,o.material):new THREE.Group();q.position.copy(o.position);q.quaternion.copy(o.quaternion);q.scale.copy(o.scale);q.castShadow=false;q.receiveShadow=!!o.receiveShadow;for(const c of o.children)if(!c.isLight&&!c.userData.batch&&c.material!==HITM)q.add(cloneO(c));return q}
 const srcClone=(n,k=1)=>{const s=SRC[n];if(!s)return null;const g=new THREE.Group(),q=cloneO(s.o);q.position.set(0,0,0);q.quaternion.identity();q.scale.setScalar(s.sc*k);g.add(q);return g};
 /* ---------- 置き場所(枠) ---------- */
 const HS={};for(const h of HOLD){HS[h.id]=h;let p=h.parent,d=false;for(;p;p=p.parent)if(p===g_cart||/^Dumbwaiter/.test(p.name))d=true;h.dyn=d;h.src=h.by?.name||null;if(h.src&&SRC[h.src])SRC[h.src].slot=h.id}
@@ -43,7 +43,15 @@ const canHold=(a,t)=>{const h=heldOf(a);if(a.cart!=null||a.veh)return'いまは�
 function giveTo(a,i){if(a.held&&a.held!==i.id){a.held2=a.held}a.held=i.id;i.by=a.id;i.at=null;a.re=T+.4;touchI();fx('take',i,i.t)}
 function give(a,t,d,from){const e=canHold(a,t);if(e){say(a,e);return null}const i=mkItem(t,d,from||{x:a.x,y:a.y+1,z:a.z});i.from=from?1:0;giveTo(a,i);return i}
 function takeItem(a,id){const i=S.items[id];if(!i||i.by)return false;const e=canHold(a,i.t);if(e){say(a,e);return false}giveTo(a,i);return true}
-function takeSrc(a,n){const s=SRC[n];if(!s||S.tk[n])return false;const e=canHold(a,s.t);if(e){say(a,e);return false}S.tk[n]=1;const d=s.t==='dish'?{f:s.f,q:1,s:n}:{s:n};if(s.t==='gem')d.c=+n.slice(-1);const i=mkItem(s.t,d,{x:s.w.x,y:s.w.y,z:s.w.z,r:s.ry});giveTo(a,i);if(ING[s.t])S.used=(S.used||0)+ING[s.t].c;return true}
+// S.tk は最後の一食を取ったときだけ立てる。以前のセーブでも空の棚を維持する。
+const portionsLeft=n=>S.tk[n]?0:(S.portions?.[n]??(SRC[n]?.o.userData.supply?3:1));
+function usePortion(n){
+ const left=portionsLeft(n)-1;
+ if(left>0)(S.portions??={})[n]=left;
+ else{S.tk[n]=1;if(S.portions)delete S.portions[n]}
+ S.tkv=(S.tkv||0)+1;touchI()
+}
+function takeSrc(a,n){const s=SRC[n];if(!s||S.tk[n])return false;const e=canHold(a,s.t);if(e){say(a,e);return false}usePortion(n);const d=s.t==='dish'?{f:s.f,q:1,s:n}:{s:n};if(s.t==='gem')d.c=+n.slice(-1);const i=mkItem(s.t,d,{x:s.w.x,y:s.w.y,z:s.w.z,r:s.ry});giveTo(a,i);if(ING[s.t])S.used=(S.used||0)+ING[s.t].c;return true}
 function dropI(a,i,p,at){if(!i)return;const id=i.id;if(a.held===id){a.held=a.held2||null;a.held2=null}else if(a.held2===id)a.held2=null;i.by=null;i.at=at||null;if(at){const q=slotPos(at);if(q)p=q}if(p)Object.assign(i,{x:R2(p.x),y:p.y,z:R2(p.z),r:p.r||0});a.re=T+.4;touchI();fx('set',i,i.t)}
 const fwd=a=>a.kind==='bot'?[Math.sin(a.yaw),Math.cos(a.yaw)]:[-Math.sin(a.yaw),-Math.cos(a.yaw)];const freeHand=(a,i)=>{const [s,c]=fwd(a);let k=.5;if(nBlock(a.x+s*k,a.z+c*k,a.y,.1))k=.1;dropI(a,i,{x:a.x+s*k,y:gndY(a.x+s*k,a.z+c*k,a.y),z:a.z+c*k,r:a.yaw})};
 const gndY=(x,z,y)=>Math.max(groundAt(x,z,y+.12),gnd(x,z,y),-11);
@@ -60,5 +68,5 @@ const stars=()=>RK.reduce((s,k)=>s+S.rate[k],0)/6;const rateUp=(k,v)=>{S.rate[k]
 const HSEG=[[14,16,120],[16,19,200],[19,22,200],[22,24,90],[0,5,170],[5,8,120],[8,11,110],[11,14,70]];const hSpeed=h=>{for(const [a,b,s] of HSEG)if(h>=a&&h<b)return(b-a)/s;return 1/60};
 const PHN=h=>h>=14&&h<16?'開店準備':h>=16&&h<19?'チェックイン':h>=19&&h<22?'夕食とルームサービス':h>=22?'スパと夜の営業':h<5?'深夜':h<8?'朝食の準備':h<11?'チェックアウト':'客室清掃と補充';
 const hrs=()=>{const h=S.h-14;return h<0?h+24:h};/* その日の14時からの経過時間 */
-const S0=()=>({v:1,n:0,day:1,h:14,money:3000,rate:{clean:3,food:3,serve:3,equip:3,safe:3,act:3},items:{},iv:0,tk:{},guests:{},mon:{},orders:{},rooms:ROOMS_.map(r=>({no:r.no,st:'ok',bed:0,bs:0,tw:1,am:1,by:null})),stains:{},st:{},bd:{},veh:{},req:{},sum:{},tot:{},upg:{},dex:{},fdex:{},tdex:{},rec:{},fruit:{},ev:{},evs:{},pool:{d:.1,q:1,t:0,on:1},spa:{b:1,aroma:.5,d:0,heat:1},ruin:{},storm:{s:0,t:0,out:0,sh:0},lau:{w:[],d:[]},dw:{},chute:0,plates:24,glass:24,dplates:0,menu:[],roles:{},fac:{},stat:{co:0,rev:0,fail:0,mon:0,dish:0,fish:0},used:0,boss:0,danger:0,seen:{},rv:[],camp:{fire:0,wood:0,set:0},tut:0});
+const S0=()=>({v:1,n:0,day:1,h:14,money:3000,rate:{clean:3,food:3,serve:3,equip:3,safe:3,act:3},items:{},iv:0,tk:{},portions:{},guests:{},mon:{},orders:{},rooms:ROOMS_.map(r=>({no:r.no,st:'ok',bed:0,bs:0,tw:1,am:1,by:null})),stains:{},st:{},bd:{},veh:{},req:{},sum:{},tot:{},upg:{},dex:{},fdex:{},tdex:{},rec:{},fruit:{},ev:{},evs:{},pool:{d:.1,q:1,t:0,on:1},spa:{b:1,aroma:.5,d:0,heat:1},ruin:{},storm:{s:0,t:0,out:0,sh:0},lau:{w:[],d:[]},dw:{},chute:0,plates:24,glass:24,dplates:0,menu:[],roles:{},fac:{},stat:{co:0,rev:0,fail:0,mon:0,dish:0,fish:0},used:0,boss:0,danger:0,seen:{},rv:[],camp:{fire:0,wood:0,set:0},tut:0});
 /* 物の種類→名前(食材) と 料理は 15c で定義 */
