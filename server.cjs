@@ -139,6 +139,8 @@ const assets = new Map([
   ['/hotel.js',['text/javascript',page('hotel.js','hotel')]],
   ['/resort.html',['text/html',page('resort.html')]],
   ['/resort.js',['text/javascript',page('resort.js','resort')]],
+  // ランク5の確認版。ほかのランクからはまだつながっていない
+  ['/oasis.html',['text/html',page('../oasis/dist/index.html','oasis')]],
   ['/health',['text/plain','OK']],
   ['/three.js',['text/javascript',read('node_modules/three/build/three.module.min.js')]],
   ['/addons/objects/Reflector.js',['text/javascript',read('node_modules/three/examples/jsm/objects/Reflector.js')]],
@@ -172,7 +174,7 @@ const server = http.createServer((req,res)=>{
   res.writeHead(200,h)
   res.end(asset[1])
 })
-const STAGES=['motel','inn','hotel','resort'],GRACE=Number(process.env.GRACE_MS||120000)
+const STAGES=['motel','inn','hotel','resort','oasis'],GRACE=Number(process.env.GRACE_MS||120000)
 const rooms=new Map(),conns=new Set()
 const sockets = new WebSocketServer({noServer:true,maxPayload:262144,perMessageDeflate:false})
 const sameSite=req=>{try{const o=new URL(req.headers.origin);return o.host===req.headers.host&&['http:','https:'].includes(o.protocol)}catch{return false}}
