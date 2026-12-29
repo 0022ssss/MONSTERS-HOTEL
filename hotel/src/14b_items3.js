@@ -39,7 +39,7 @@ function foodPile(k,n,q,x,y,z,sc=1,cap=8){const g=G('pile_'+k),Q=clamp((q??3)-1,
  g.position.set(x,y,z);g.scale.setScalar(sc);return g}
 /* 新しい道具の置き場所 */
 function items3(){for(const n of['Pool_Net','Pool_LifeRing'])hideO(N(n));const wp=n=>N(n).getWorldPosition(new THREE.Vector3());
- {const v=wp('Pool_Net');HOME.net0=[v.x,v.y,v.z+.06,0];HOMEQ.net0=[-.05,0,0]}{const v=wp('Pool_LifeRing');HOME.ring0=[v.x,v.y,v.z,PI/2]}
+ {const v=wp('Pool_Net');HOME.net0=[v.x,v.y+.275,v.z+.06,0];HOMEQ.net0=[-.05,0,0]}{const v=wp('Pool_LifeRing');HOME.ring0=[v.x,v.y,v.z,PI/2]}
  for(let i=0;i<3;i++)HOME['platter'+i]=[-17.72,FA+.905+i*.026,-16.68,0];
  {const v=HOME.salt0,w=HOME.salt1;HOME.seal0=[(v[0]+w[0])/2,v[1]+.03,(v[2]+w[2])/2,0]}
  for(const id of['net0','ring0','platter0','platter1','platter2','seal0']){const t=id.replace(/\d+$/,'');S.items[id]||spawn(t,0,0,0,{},{id});goHome(S.items[id])}}

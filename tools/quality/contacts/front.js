@@ -1,0 +1,1 @@
+const k=Object.values(S.items).find(i=>i.t==='key'),s=Math.sin(k.r),c=Math.cos(k.r),x=k.x+1.05*s,z=k.z+1.05*c;put(x,groundAt(x,z,.3),z,k.r,0);look(k.x,k.y-.06,k.z);return [pl.x,pl.y,pl.z,t.findTarget()]

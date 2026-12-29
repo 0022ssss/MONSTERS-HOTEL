@@ -36,4 +36,4 @@ function propInit(){const each=(re,f)=>{const L=[];root.traverse(o=>{if(re.test(
  each(/^((Dining|Restaurant)_Table_\d+_(Salt|Pepper|Syrup)|Tool_Broom|Tool_Bucket(_\d+)?|GarbageBag_\d+|Food_Crate_(Potatoes|Apple)|(Lobby|Reception)_Suitcase_\d+)$/,hideO);if(PINN)each(/^(Restaurant_FruitBowl|Food_Fruit_\d+|Room\d+_Water)$/,hideO);
  each(/^(Kitchen_HangingPan_\d+|Kitchen_RackPot|Pantry_StockPot_\d+)$/,o=>tintO(o,0xb8683a));each(PINN?/^Kitchen_StewPot$/:/^Kitchen_StockPot$/,o=>tintO(o,0xb8683a));
  each(PINN?/^(Room\d+_HandTowel|Linen\d*_Blanket_\d+)$/:/^Room\d+_Towel_\d+$/,o=>tintO(o,0x2f5a46,.92));}
-let _pv='';function propView(){const s=JSON.stringify(S.got||0);if(s===_pv)return;_pv=s;PK.forEach((q,n)=>{const h=!!gotOf(n);if(!!q.o.userData.hide!==h){q.o.userData.hide=h;q.o.visible=!h;shadowDirty=true}})}
+let _pv='';function propView(){const s=JSON.stringify(S.got||0);if(s===_pv)return;_pv=s;PK.forEach((q,n)=>{if(!q)return;const h=!!gotOf(n);if(!!q.o.userData.hide!==h){q.o.userData.hide=h;q.o.visible=!h;shadowDirty=true}})}

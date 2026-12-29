@@ -40,5 +40,5 @@ function foodPile(k,n,q,x,y,z,sc=1,cap=8){const g=G('pile_'+k),Q=clamp((q??3)-1,
 /* 新しい道具の置き場所 */
 function items3(){
  for(let i=0;i<3;i++)HOME['platter'+i]=[-21.3,FA+.327+[4,6,7][i]*.17,-11.3,PI/2];
- {const v=HOME.salt0,w=HOME.salt1;HOME.seal0=[9.3,FA+.822,-15.0,PI/2]}
+ {const v=HOME.salt0,w=HOME.salt1;HOME.seal0=[9.3,FA+.822,-15.305,PI/2]}
  for(const id of['platter0','platter1','platter2','seal0']){const t=id.replace(/\d+$/,'');S.items[id]||spawn(t,0,0,0,{},{id});goHome(S.items[id])}}

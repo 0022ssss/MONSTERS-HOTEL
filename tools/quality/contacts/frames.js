@@ -1,0 +1,4 @@
+const a=[],bad=[],over=[],V=T.Vector3;root.updateMatrixWorld(true);const ray=new T.Raycaster();ray.layers.enable(8);let m=[];root.traverse(o=>{if(o.isMesh&&!o.userData.fx&&!o.userData.batch&&!o.isInstancedMesh&&!o.userData.hide&&o.name!=='HitBox')m.push(o)});
+for(const o of m){if(!/_Canvas$|_Face$|_Art$|Painting|_Sign$|_Label$|_Screen$|_Poster$|MenuBoard/.test(o.name)||!o.material.map||!o.geometry.isBufferGeometry||o.geometry.type!=='PlaneGeometry')continue;
+const c=o.getWorldPosition(new V()),d=o.getWorldDirection(new V());ray.set(c.clone().addScaledVector(d,.16),d.negate());ray.far=.159;const hit=ray.intersectObjects(m,false).find(h=>h.object!==o&&!h.object.material.transparent);if(hit)bad.push([o.name,hit.object.name,+(.16-hit.distance).toFixed(4)]);a.push(o.name)}
+return [a.length,bad.slice(0,28)]
