@@ -59,7 +59,7 @@ kbd{font:700 14px/1 inherit;background:var(--ink);color:#2a1c12;border-radius:4p
 #base{display:flex;align-items:center;justify-content:space-between;color:#4a4230;font:700 14px/1 Georgia,serif;padding:12px 8px 14px}#base i{width:34px;height:10px;border-radius:3px;background:#3dff7e;box-shadow:0 0 9px #3dff7e}
 #shopF{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid #1f8f45;padding-top:8px;font-size:15px}
 @media(max-width:700px){#crt{padding:10px 10px 0;border-radius:14px}#scr{padding:12px 12px 10px;font-size:15px}.pi .pic{width:104px;height:78px}#shopL.rank{grid-template-columns:1fr}.pix{width:220px;height:165px}#shopF span{display:none}}@media(prefers-reduced-motion:reduce){#scr h2::after{animation:none}}
-#load{position:fixed;inset:auto 0 0;padding:8px;text-align:center;font-size:14px;color:var(--dim)}
+/*__LOAD_STYLE__*/
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body data-mode="title">
 <canvas id="view" aria-label="ゲーム画面"></canvas>
@@ -79,7 +79,7 @@ kbd{font:700 14px/1 inherit;background:var(--ink);color:#2a1c12;border-radius:4p
 <h3>操作</h3><div class="kl pc"><kbd>WASD</kbd><span>移動</span><kbd>Shift</kbd><span>走る</span><kbd>E</kbd><span>拾う・渡す・調べる・開閉</span><kbd>左クリック</kbd><span>持っている道具を使う</span><kbd>G</kbd><span>置く</span><kbd>F</kbd><span>懐中電灯</span><kbd>R</kbd><span>左右の手を持ち替える（ホイールも可）</span><kbd>Tab</kbd><span>ホテル管理情報</span><kbd>Q</kbd><span>仕事の手順と道案内（続けて押すと次の仕事）</span><kbd>T</kbd><span>早送りの希望</span><kbd>Space</kbd><span>ジャンプ</span><kbd>Esc</kbd><span>ポーズ</span></div>
 <h3>設定</h3><div class="set"><span>全体の音量</span><input type="range" id="vol" min="0" max="1" step=".05" aria-label="音量"><span>BGM</span><input type="range" id="bgm" min="0" max="1" step=".05" aria-label="BGMの音量"><span>視点の速さ</span><input type="range" id="sens" min=".3" max="2.5" step=".1" aria-label="視点の速さ"><span>視野角 <b id="fovT"></b></span><input type="range" id="fov" min="60" max="95" step="1" aria-label="視野角"><span>環境音</span><label><input type="checkbox" id="ambC" style="width:22px;height:22px;vertical-align:middle"> 風・虫・機械の音を鳴らす</label><span>驚かし演出</span><label><input type="checkbox" id="jump" style="width:22px;height:22px;vertical-align:middle"> 襲われたとき顔が迫る</label><span>画質</span><div class="row"><button data-q="low">軽い</button><button data-q="mid">標準</button><button data-q="high">高い</button></div></div><p id="qn" style="font-size:14px;color:var(--dim)"></p></div></div>
 <button class="over" id="read" hidden><span><b id="readT"></b><i id="readB" style="font-style:normal"></i></span></button>
-<div id="load">建物を組み立てています…</div>
+<div id="load" role="status" aria-live="polite"><div class="tag"><strong>MONSTERS HOTEL</strong><small>INN &nbsp; / &nbsp; LOADING</small><span>建物と備品を準備しています…</span><div class="rail" aria-hidden="true"></div></div></div>
 <script>
 (()=>{let q;try{q=['inn_quality','mh_quality','inn_quality','hotel_quality'].map(k=>localStorage.getItem(k)).find(v=>v)}catch(e){}window.__Q=q||((matchMedia('(pointer:coarse)').matches||(navigator.deviceMemory||8)<=4||(navigator.hardwareConcurrency||8)<=4)?'low':'mid');window.__NL=window.__Q==='low'?22:44;addEventListener('error',e=>{const l=document.getElementById('load');if(l)l.textContent='読み込めませんでした：'+(e.message||'通信環境を確認してください')})})();
 </script>
@@ -89,6 +89,7 @@ import * as THREE from 'three';
 import {Reflector} from 'three/addons/objects/Reflector.js';
 window.Reflector=Reflector;
 if(window.__Q==='high'){const [a,b,c,d]=await Promise.all(['EffectComposer','RenderPass','UnrealBloomPass','OutputPass'].map(n=>import('three/addons/postprocessing/'+n+'.js')));window.PP={...a,...b,...c,...d}}
-await document.fonts?.ready;
+await Promise.race([document.fonts?.ready,new Promise(resolve=>window.setTimeout(resolve,2500))]);
+await new Promise(resolve=>window.setTimeout(resolve,35));
 /*__SRC__*/
 </script></body></html>
