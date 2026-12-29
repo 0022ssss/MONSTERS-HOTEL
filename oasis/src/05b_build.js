@@ -52,7 +52,7 @@ const POOL={x0:-14.95,x1:-10.1,z0:-3.6,z1:9.6,d:1.35};/* 6階のプール */
 /* ---- 床の当たり。昇降路と階段室は抜く ---- */
 function slabs(){for(const F of FS_){const y=F.fy,t=y-.4,X=F.n<4?XW:XO(F),Z1=F===FB1?ZB1:F.n<4?ZS:ZT,sl=(a,c,d,e)=>slabCol(a,c,t,y,d,e);
   if(F===F6){const P=POOL;sl(-X,-CX,-ZT,P.z0);sl(-X,-CX,P.z1,ZT);sl(P.x1,-CX,P.z0,P.z1);sl(-X,P.x0,P.z0,P.z1);slabCol(P.x0,P.x1,F5.ce,y-P.d,P.z0,P.z1)}else sl(-X,-CX,-ZT,Z1);sl(CX,X,-ZT,Z1);
-  sl(-CX,CX,-ZT,CN);sl(-2.7,2.7,CN,-4.72);for(const s of[-1,1])sl(Math.min(s*1.45,s*2.7),Math.max(s*1.45,s*2.7),-4.75,HA);sl(-CX,CX,HA-.06,HB+.06);if(F===FB1){sl(-CX,CX,HB,CS)}else{sl(-CX,CX,HB,5.72);sl(-CX,-2.85,5.7,CS);sl(2.85,CX,5.7,CS)}
+  sl(-CX,CX,-ZT,CN);sl(-2.7,2.7,CN,-4.72);for(const s of[-1,1])sl(Math.min(s*1.45,s*2.7),Math.max(s*1.45,s*2.7),-4.75,HA);sl(-CX,CX,HA-.06,HB+.06);if(F===FB1){sl(-CX,CX,HB,CS);for(const s of[-1,1])sl(Math.min(s*2.7,s*CX),Math.max(s*2.7,s*CX),CN,HA)}else{sl(-CX,CX,HB,5.72);sl(-CX,-2.85,5.7,CS);sl(2.85,CX,5.7,CS)}
   if(F===F2){sl(-CX,CX,CS-.06,VOID[2]);sl(-CX,VOID[0],VOID[2],ZS);sl(VOID[1],CX,VOID[2],ZS)}else if(F===FB1){sl(-CX,CX,CS-.06,ZT);sl(-CX,-2.8,ZT,ZB1);sl(2.8,CX,ZT,ZB1);sl(-2.8,2.8,ZT,ZT+.1)}else sl(-CX,CX,CS-.06,Z1)}
  /* 基壇の屋上(4階・5階の露台の下) */const g=9.62;slabCol(-XW,XW,9.2,g,ZT,ZS);for(const s of[-1,1])slabCol(Math.min(s*X3,s*XW),Math.max(s*X3,s*XW),9.2,g,-ZT,ZT);
  slabCol(-CX,CX,FR.y1-.1,FR.y1+.2,CN,CS)}

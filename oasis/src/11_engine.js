@@ -56,8 +56,8 @@ const R=.2,STEP=.34,CELL=4,GRID=new Map();
 for(const c of colliders)for(let i=Math.floor((Math.max(c.x0,-124)-1.4)/CELL);i<=Math.floor((Math.min(c.x1,124)+1.4)/CELL);i++)for(let j=Math.floor((Math.max(c.z0,-190)-1.4)/CELL);j<=Math.floor((Math.min(c.z1,130)+1.4)/CELL);j++){const k=i*1000+j;let a=GRID.get(k);if(!a)GRID.set(k,a=[]);a.push(c)}
 const NONE=[];const near_=(x,z)=>GRID.get(Math.floor(x/CELL)*1000+Math.floor(z/CELL))||NONE;
 /* 地面の高さ。スロープの口はいつも穴、地下にいるあいだは建物と遺跡の下に地面を出さない */
-const UNDER=[[-18.3,18.3,-11.7,24.4],[-17.4,17.5,24,66.8]],inHole=(x,z)=>x>18&&x<39.55&&z>-10.4&&z<-5.4;
-const gnd=(x,z,y)=>inHole(x,z)||y<-.7&&UNDER.some(q=>x>q[0]&&x<q[1]&&z>q[2]&&z<q[3])?-99:hgt(x,z);
+const UNDER=[[-18.3,18.3,-11.7,24.4],[-17.4,17.5,24,66.8]],INSIDE=[-18,18,-11.4,20.4],inHole=(x,z)=>x>18&&x<39.55&&z>-10.4&&z<-5.4;
+const gnd=(x,z,y)=>inHole(x,z)||x>INSIDE[0]&&x<INSIDE[1]&&z>INSIDE[2]&&z<INSIDE[3]||y<-.7&&UNDER.some(q=>x>q[0]&&x<q[1]&&z>q[2]&&z<q[3])?-99:hgt(x,z);
 /* 深い水には入れない(橋・桟橋の上は通れる) */
 const deep=(x,z)=>x<-36&&x>-90&&z>-30&&z<50&&pondD(x,z)>1.0&&groundAt(x,z,pl.y)<WY-.1;
 function groundAt(x,z,y){let g=-12;for(const c of near_(x,z))if(c.on&&c.tag!=='tree'&&x>c.x0-.08&&x<c.x1+.08&&z>c.z0-.08&&z<c.z1+.08&&c.y1<=y+STEP&&c.y1>g)g=c.y1;return g}
