@@ -1,0 +1,3 @@
+Object.assign(window.__test,{groundAt,move,resolve,root,S,colliders,doAct,heldOf,putDown,guestExec,guestPrompt,settle,newGuest,fwd,begin,freeSpot,around,blocked,IT,IA,R,STEP,animHuman,guestLook,human,findTarget,draw,cam,ME,pl,keys,QS,scene,RNO,THREE,step,N,spawn,release,take,iRad,look:()=>GV});
+Object.assign(__test,{IV,HOME,goHome,itemsView,guestExec,ray,POSE,TX,M,placeHuman,actorOf,IS:typeof normalSigns==='function'?normalSigns:null,trait:typeof traitLate==='function'?traitLate:null});
+Object.assign(__test,{servedAt,servingSurfaces,PK,propView,TB_:typeof TB==='function'?TB:null,FSEAT_:typeof FSEAT==='undefined'?null:FSEAT,FA_:typeof FA==='undefined'?0:FA});

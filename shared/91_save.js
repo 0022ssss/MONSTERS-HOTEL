@@ -60,6 +60,12 @@ begin=function(o={}){const s=o.cont&&o.role!=='client'&&sv?.snap;if(!s||s.v!==VE
  pend=s;try{begin0(o);load(s)}catch(e){console.error('load',e);toast('途中の状態を読み込めなかったため、朝の状態から始めます','bad')}finally{pend=null}lastAt=s.at||0;show()};
 function load(s){const add=S.money-(sv.money||0),dex=S.dex,tot=S.total;T=Math.max(T,s.T||0);
  for(const k of['items','guests','ghosts','cars'])for(const i in S[k])delete S[k][i];const n=structuredClone(s.S);for(const k in n)if(/^(items|guests|ghosts|cars)$/.test(k))Object.assign(S[k],n[k]);else S[k]=n[k];
+ // 以前の定位置を保存したデータでも、持ち出していない物は新しい棚に揃える。
+ for(const it of Object.values(S.items)){
+  const p=HOME[it.id];if(!p||it.by||it.at!=='home')continue;
+  Object.assign(it,{x:p[0],y:p[1],z:p[2],r:p[3]||0});
+ }
+ for(const it of Object.values(S.items))if(it.at==='home'&&(it.t==='tray'||it.t==='platter'))settleStack(it);
  /* 部屋が増える前の記録でも読めるよう、足りない部屋と鍵を補う */if(has(()=>RN))while(S.rooms.length<RN.length){const i=S.rooms.length;S.rooms.push(newRoom());const k='key'+RNO(i);if(HOME[k]&&!S.items[k]){S.items[k]={id:k,t:'key',by:null,at:null,room:null,d:{n:RNO(i)}};goHome(S.items[k])}}
  S.money+=Math.max(0,add);for(const k in dex)S.dex[k]=typeof dex[k]==='number'?Math.max(dex[k],+S.dex[k]||0):S.dex[k]||dex[k];for(const k in tot)if(typeof tot[k]==='number')S.total[k]=Math.max(tot[k],S.total[k]||0);lastSum=S.sum?.sn??null;S.claims={};
  {const L=has(()=>LF),M=has(()=>LS_.s);if(L&&s.lift?.a)for(const k in s.lift.a)L[k]=s.lift.a[k];if(M&&s.lift?.b)for(const k in s.lift.b)M[k]=s.lift.b[k]}

@@ -54,7 +54,7 @@ IT.tray.mk=d=>{const g=G('tray',mb('t',b=>{const c=d.dirty?0x7a5a44:0x8a5434;b.b
  const put=(k,x,y,z,r=0,s=1)=>{const o=IT[DISH[k].it].mk({q:f[k]-1,...(d.sp?.[k]||{})});o.position.set(x,y,z);o.rotation.y=r;o.scale.setScalar(s);g.add(o)};
  const M_=ks.filter(k=>!CUP.test(k)&&!SIDE.test(k)),D_=ks.filter(k=>SIDE.test(k)),C_=ks.filter(k=>CUP.test(k));/* 主菜が無ければ、副菜を左に寄せる */if(!M_.length&&D_.length)M_.push(D_.shift());
  M_.forEach((k,i)=>put(k,-.1+(i%2)*.05*(M_.length>1?1:0),(OWNP.test(k)?.014:.028)+i*.014,M_.length>1?(i%2-.5)*.09:0,i*.6,k==='pizza'?.86:M_.length>2?.85:1));D_.forEach((k,i)=>put(k,.075,.014,D_.length>1?(i-.5)*.15:.07,k==='dips'?PI/2:0,k==='stew'?.95:.88));C_.forEach((k,i)=>put(k,D_.length?.17:.13,.014,C_.length>1?(i-.5)*.13:-.08));
- const h=new THREE.Mesh(TRHG,RINGHIT);h.name='HitBox';h.position.y=.07;g.add(h);return g};
+ const h=new THREE.Mesh(TRHG,RINGHIT);h.name='HitBox';h.scale.y=.18;h.position.y=.014;g.add(h);return g};
 const TRHG=new THREE.BoxGeometry(.48,.15,.34);
 const HOTD=/^(steak|stew|fondue|pizza|bpot|waffle|pie|latte|choco|coffee|burger|fries|toast|egg|bacon|saus|cake)$/;
 

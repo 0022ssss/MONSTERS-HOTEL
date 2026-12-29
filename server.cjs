@@ -56,7 +56,7 @@ const network={
    busy=true;const t0=now();let wait=250
    while(!done){
     say('通信が切れました。つなぎ直しています…')
-    try{const c=await dial(true);if(done){c.close();break}conn=c;net.t=0;say('');toast('つながりました','good');busy=false;return}
+    try{const c=await dial(true);if(done){c.close();break}conn=c;net.t=0;net.lastPose=null;net.urgent=true;say('');toast('つながりました','good');busy=false;return}
     catch(e){if(e.code===4004&&role==='client'){busy=false;return finish(e.reason)}if(e.code===4001||e.code===4003){busy=false;return finish('',FINAL[e.code])}if(!e.opened)kind=kind==='ws'?'http':'ws'}
     if(role==='client'&&now()-t0>120000){busy=false;return finish('','通信が切れました。接続を確認してください')}
     await nap(wait);wait=Math.min(4000,wait*1.7)
@@ -274,7 +274,7 @@ function relay(c,d,size){
     if(size>4096||d.h||!Array.isArray(d.p)||d.p.length!==7||!d.p.every(Number.isFinite)||!Array.isArray(d.q)||d.q.length>8)return
     const q=d.q.filter(c=>Array.isArray(c)&&c.length<=6&&Number.isSafeInteger(c[0])&&['e','g','w','buy','v','rank','fac','bath','role'].includes(c[1])&&c.every(v=>v===null||Number.isFinite(v)||typeof v==='string'&&v.length<100))
     const n=String(typeof d.n==='string'?d.n:'').replace(/[<>&]/g,'').slice(0,10)
-    room.host?.conn?.send({peer:seat.id,presence:{n,p:d.p,q,k:Number.isSafeInteger(d.k)?d.k:0}},true)
+    room.host?.conn?.send({peer:seat.id,presence:{n,p:d.p,q,k:Number.isSafeInteger(d.k)?d.k:0,fx:Number.isSafeInteger(d.fx)?d.fx:-1}},true)
   }
 }
 setInterval(()=>{
