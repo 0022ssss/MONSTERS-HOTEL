@@ -37,23 +37,32 @@ function viewHands(dt){cam.updateMatrixWorld();const a=ME,A=heldOf(a),Bi=held2Of
   H.g.position.copy(C.p);H.g.quaternion.copy(C.q);qGrip(H,t.g,1-Math.exp(-dt*18));const vis=C.p.y>-.66;H.m.visible=vis;if(vis){_q1.set(0,0,.108).applyQuaternion(C.q).add(C.p);H.arm.position.copy(_q1);_q2.set(s*QELB[0],QELB[1],QELB[2]).sub(_q1).normalize();_q3.set(0,0,1).applyQuaternion(C.q);_q2.lerp(_q3,.4).normalize();H.arm.quaternion.setFromUnitVectors(_q3.set(0,0,1),_q2)}}}
 let vTouch=null;const gesture=(k,p)=>{vTouch={t:T,p:p.clone()};vGes={k,p:p.clone(),t:0,d:k==='press'?.22:.38}};
 /* ---------- 置いてある物 ---------- */
-const actAdd=(o,key,label,p)=>{o.userData.act={label,use:null,gk:key};o.userData.held=false;acts.push(o);actPos.set(o,p.clone())},actDel=o=>{const i=acts.indexOf(o);if(i>=0)acts.splice(i,1);actPos.delete(o)};
+const actAdd=(o,key,label,p)=>{o.userData.act={label,use:null,gk:key};o.userData.held=false;acts.push(o);movingActs.add(o);actPos.set(o,p.clone())},actDel=o=>{const i=acts.indexOf(o);if(i>=0)acts.splice(i,1);movingActs.delete(o);actPos.delete(o)};
 /* 小さい物も狙いやすいよう、見えない当たりを付ける */
 const HITB=new THREE.BoxGeometry(1,1,1),hitM=PHITM;const hitBox=(g,w,h,d,y=h/2)=>{const m=new THREE.Mesh(HITB,hitM);m.scale.set(w,h,d);m.position.y=y;g.add(m);return m};
 let ivT=0,ivV=-1,tkV='';
-function viewItems(dt){if(!S)return;if(frame%5===0){const L=[];for(const n in S.tk)L.push(n);const k=L.length+':'+(S.tkv||0);if(k!==tkV){tkV=k;for(const n in SRC){const s=SRC[n],off=!!S.tk[n];if(off===!!s.off)continue;s.off=off;if(off){s.o.removeFromParent();s.o.userData.held=true}else{s.par.add(s.o);s.o.userData.held=false}shadowDirty=true}}}
+let tkCount=-1;function viewItems(dt){if(!S)return;if(frame%5===0||tkCount!==(S.tkv||0)){tkCount=S.tkv||0;const k=Object.keys(S.tk).length+':'+(S.tkv||0);if(k!==tkV){tkV=k;for(const n in SRC){const s=SRC[n],off=!!S.tk[n];const pack=s.o.userData.supply;
+ if(pack){const count=portionsLeft(n);pack.reserve.count=Math.max(0,count-1);pack.reserve.visible=count>1&&!!pack.shown();
+  if(pack.stack){const ht=Math.max(.165,count*pack.dy);pack.box.scale.y=ht/pack.box.geometry.parameters.height;pack.box.position.y=ht/2}
+ }
+ if(off===!!s.off)continue;s.off=off;if(off){s.o.removeFromParent();s.o.userData.held=true}else{s.par.add(s.o);s.o.userData.held=false}shadowDirty=true}}}
  for(const id in S.items){const i=S.items[id];let v=IV[id];const sig=i.t+JSON.stringify(i.d);if(v&&v.sig!==sig){actDel(v.o);GV.remove(v.o);v=null;delete IV[id]}if(i.by){if(v){v.o.visible=false;v.o.userData.held=true}continue}
-  if(!v){const o=itemModel(i);o.userData.itm=id;const b=new THREE.Box3().setFromObject(o),q=b.getSize(new THREE.Vector3());hitBox(o,Math.max(.12,q.x),Math.max(.1,q.y),Math.max(.12,q.z),Math.max(.05,q.y/2));GV.add(o);v=IV[id]={o,sig,x:1e9};actAdd(o,'i:'+id,()=>itN(S.items[id])+'を持つ',qV(i.x,i.y,i.z))}
+  if(!v){const o=itemModel(i);o.userData.itm=id;const b=new THREE.Box3().setFromObject(o),q=b.getSize(new THREE.Vector3());
+   const key=/^key\d/.test(i.t),center=b.getCenter(new THREE.Vector3());
+   const box=hitBox(o,Math.max(key?.25:.14,q.x),Math.max(key?.26:.11,q.y),Math.max(.12,q.z));box.position.copy(center);
+   GV.add(o);v=IV[id]={o,sig,base:b.isEmpty()?0:-b.min.y,x:1e9};actAdd(o,'i:'+id,()=>itN(S.items[id])+'を持つ',qV(i.x,i.y,i.z))}
   if(i.at&&(HS[i.at]?.dyn||i.at[0]==='@')){const q=slotPos(i.at);if(q){i.x=q.x;i.y=q.y;i.z=q.z;i.r=q.r}}
-  const o=v.o;if(v.x!==i.x||v.y!==i.y||v.z!==i.z||v.r!==i.r){v.x=i.x;v.y=i.y;v.z=i.z;v.r=i.r;o.position.set(i.x,i.y,i.z);o.rotation.y=i.r;const k=i.at?.[0]==='@'?.62:1;o.scale.setScalar(k);actPos.get(o)?.set(i.x,i.y,i.z);v.zn=zoneOf(o.position)}
+  const o=v.o;if(v.x!==i.x||v.y!==i.y||v.z!==i.z||v.r!==i.r||v.at!==i.at){v.at=i.at;v.x=i.x;v.y=i.y;v.z=i.z;v.r=i.r;o.position.set(i.x,i.y+(i.at?0:v.base),i.z);o.rotation.y=i.r;const k=i.at?.[0]==='@'?.62:1;o.scale.setScalar(k);actPos.get(o)?.set(i.x,i.y,i.z);v.zn=zoneOf(o.position)}
   const hd=vHide[id]>T;if(!hd&&vHide[id])delete vHide[id];const d=Math.hypot(i.x-_p.x,(i.y-_p.y)*1.4,i.z-_p.z);o.userData.held=hd;o.visible=!hd&&d<(v.zn?16:30)&&(!v.zn||VIS.has(v.zn)||!zone)}
  for(const id in IV)if(!S.items[id]){actDel(IV[id].o);GV.remove(IV[id].o);delete IV[id]}}
 /* ---------- 頭の上の札 ---------- */
 const lbBox=document.createElement('div');lbBox.id='labels';lbBox.className='hud';document.body.append(lbBox);const LB={};
-function label3(id,x,y,z,txt,cls='',max=16){let l=LB[id];if(!l){l=LB[id]={e:document.createElement('div')};lbBox.append(l.e)}l.f=frame;if(l.t!==txt){l.t=txt;l.e.innerHTML=txt}if(l.c!==cls){l.c=cls;l.e.className='lb '+cls}_v.set(x,y,z);const d=_v.distanceTo(cam.position);_v.project(cam);const on=_v.z<1&&Math.abs(_v.x)<1.1&&Math.abs(_v.y)<1.1&&d<max;l.e.style.display=on?'':'none';if(on)l.e.style.transform=`translate(-50%,-100%) translate(${((_v.x+1)*innerWidth/2).toFixed(1)}px,${((1-_v.y)*innerHeight/2).toFixed(1)}px)`}
+function label3(id,x,y,z,txt,cls='',max=16){let l=LB[id];if(!l){l=LB[id]={e:document.createElement('div')};lbBox.append(l.e)}l.f=frame;if(l.t!==txt){l.t=txt;l.e.innerHTML=txt}if(l.c!==cls){l.c=cls;l.e.className='lb '+cls}_v.set(x,y,z);const d=_v.distanceTo(cam.position);_v.project(cam);const px=(_v.x+1)*innerWidth/2,py=(1-_v.y)*innerHeight/2;
+ const covered=py<146&&(px<215||px>innerWidth-300||$('tut').classList.contains('on'));
+ const on=!covered&&_v.z<1&&Math.abs(_v.x)<1.1&&Math.abs(_v.y)<1.1&&d<max;l.e.style.display=on?'':'none';if(on)l.e.style.transform=`translate(-50%,-100%) translate(${((_v.x+1)*innerWidth/2).toFixed(1)}px,${((1-_v.y)*innerHeight/2).toFixed(1)}px)`}
 const labelsEnd=()=>{for(const k in LB)if(LB[k].f!==frame){LB[k].e.remove();delete LB[k]}};
 /* ---------- 人の表示(客・従業員・友達) ---------- */
-const HV={};function viewHuman(id,g,look,dt,o={}){let v=HV[id];if(!v||v.lk!==look){if(v){actDel(v.g);GV.remove(v.g)}const L=typeof look==='string'?JSON.parse(look):look,q=human(L);v=HV[id]={g:q,lk:look,x:g.x,y:g.y,z:g.z,yaw:g.yaw};q.userData.J.g=q;GV.add(q);if(o.key){q.userData.act={label:'',use:null,gk:o.key};acts.push(q);actPos.set(q,qV(g.x,g.y+1,g.z))}}
+const HV={};function viewHuman(id,g,look,dt,o={}){let v=HV[id];if(!v||v.lk!==look){if(v){actDel(v.g);GV.remove(v.g)}const L=typeof look==='string'?JSON.parse(look):look,q=human(L);v=HV[id]={g:q,lk:look,x:g.x,y:g.y,z:g.z,yaw:g.yaw};q.userData.J.g=q;GV.add(q);if(o.key){actAdd(q,o.key,'',qV(g.x,g.y+1,g.z))}}
  v.f=frame;const d=Math.hypot(g.x-_p.x,(g.y-_p.y)*1.5,g.z-_p.z),fl=Math.abs(g.y-pl.y);const kk=1-Math.exp(-dt*14);if(d<60||Math.hypot(v.x-g.x,v.z-g.z)>3){v.x=lerp(v.x,g.x,kk);v.z=lerp(v.z,g.z,kk);v.y=lerp(v.y,g.y,kk);if(Math.hypot(v.x-g.x,v.z-g.z)>2.5){v.x=g.x;v.y=g.y;v.z=g.z}let dy=g.yaw-v.yaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));v.yaw+=dy*kk}
  const z=v.zn=frame%12===0||v.zn===undefined?zoneOf(_v.set(v.x,v.y+1,v.z)):v.zn;const vis=!g.hid&&(z?(VIS.has(z)&&d<34):(!zone||NOWIN.test(zone)===false)&&d<70&&!(zone&&zones[zone].F.n<2));v.g.visible=vis;v.g.userData.held=!vis;actPos.get(v.g)?.set(v.x,v.y+1,v.z);if(!vis)return v;
  placeHuman(v.g,v.x,v.y,v.z,v.yaw,o.st);if(d<26||frame%3===0)animHuman(v.g,o.st||'stand',o.sp||0,d<26?dt:dt*3,o.use);const J=v.g.userData.J;J.ex=o.ex||'calm';faceTick(J,dt,d<14);return v}
