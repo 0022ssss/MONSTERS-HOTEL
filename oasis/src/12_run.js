@@ -1,6 +1,6 @@
 /* ---------- エレベーターと自動ドアの毎フレーム処理 ---------- */
 LFfx=(n,L)=>{const p=[L.x,L.s.y+1.2,L.dz];sfx({ding:'ding',start:'liftgo',close:'liftdoor'}[n]||n,p);if(n==='ding')sfx('liftdoor',p)};
-function liftTick(dt){for(const L of LIFTS){const mine=L.inside(pl.x,pl.z,pl.y)&&!free,door=(Math.abs(pl.x-L.x)<L.dw/2+.1&&Math.abs(pl.z-L.dz)<.55&&Math.abs(pl.y-L.s.y)<.5&&!free)||CART.blocks(L),dy=L.step(dt,{powered:power.main,blocked:door});if(dy&&mine){pl.y+=dy;pl.vy=0}if(dy)CART.ride(L,dy);L.view();if(L._ay!==L.s.y){L._ay=L.s.y;/* かごの中のボタンの場所も、いっしょに動かす */L.g.updateMatrixWorld(true);for(const o of L._ac??=acts.filter(o=>{for(let p=o;p;p=p.parent)if(p===L.g)return true;return false}))o.getWorldPosition(actPos.get(o))}const m=L.s.st==='move';if(L._m!==m){L._m=m;shadowDirty=true}}}
+function liftTick(dt){for(const L of LIFTS){const mine=L.inside(pl.x,pl.z,pl.y)&&!free,door=(GAME.on&&actors.some(a=>a.kind==='remote'&&Math.abs(a.x-L.x)<L.dw/2+.13&&Math.abs(a.z-L.dz)<.52&&Math.abs(a.y-L.s.y)<.55))||(Math.abs(pl.x-L.x)<L.dw/2+.1&&Math.abs(pl.z-L.dz)<.55&&Math.abs(pl.y-L.s.y)<.5&&!free)||CART.blocks(L),dy=L.step(dt,{powered:power.main,blocked:door});if(dy&&mine){pl.y+=dy;pl.vy=0}if(dy)CART.ride(L,dy);L.view();const m=L.s.st==='move';if(L._m!==m){L._m=m;shadowDirty=true}}}
 function autoTick(dt){autoDoorTick(dt,Math.hypot(pl.x,pl.z-ZS)<2.6&&pl.y<1.2&&pl.y>-.5&&started&&!free);weatherTick(dt)}
 /* ============================================================
    12 RUN — 操作 / 画面 / メインループ
@@ -11,9 +11,41 @@ const uiOpen=()=>!$('menu').hidden||!$('read').hidden||!$('map').hidden||shopOpe
 /* ---------- 触れる物を探す ---------- */
 const visUp=o=>{for(;o;o=o.parent)if(!o.visible)return false;return true};
 const actPos=new Map();for(const o of acts)actPos.set(o,o.getWorldPosition(new THREE.Vector3()));
-cartsInit();let tgt=null;function findTarget(){cam.updateMatrixWorld();cam.getWorldPosition(_v);cam.getWorldDirection(_d);ray.set(_v,_d);ray.near=.05;ray.far=2.5;const near=[];for(const o of acts){const u=o.userData.act;if(!u.use&&u.grab!=='hold'&&!u.gk||o.userData.held)continue;const ap_=actPos.get(o);if(!ap_)continue;if(ap_.distanceToSquared(_v)>(u.gk?20:14)||!visUp(o))continue;near.push(o)}let h=null,o=null;for(const q of ray.intersectObjects(near,true)){let p=q.object;while(p&&!(p.userData.act&&(p.userData.act.use||p.userData.act.grab==='hold'||p.userData.act.gk)))p=p.parent;if(!p)continue;if(GAME.on&&!gLabel(ME,gkOf(p))&&cartOf(p)<0)continue;h=q;o=p;break}if(!o)return null;if(o.userData.act.grab==='hold'&&!o.userData.act.use&&HAND.hidden(h,o))return null;const door=/_Leaf$/.test(o.name);for(let t=.1;t<h.distance-.12;t+=.06){const x=_v.x+_d.x*t,y=_v.y+_d.y*t,z=_v.z+_d.z*t;for(const c of near_(x,z))if(c.on&&(c.tag==='wall'||c.tag==='party'||(!door&&/_Leaf$/.test(c.tag)))&&x>c.x0&&x<c.x1&&y>c.y0&&y<c.y1&&z>c.z0&&z<c.z1)return null}return o}
+// 昇降機と持ち物は動くため別扱い。固定物は4mの区画で絞り込む。
+const staticActs=new Map(),movingActs=new Set();
+function addAim(o,p){
+ const a=o.userData.act;
+ if(!a||a.gk||/^Lift.*_Button_/.test(o.name)||o.userData.ride||!p){movingActs.add(o);return}
+ for(let q=o;q;q=q.parent)if(q===g_cart||/^Dumbwaiter/.test(q.name)){movingActs.add(o);return}
+ const k=Math.floor(p.x/4)*1000+Math.floor(p.z/4);
+ let bucket=staticActs.get(k);if(!bucket)staticActs.set(k,bucket=[]);
+ bucket.push(o);
+}
+function nearbyActs(p,near){
+ const x=Math.floor(p.x/4),z=Math.floor(p.z/4);
+ for(let i=x-1;i<=x+1;i++)for(let j=z-1;j<=z+1;j++){
+  const b=staticActs.get(i*1000+j);if(b)for(const o of b)near(o);
+ }
+ for(const o of movingActs)near(o);
+}
+function indexActions(){
+ staticActs.clear();movingActs.clear();
+ for(const o of acts)addAim(o,actPos.get(o));
+}
+cartsInit();let tgt=null;function findTarget(){cam.updateMatrixWorld();cam.getWorldPosition(_v);cam.getWorldDirection(_d);ray.set(_v,_d);ray.near=.05;ray.far=2.5;const near=[];nearbyActs(_v,o=>{
+ const u=o.userData.act;
+ if(!u||(!u.use&&u.grab!=='hold'&&!u.gk)||o.userData.held)return;
+ const ap_=actPos.get(o);if(!ap_||ap_.distanceToSquared(_v)>(u.gk?20:14)||!visUp(o))return;
+ if(o.userData.hinge||o.userData.slide)o.updateWorldMatrix(true,true);
+ else if(u.gk){
+  // 移動した直後の手渡しも、新しい座標で判定する。人物は骨格全体を再計算しない。
+  o.updateWorldMatrix(true,false);
+  for(const c of o.children)if(c.name==='HitBox'||c.material===PHITM)c.updateWorldMatrix(false,false)
+ }
+ near.push(o)
+});let h=null,o=null;for(const q of ray.intersectObjects(near,true)){let p=q.object;while(p&&!(p.userData.act&&(p.userData.act.use||p.userData.act.grab==='hold'||p.userData.act.gk)))p=p.parent;if(!p||p.userData.held)continue;if(GAME.on&&!gLabel(ME,gkOf(p))&&cartOf(p)<0)continue;h=q;o=p;break}if(!o)return null;if(o.userData.act.grab==='hold'&&!o.userData.act.use&&HAND.hidden(h,o))return null;const door=/_Leaf$/.test(o.name);for(let t=.1;t<h.distance-.12;t+=.06){const x=_v.x+_d.x*t,y=_v.y+_d.y*t,z=_v.z+_d.z*t;for(const c of near_(x,z))if(c.on&&(c.tag==='wall'||c.tag==='party'||(!door&&(/_Leaf$/.test(c.tag)||c.tag==='liftdoor'||c.tag==='glass')))&&x>c.x0&&x<c.x1&&y>c.y0&&y<c.y1&&z>c.z0&&z<c.z1)return null}return o}
 const useIt=()=>{if(GAME.on){gUse();return}if(CART.on){CART.drop();return}if(!tgt)return;const u=tgt.userData.act;if(u.use)u.use();else HAND.take(tgt);shadowDirty=true;labelOf()};
-const labelOf=()=>{if(GAME.on){gKey=ME.veh||ME.cart!=null?'':gkOf(tgt);const ci=tgt?cartOf(tgt):-1,t=ME.down>T?'':ME.veh?'':ME.cart!=null?'台車をはなす':ci>=0?CARTS[ci].label+'を押す':gLabel(ME,gKey);$('prompt').classList.toggle('on',!!t);if(t)$('promptT').textContent=t;$('dot').classList.toggle('hot',!!t);return}const u=tgt?.userData.act,t=CART.on?'台車をはなす':u?(typeof u.label==='function'?u.label():u.label)+(u.use?'':'を持つ'):'';$('prompt').classList.toggle('on',!!t);if(t)$('promptT').textContent=t;$('dot').classList.toggle('hot',!!t)};
+const labelOf=()=>{if(GAME.on){const lift=/^Lift.*_(Call|Button|Open|Close)/.test(tgt?.name||'');gKey=ME.veh||ME.cart!=null&&!lift?'':gkOf(tgt);const ci=tgt?cartOf(tgt):-1,t=ME.down>T?'':ME.veh?'':ME.cart!=null&&!lift?'台車をはなす':ci>=0?CARTS[ci].label+'を押す':gLabel(ME,gKey);$('prompt').classList.toggle('on',!!t);if(t)$('promptT').textContent=t;$('dot').classList.toggle('hot',!!t);return}const u=tgt?.userData.act,t=CART.on?'台車をはなす':u?(typeof u.label==='function'?u.label():u.label)+(u.use?'':'を持つ'):'';$('prompt').classList.toggle('on',!!t);if(t)$('promptT').textContent=t;$('dot').classList.toggle('hot',!!t)};
 window.__read=(t,b)=>{$('readT').textContent=t;$('readB').textContent=b;$('read').hidden=false;unlock()};$('read').onclick=()=>{$('read').hidden=true;lock()};
 let FOV_=70;let toastT=0;const toast=t=>{$('toast').textContent=t;$('toast').classList.add('on');toastT=2.6};
 

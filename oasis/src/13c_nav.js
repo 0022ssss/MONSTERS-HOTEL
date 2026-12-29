@@ -30,21 +30,21 @@ function route(p,q,how='st'){const os=offStair(p);if(os){const e=os.p.at(-1),r=r
  if(!step(b))return null;if(!walk(q.x,q.z))return null;return L}
 /* ---------- 歩く人 g:{x,y,z,yaw,rt,ri,pi,sp}。着いたら true ---------- */
 const agents=[];
-function goTo(g,q,how){g.to={x:q.x,y:q.y,z:q.z,yaw:q.yaw};g.rt=route(g,q,how||g.how||'lift');g.ri=0;g.pi=0;g.stk=0;g.lft=0;if(!g.rt){g.nr=(g.nr||0)+1;g.rt=null;return false}return true}
+function goTo(g,q,how){g.to={x:q.x,y:q.y,z:q.z,yaw:q.yaw};g.lin=undefined;g.rt=route(g,q,how||g.how||'lift');g.ri=0;g.pi=0;g.stk=0;g.lft=0;if(!g.rt){g.nr=(g.nr||0)+1;g.rt=null;return false}return true}
 const turnTo=(g,yaw,dt,k=9)=>{let d=yaw-g.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));g.yaw+=d*Math.min(1,dt*k)};
-function walkStep(g,X,Z,dt,v,flat){const dx=X-g.x,dz=Z-g.z,d=Math.hypot(dx,dz);if(d<.12)return true;turnTo(g,Math.atan2(dx,dz),dt,8);const s=Math.min(d,v*dt);let ox=0,oz=0;if(!flat)for(const o of agents){if(o===g||o.hid||Math.abs(o.y-g.y)>1)continue;const ex=g.x-o.x,ez=g.z-o.z,e=ex*ex+ez*ez;if(e<.3&&e>1e-4){const q=Math.sqrt(e),f=(.55-q)*1.3;ox+=ex/q*f;oz+=ez/q*f;/* 右によける */ox+=dz/d*.35*f*2;oz-=dx/d*.35*f*2}}
+function walkStep(g,X,Z,dt,v,flat){const dx=X-g.x,dz=Z-g.z,d=Math.hypot(dx,dz);if(d<.12)return true;turnTo(g,Math.atan2(dx,dz),dt,8);const s=Math.min(d,v*dt);let ox=0,oz=0;if(!flat&&d>.35)for(const o of agents){if(o===g||o.hid||Math.abs(o.y-g.y)>1)continue;const ex=g.x-o.x,ez=g.z-o.z,e=ex*ex+ez*ez;if(e<.3&&e>1e-4){const q=Math.sqrt(e),f=(.55-q)*1.3;ox+=ex/q*f;oz+=ez/q*f;/* 右によける */ox+=dz/d*.35*f*2;oz-=dx/d*.35*f*2}}
  const px=g.x,pz=g.z;g.x+=dx/d*s+ox*dt*2.2;g.z+=dz/d*s+oz*dt*2.2;if((ox||oz)&&nBlock(g.x,g.z,g.y,.16)){g.x=px+dx/d*s;g.z=pz+dz/d*s}const y=gndY(g.x,g.z,g.y+.1);g.y+=clamp(y-g.y,-dt*4,dt*4);if(Math.abs(y-g.y)>1.2)g.y=y;g.sp=v;return false}
 const doorNear=g=>{for(const d of DOORS)if(Math.abs(d.x-g.x)<1.3&&Math.abs(d.z-g.z)<1.3&&d.F===floorOf(g.y)){d.need=T;if(!d.leaf.userData.hinge.open&&d.leaf.userData.toggle){d.auto=1;fx('door',[d.x,g.y,d.z],DOORS.indexOf(d)+':1')}}};
 FXP.door=(p,a)=>{const [i,o]=String(a).split(':');DOORS[+i]?.leaf.userData.toggle(o==='1')};
 function doorsTick(){for(let i=0;i<DOORS.length;i++){const d=DOORS[i];if(!d.auto||!d.leaf.userData.hinge.open)continue;for(const a of actors)if(Math.abs(d.x-a.x)<1.4&&Math.abs(d.z-a.z)<1.4&&floorOf(a.y)===d.F)d.need=T;if(T-d.need>2.4){d.auto=0;fx('door',[d.x,FLOORS[d.F].fy,d.z],i+':0')}}}
 function agentMove(g,dt,v=1.35){g.sp=0;if(!g.rt)return true;const L=g.rt[g.ri];if(!L){g.rt=null;if(g.to?.yaw!=null)g.fy_=g.to.yaw;return true}
  g.dn=(g.dn||0)-dt;if(g.dn<0){g.dn=.3;doorNear(g)}
- if(L.t==='l'){const l=LIFTS[L.l],in_={x:l.x+((g.id||'').length*.37%1-.5)*.8,z:l.dz-1.3-((g.x*7)%1+1)%1*.6};if(!g.lft){g.lft=1;g.lt=T;l.call(L.a)}
-  if(g.lft===1){if(T-(g.lc||0)>1.2){g.lc=T;if(!(l.s.f===L.a&&l.s.st!=='move'))l.call(L.a)}turnTo(g,PI,dt);if(l.s.f===L.a&&l.s.d>.92&&l.s.st!=='move'&&agents.filter(o=>o.lin===L.l).length<6){g.lft=2;g.lin=L.l;l.s.t=Math.max(l.s.t,2.2)}else if(T-g.lt>34){/* 待ちすぎたら階段へ */const q=g.to;g.lft=0;g.rt=route(g,q,'st');g.ri=g.pi=0;return false}return false}
-  if(g.lft===2){l.s.t=Math.max(l.s.t,.8);if(walkStep(g,in_.x,in_.z,dt,v,1)||g.z<l.dz-.9){g.lft=3;g.y=l.s.y;l.call(L.b)}return false}
+ if(L.t==='l'){const l=LIFTS[L.l],in_={x:l.x+((g.lane||0)%3-1)*.48,z:l.dz-1.17-Math.floor((g.lane||0)/3)*.69};if(!g.lft){g.lft=1;g.lt=T;l.call(L.a)}
+  if(g.lft===1){if(T-(g.lc||0)>1.2){g.lc=T;if(l.s.f!==L.a||l.s.st==='move'||l.s.st==='idle'||l.s.st==='close')l.call(L.a)}turnTo(g,PI,dt);if(l.s.f===L.a&&l.s.d>.92&&l.s.st!=='move'&&agents.filter(o=>o.lin===L.l).length<6){g.lft=2;const used=new Set(agents.filter(o=>o.lin===L.l).map(o=>o.lane));g.lane=[1,0,2,4,3,5].find(k=>!used.has(k))??1;g.lin=L.l;l.s.t=Math.max(l.s.t,2.2)}else if(T-g.lt>34){/* 待ちすぎたら階段へ */const q=g.to;g.lft=0;const alt=route(g,q,'st');if(alt){g.rt=alt;g.ri=g.pi=0}return false}return false}
+  if(g.lft===2){l.s.t=Math.max(l.s.t,.8);if(walkStep(g,in_.x,in_.z,dt,v,1)){g.lft=3;g.y=l.s.y;l.call(L.b)}return false}
   if(g.lft===3){g.y=l.s.y;turnTo(g,0,dt);if(l.s.st!=='move'&&l.s.f!==L.b&&T-(g.lc||0)>2){g.lc=T;l.call(L.b)}if(l.s.f===L.b&&l.s.d>.92&&l.s.st!=='move'){g.lft=4;l.s.t=Math.max(l.s.t,1.8)}return false}
   l.s.t=Math.max(l.s.t,.6);if(walkStep(g,l.x+(g.x-l.x)*.4,l.dz+.95,dt,v,1)||g.z>l.dz+.8){g.y=FLOORS[L.b].fy;g.lft=0;g.lin=undefined;g.ri++;g.pi=0}return false}
  const p=L.p[g.pi];if(!p){g.ri++;g.pi=0;return false}const px=g.x,pz=g.z;if(walkStep(g,p[0],p[1],dt,L.t==='s'?v*.8:v,L.t==='s'))g.pi++;
- /* 動けていないとき */const m=Math.hypot(g.x-px,g.z-pz);g.stk=m<v*dt*.25?(g.stk||0)+dt:Math.max(0,(g.stk||0)-dt);if(g.stk>2.4){g.stk=0;g.sk=(g.sk||0)+1;const q=g.to;if(g.sk%3===0&&L.p.length){g.x=p[0];g.z=p[1];g.y=gndY(g.x,g.z,g.y+.3);g.pi++}else{g.rt=route(g,q,g.how||'lift');g.ri=g.pi=0}}return false}
+ /* 動けていないとき */const m=Math.hypot(g.x-px,g.z-pz);g.stk=m<v*dt*.25?(g.stk||0)+dt:Math.max(0,(g.stk||0)-dt);if(g.stk>2.4){g.stk=0;g.sk=(g.sk||0)+1;const q=g.to;const alt=route(g,q,g.sk%3===0?'st':g.how||'lift');if(alt){g.rt=alt;g.ri=g.pi=0}}return false}
 /* 操作する場所のすぐ近くで、立てる点 */
 const standBy=(x,y,z,r=1.1)=>{const n=floorOf(y,x,z),V=navOf(n);let b=null,bd=1e9;for(let a=0;a<16;a++)for(const q of[r*.7,r,r*1.35]){const X=x+Math.sin(a*PI/8)*q,Z=z+Math.cos(a*PI/8)*q,c=nCell(V,X,Z);if(!nOk(V,...c))continue;const d=Math.abs(q-r)+(V.b[c[1]*V.w+c[0]]===2?.3:0);if(d<bd){bd=d;b={x:X,y:n===0?RY:n===2&&!(x>INSIDE[0]&&x<INSIDE[1]&&z>INSIDE[2]&&z<INSIDE[3])?hgt(X,Z):FLOORS[n].fy,z:Z,yaw:Math.atan2(x-X,z-Z)}}}return b||{x,y,z,yaw:0}};

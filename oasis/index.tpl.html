@@ -66,6 +66,24 @@ kbd{font:700 14px/1 inherit;background:var(--ink);color:#2a1c12;border-radius:4p
 #shopL.fac{display:block}.fc{display:flex;gap:14px;align-items:center;border:1px solid #1f6b3f;padding:9px 12px;margin:0 0 7px}.fc b{min-width:11em}.fc span{flex:1;font-size:14px}.fc button{min-width:7.5em}.fw{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}.fw div{border:1px solid #1f6b3f;padding:9px 12px;font-size:14px;line-height:1.6;white-space:pre-line}.fb{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 12px}
 .pi .pic.unk{display:grid;place-items:center}.pi .pic.unk::after{content:"？";font-size:46px;color:#1a7237}#shopL.dex .pic{width:118px;height:118px}#shopL.role{display:block}.rl{border:1px solid #1a7237;padding:8px 10px;margin:8px 0}.rl b{font-weight:400;color:#c4ffd6;font-size:18px}.rb{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.rb button[aria-pressed=true]{background:#1a7237;color:#eafff0}
 @media(max-width:700px){#tab .cols{grid-template-columns:1fr}#tabR{grid-template-columns:repeat(3,minmax(0,1fr))!important}#tool{display:none!important}}
+/* 受付で説明と部屋番号が重ならないよう、横幅を分ける */
+@media(max-width:1180px){
+ #top{left:10px;top:10px;font-size:13px;max-width:26vw}
+ #hT,#hM{font-size:18px}#top div{gap:6px;flex-wrap:wrap}
+ #tasks{top:10px;right:10px;max-width:32vw;grid-template-columns:minmax(0,1fr)}
+ #tasks li{max-width:100%;min-width:0;font-size:13px;gap:6px;padding:3px 7px}
+ #tasks span{min-width:0}
+ #tut{left:47%;width:38vw;top:10px;font-size:13px;line-height:1.32;padding:7px 10px}
+}
+@media(max-width:640px){
+ #tut{top:88px;width:88vw;left:50%;font-size:12px}
+ #tasks{max-width:52vw;gap:2px}#tasks li{font-size:11px}
+ #top{max-width:41vw}
+}
+.key-focus #tut{visibility:hidden}
+.key-focus #tasks{gap:0}
+.key-focus #tasks li:not(.urg),.key-focus #tasks li.urg~li.urg{display:none}
+.key-focus #toast{bottom:4px;max-width:88vw;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;font-size:13px}
 </style></head><body data-mode="title">
 <canvas id="view" aria-label="ホテルの3D表示"></canvas>
 <div id="title"><h1>Monsters<br>Oasis</h1><p>砂漠のオアシスに建つ6階建ての宮殿ホテルを営業します。15室のお客様をもてなし、地下遺跡の怪異を鎮めましょう。</p>
