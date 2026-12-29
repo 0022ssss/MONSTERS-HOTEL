@@ -21,7 +21,7 @@ function gLabel(a,key){const h=heldOf(a);if(!key)return'';const p=key[0],id=key.
  if(p==='g')return guestLabel(a,id,h);if(p==='m')return monLabel(a,id,h);if(p==='v')return vehLabel(a,key);
  if(p==='x'){if(OVR[id]){const l=OVR[id].label(a,h);if(l)return l}const o=XOBJ[id],l=o?.userData.act.label;return typeof l==='function'?l():l||''}return''}
 function doAct(a,key){if(!S||a.down>T)return;const h=heldOf(a),p=key[0],id=key.slice(2);a.re=T+.35;
- if(p==='P'){/* 置く */if(!h)return;const v=id.split(',');if(v[0]==='@'){const at=v[1];if(occOf(at)){say(a,'ここには置けません');return}const k=HS[at]?.kind;if(k&&!h.t.startsWith(k.replace(/\d/g,''))&&k!==h.t){say(a,'ここには置けません');return}dropI(a,h,null,at)}else dropI(a,h,{x:+v[0],y:+v[1],z:+v[2],r:+v[3]});return}
+ if(p==='P'){/* 置く */if(!h)return;const v=id.split(',');if(v[0]==='@'){const at=v[1];if(/^Altar_Gem/.test(at)&&h.t==='gem'){HOTS.altar.use(a,h);return}if(occOf(at)){say(a,'ここには置けません');return}const k=HS[at]?.kind;if(k&&!h.t.startsWith(k.replace(/\d/g,''))&&k!==h.t){say(a,'ここには置けません');return}dropI(a,h,null,at)}else dropI(a,h,{x:+v[0],y:+v[1],z:+v[2],r:+v[3]});return}
  if(p==='R'){if(a.held2){const q=a.held;a.held=a.held2;a.held2=q;touchI()}return}
  if(a.veh){vehAct(a,key);return}
  if(p==='i'){const i=S.items[id];if(!i||i.by)return;const c=combo(h,i,a);if(c){c[2](a,h,i);return}const h2=held2Of(a),c2=combo(h2,i,a);if(c2){c2[2](a,h2,i);return}if(i.t==='tray'&&!h&&!trayCan(a,i))return;takeItem(a,id);return}

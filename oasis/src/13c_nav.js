@@ -17,7 +17,11 @@ function pathIn(n,x0,z0,x1,z1){const V=navOf(n),A=nSnap(V,x0,z0,8),Z_=nSnap(V,x1
 /* 階段の折れ線:東西の階段塔・大階段・遺跡への階段 */
 const stairPts=(n,up,east)=>{const A=east?4.69:-3.4,Bx=east?3.42:-4.69,U=[[A,-1.95],[A,-2.7],[A,-7.3],[Bx,-7.3],[Bx,-2.7],[Bx,-1.95]];return up?U:U.slice().reverse()};
 /* 階をまたぐ道。how: 'lift'(客) 's'(従業員用) 'st'(階段) */
-function route(p,q,how='st'){const a=floorOf(p.y),b=floorOf(q.y),L=[];let x=p.x,z=p.z,n=a;const walk=(X,Z)=>{const r=pathIn(n,x,z,X,Z);if(!r)return false;L.push({t:'w',p:r,n});x=X;z=Z;return true};
+/* 階段の途中にいるときは、まず近い方の階へ出る */
+function offStair(p){const F=k=>FLOORS[k].fy,X=p.x,Z=p.z;if(Math.abs(X)>2.7&&Math.abs(X)<5.4&&Z<-1.98&&Z>-8.3){let k=0;for(let i=1;i<=8;i++)if(p.y>=F(i)-.12)k=i;const h=p.y-F(k);if(k<1||h<.12&&Z>-2.6)return null;const e=X>0,U=stairPts(0,true,e),lo=Math.abs(X-U[0][0])<Math.abs(X-U[3][0]);if(lo||k>=8)return{n:k,p:[[U[1][0],U[1][1]],[U[0][0],U[0][1]],[U[0][0],-1.6]]};return{n:k+1,p:[[U[4][0],U[4][1]],[U[5][0],U[5][1]],[U[5][0],-1.6]]}}
+ if(Math.abs(X+1.2)<1.6&&Z>12.2&&Z<23.6&&p.y<F(1)-.15&&p.y>RY+.15)return p.y>(F(1)+RY)/2?{n:1,p:[[-1.2,12.6],[-1.2,11.9]]}:{n:0,p:[[-1.2,23.4],[-1.2,24]]};
+ if(Math.abs(X-3.65)<1.3&&Z>11.3&&Z<18.6&&p.y>F(2)+.15&&p.y<F(3)-.15)return p.y>(F(2)+F(3))/2?{n:3,p:[[3.65,11.6],[3.65,11]]}:{n:2,p:[[3.65,18.3],[3.65,18.8]]};return null}
+function route(p,q,how='st'){const os=offStair(p);if(os){const e=os.p.at(-1),r=route({x:e[0],y:os.n===0?RY:FLOORS[os.n].fy,z:e[1]},q,how);return r&&[{t:'s',p:os.p},...r]}const a=floorOf(p.y),b=floorOf(q.y),L=[];let x=p.x,z=p.z,n=a;const walk=(X,Z)=>{const r=pathIn(n,x,z,X,Z);if(!r)return false;L.push({t:'w',p:r,n});x=X;z=Z;return true};
  const step=(to)=>{if(to===n)return true;/* 遺跡 */if(n===0){if(!walk(-1.2,23.9))return false;L.push({t:'s',p:[[-1.2,23.4],[-1.2,12.6],[-1.2,11.9]]});x=-1.2;z=11.9;n=1;return step(to)}if(to===0){if(!step(1)||!walk(-1.2,11.9))return false;L.push({t:'s',p:[[-1.2,12.6],[-1.2,23.4],[-1.2,24.0]]});x=-1.2;z=24;n=0;return true}
   if(how!=='st'&&!(how==='lift'&&(n<2||to<2))){const c=how==='s'?[LIFTS[2]]:[LIFTS[0],LIFTS[1]],l=c.sort((u,v)=>Math.abs(u.s.y-FLOORS[n].fy)-Math.abs(v.s.y-FLOORS[n].fy))[0];if(!walk(l.x,l.dz+1.0))return false;L.push({t:'l',l:LIFTS.indexOf(l),a:n,b:to});x=l.x;z=l.dz+1.0;n=to;return true}
   if(how!=='st'&&false)return false;
