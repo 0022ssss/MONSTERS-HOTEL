@@ -11,7 +11,7 @@ function layerRank(){const R={M_dune:0,M_sandb:1,M_hiero:1,M_zell:2,M_geom:2,M_a
 layerRank();
 /* 奥行きを書かない薄い板(窓ガラス・隅の陰)は、まとめても見た目が変わらない */
 /* 「軽い」では、模様の無い素材はつやの差を描かないので、同じ1つの素材にまとめて描く回数を減らす */
-const CELL_=Q==='low'?70:24,plain_=new Set(Q==='low'?['satin','gloss','metal','leather_'].map(k=>M[k]).filter(Boolean):[]),same_=m=>plain_.has(m)?M.matte:m;
+const CELL_=Q==='low'?70:38,plain_=new Set(Q==='low'?['satin','gloss','metal','leather_'].map(k=>M[k]).filter(Boolean):[]),same_=m=>plain_.has(m)?M.matte:m;
 const flat_=q=>/^(M_glass|FX_AO)$/.test(q.name)&&!q.depthWrite;
 /* 描いている最中だけ、まとめ終えた元の物を子の一覧から外して見せる。何千個もの物を毎コマたどらずに済む */
 let _ren=0;const slim=p=>{if(!p||p.userData.slim)return;p.userData.slim=1;let all=p.children,few=null;Object.defineProperty(p,'children',{configurable:true,enumerable:true,get:()=>_ren?few||(few=all.filter(o=>o.updateMatrixWorld!==BNO)):all,set:v=>{all=v;few=null}});p.userData.slimR=()=>{few=null}};const fat=o=>{for(let p=o;p;p=p.parent)p.userData.slimR?.()};

@@ -34,7 +34,7 @@ const E={hour:17.4,night:.6,day:.2};window.__env=E;
 const _ca=new THREE.Color(),_cb=new THREE.Color();
 const mixHex=(o,a,b,t)=>o.copy(_ca.set(a)).lerp(_cb.set(b),t);
 /* ---------- 天候 ----------  cloud=雲 wind=風 fog=霧の濃さの倍率 sun=日差しの残り sand=砂の量 */
-const WEATHER={sunny:{n:'晴れ',cloud:.04,rain:0,wind:.5,fog:1,sun:1,sand:0},cloudy:{n:'曇り',cloud:.8,rain:0,wind:.9,fog:1.4,sun:.35,sand:0},windy:{n:'強い風',cloud:.2,rain:0,wind:1.9,fog:2.1,sun:.8,sand:.12},sandstorm:{n:'砂嵐',cloud:.55,rain:0,wind:3.4,fog:15,sun:.16,sand:1}};
+const WEATHER={sunny:{n:'晴れ',cloud:.04,rain:0,wind:.5,fog:1,sun:1,sand:0},cloudy:{n:'曇り',cloud:.8,rain:0,wind:.9,fog:1.4,sun:.35,sand:0},windy:{n:'強い風',cloud:.2,rain:0,wind:1.9,fog:2.1,sun:.8,sand:.12},sandstorm:{n:'砂嵐',cloud:.97,rain:0,wind:3.4,fog:9,sun:.16,sand:1}};
 const WS={key:'sunny',cloud:.04,rain:0,wind:.5,fog:1,sun:1,sand:0,wet:0};let WG=null;
 function setWeather(k,snap){WS.key=k;WG={...WEATHER[k]};if(snap){for(const q in WG)if(q!=='n')WS[q]=WG[q];setHour(E.hour)}}
 /* 天気はゆっくり変わる。砂嵐はゆっくり押し寄せる */
