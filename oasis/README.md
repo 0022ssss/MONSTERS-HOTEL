@@ -16,3 +16,7 @@
 ## 検査(Playwright + three.js が必要)
 `tools/check.py` 到達・ベッドの両側・台車・廊下の幅 / `walk.py` 階段・全階・遺跡・屋外を実際に走る / `play.py` 昇降機・移動時間・品物が取れるか /
 `hands.py` トレー・鍵・置く・台車 / `overlap.py` 重なり / `zf.py` 面のちらつき / `perf.py` 描画回数とメモリ
+
+## 本とパソコン（ランク1〜4と同じ形）
+- `book/art.js`・`book/text.js`：運用書と調理書の絵と文章。画面の仕組みは `shared/90_book.js` を組み立て時に読み込む（元のファイルは変えない）。文字を増やしたら `python3 book/make.py`（要 fontTools、`YOMOGI` に Yomogi の ttf）
+- `src/18d_pc.js`：フロントのパソコン（緑の画面）。`src/19a_ui.js`：右上の仕事・一覧（Tab）・台帳。`src/19c_book.js`：置いてある本・早送り・BGM

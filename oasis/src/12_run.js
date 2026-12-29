@@ -7,7 +7,7 @@ function autoTick(dt){autoDoorTick(dt,Math.hypot(pl.x,pl.z-ZS)<2.6&&pl.y<1.2&&pl
    ============================================================ */
 const _p=new THREE.Vector3(),_v=new THREE.Vector3(),_d=new THREE.Vector3(),ray=new THREE.Raycaster();ray.layers.set(0);
 let started=false,locked=false,wantLock=false,freeLook=false,sens=1,flow=false,torchKey=false,roofOn=true;
-const uiOpen=()=>!$('menu').hidden||!$('read').hidden||!$('map').hidden||!$('tab').hidden;
+const uiOpen=()=>!$('menu').hidden||!$('read').hidden||!$('map').hidden||shopOpen;
 /* ---------- 触れる物を探す ---------- */
 const visUp=o=>{for(;o;o=o.parent)if(!o.visible)return false;return true};
 const actPos=new Map();for(const o of acts)actPos.set(o,o.getWorldPosition(new THREE.Vector3()));
@@ -15,13 +15,13 @@ cartsInit();let tgt=null;function findTarget(){cam.updateMatrixWorld();cam.getWo
 const useIt=()=>{if(GAME.on){gUse();return}if(CART.on){CART.drop();return}if(!tgt)return;const u=tgt.userData.act;if(u.use)u.use();else HAND.take(tgt);shadowDirty=true;labelOf()};
 const labelOf=()=>{if(GAME.on){gKey=ME.veh||ME.cart!=null?'':gkOf(tgt);const ci=tgt?cartOf(tgt):-1,t=ME.down>T?'':ME.veh?'':ME.cart!=null?'台車をはなす':ci>=0?CARTS[ci].label+'を押す':gLabel(ME,gKey);$('prompt').classList.toggle('on',!!t);if(t)$('promptT').textContent=t;$('dot').classList.toggle('hot',!!t);return}const u=tgt?.userData.act,t=CART.on?'台車をはなす':u?(typeof u.label==='function'?u.label():u.label)+(u.use?'':'を持つ'):'';$('prompt').classList.toggle('on',!!t);if(t)$('promptT').textContent=t;$('dot').classList.toggle('hot',!!t)};
 window.__read=(t,b)=>{$('readT').textContent=t;$('readB').textContent=b;$('read').hidden=false;unlock()};$('read').onclick=()=>{$('read').hidden=true;lock()};
-let toastT=0;const toast=t=>{$('toast').textContent=t;$('toast').classList.add('on');toastT=2.6};
+let FOV_=70;let toastT=0;const toast=t=>{$('toast').textContent=t;$('toast').classList.add('on');toastT=2.6};
 
 /* ---------- マウス ---------- */
 const lock=()=>{if(touch||mode!=='play')return;$('menu').hidden=true;wantLock=true;try{const p=canvas.requestPointerLock();p?.catch?.(()=>{freeLook=true})}catch(e){freeLook=true}setTimeout(()=>{if(wantLock&&!locked&&!uiOpen())freeLook=true},700)};
 const unlock=()=>{wantLock=false;freeLook=false;for(const k in keys)keys[k]=false;document.exitPointerLock?.()};
 document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===canvas;if(locked)freeLook=false;else if(started&&!uiOpen()&&wantLock)openMenu()});
-const openMenu=()=>{unlock();$('menu').hidden=false;syncMenu()},closeMenu=()=>{$('menu').hidden=true;lock()};
+const openMenu=()=>{unlock();$('menu').hidden=false;if(GAME.on&&isHost())saveNow();syncMenu()},closeMenu=()=>{$('menu').hidden=true;lock()};
 const look=(dx,dy,k=.0021)=>{const o=free?fc:pl;o.yaw-=dx*k*sens;o.pitch=clamp(o.pitch-dy*k*sens,-1.5,1.5)};
 canvas.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')return;audioInit();if(mode!=='play')return;if(over)return;if(!locked&&!freeLook){lock();return}if(GAME.on){gMouse(e.button,1);return}if(e.button===0)useIt()});addEventListener('pointerup',e=>{if(GAME.on)gMouse(e.button,0)});
 addEventListener('pointermove',e=>{if(e.pointerType==='touch'||mode!=='play'||uiOpen())return;if(locked||freeLook)look(clamp(e.movementX,-160,160),clamp(e.movementY,-160,160))});addEventListener('contextmenu',e=>e.preventDefault());
@@ -67,7 +67,7 @@ addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'&&e.target.type!=='r
  if(!$('map').hidden){if(['Tab','Escape','KeyE'].includes(e.code)){MAP.close();lock()}return}if(e.code==='Tab'&&$('menu').hidden&&$('read').hidden){MAP.open();return}if(e.code==='Escape'||e.code==='Tab'){if(!$('read').hidden){$('read').hidden=true;lock()}else if(!$('menu').hidden)closeMenu();else openMenu();return}
  if(!$('read').hidden){if(e.code==='KeyE'){$('read').hidden=true;lock()}return}if(!$('menu').hidden)return;keys[e.code]=true;
  if(e.code==='KeyE')useIt();if(e.code==='KeyF'){torchOn=!torchOn;sfx('switch')}if(e.code==='KeyN')nightDay();if(e.code==='KeyG')HAND.place();if(e.code==='KeyY')nextWeather();if(e.code==='KeyC'&&!free)DEV.col();if(e.code==='KeyP')DEV.fps();if(e.code==='KeyB')DEV.speed();if(e.code==='KeyO')DEV.target();if(/^Digit[1-9]$/.test(e.code))DEV.floor(+e.code[5]-1);if(e.code==='KeyL')zoneLights();if(e.code==='KeyM'){setOver(!over);if(over)unlock();else lock()}if(e.code==='KeyH')hint(9);if(e.code==='KeyT')nextTime();if(e.code==='KeyV')setFree(!free);if(e.code==='KeyR'&&free)cutaway()});
-addEventListener('keyup',e=>{keys[e.code]=false});addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
+addEventListener('keyup',e=>{keys[e.code]=false;if(e.code==='Tab')closeTab()});addEventListener('blur',()=>{closeTab();for(const k in keys)keys[k]=false});
 /* ---------- タッチ ---------- */
 const tm={};canvas.addEventListener('touchstart',e=>{audioInit();for(const t of e.changedTouches){const L_=t.clientX<innerWidth*.42&&mode==='play';tm[t.identifier]={L:L_,x:t.clientX,y:t.clientY,x0:t.clientX,y0:t.clientY};if(L_)$('joy').style.cssText=`left:${t.clientX-56}px;top:${t.clientY-56}px;display:block`}e.preventDefault()},{passive:false});
 canvas.addEventListener('touchmove',e=>{for(const t of e.changedTouches){const m=tm[t.identifier];if(!m)continue;if(m.L){let dx=(t.clientX-m.x0)/52,dy=(t.clientY-m.y0)/52;const l=Math.hypot(dx,dy);if(l>1){dx/=l;dy/=l}joy={x:dx,y:dy};$('nub').style.transform=`translate(${dx*34}px,${dy*34}px)`}else if(mode==='play'){look(t.clientX-m.x,t.clientY-m.y,.0052);m.x=t.clientX;m.y=t.clientY}}e.preventDefault()},{passive:false});
@@ -78,7 +78,7 @@ canvas.addEventListener('wheel',e=>{if(over){ov.h=clamp(ov.h*(1+Math.sign(e.delt
 document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{ov.f=b.dataset.f===''?null:+b.dataset.f;setCut(ov.f);if(ov.f!==null&&ov.h>60){ov.h=42;ov.x=0;ov.z=ov.f<4?5:1}buildOv()});$('ovX').onclick=()=>{setOver(false);lock()};
 /* 案内は必要なときだけ出す */
 let statT=0,hintT=0;const showStat=(t=3.2)=>{statT=t;$('stat').classList.add('on')},hint=t=>{hintT=t;$('hint').classList.add('on')};
-$('bW').onclick=()=>HAND.place();$('bE').onclick=useIt;$('bN').onclick=nightDay;$('bV').onclick=()=>setFree(!free);$('bM').onclick=openMenu;$('bT').onclick=()=>MAP.open();
+$('bW').onclick=()=>HAND.place();$('bE').onclick=useIt;$('bN').onclick=nightDay;$('bV').onclick=()=>setFree(!free);$('bM').onclick=openMenu;$('bT').onclick=()=>{if(!GAME.on)MAP.open();else tabOpen?closeTab():openTab()};
 
 /* ---------- メニュー ---------- */
 function syncMenu(){$('hr').value=hour;document.querySelectorAll('[data-w]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.w===WS.key));$('hrT').textContent=hhmm(hour);$('mFree').setAttribute('aria-pressed',free);$('mFlow').setAttribute('aria-pressed',flow)}
@@ -105,7 +105,7 @@ function step(dt){T+=dt;frame++;for(let i=tweens.length-1;i>=0;i--){const w=twee
  if(started&&!uiOpen()&&frame%3===0&&!free){const t=findTarget();if(t!==tgt){tgt=t;setOutline(t)}labelOf()}else if(free&&tgt){tgt=null;setOutline(null);labelOf()}
  torch.intensity+=((torchOn?22:0)-torch.intensity)*Math.min(1,dt*18);if(!torchOn&&torch.intensity<.05)torch.intensity=0;torch.shadow.autoUpdate=torch.intensity>0&&Q!=='low';
  if(toastT>0&&(toastT-=dt)<=0)$('toast').classList.remove('on');if(statT>0&&(statT-=dt)<=0)$('stat').classList.remove('on');if(hintT>0&&(hintT-=dt)<=0)$('hint').classList.remove('on');if((hudT-=dt)<=0){hudT=.25;const n=placeName(_p,zone);if(n!==plc){plc=n;if(started&&!free)showStat()}$('place').textContent=n;$('clock').textContent=hhmm(hour)}
- if(GAME.on)gamePost(dt);if(AC){cam.getWorldDirection(_d);listener(cam.position,_d);amb.wind.gain.value=0;ambTick(dt,started)}}
+ if(GAME.on)gamePost(dt);if(AC){cam.getWorldDirection(_d);listener(cam.position,_d);amb.wind.gain.value=0;ambTick(dt,started&&AMB_ON)}}
 let plc='';const _ovp=new THREE.Vector3(),sunC_=new THREE.Vector3(1,0,-3);
 /* 日差しの影の範囲を、見ている場所に合わせて動かす */
 function sunFollow(){const g=12,x=over?ov.x:_p.x,z=over?ov.z:_p.z,X=clamp(Math.round(x/g)*g,-96,96),Z_=clamp(Math.round(z/g)*g,-84,96),y=Math.max(0,hgt(X,Z_));if(X===sunC_.x&&Z_===sunC_.z)return;sunC_.set(X,0,Z_);const d=sun.position.clone().sub(sun.target.position);sun.target.position.set(X,y,Z_);sun.position.copy(sun.target.position).add(d);sun.target.updateMatrixWorld();shadowDirty=true}

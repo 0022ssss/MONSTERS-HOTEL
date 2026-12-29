@@ -40,5 +40,5 @@ for(const R_ of RM){const i=R_.i,t=wpos(R_.k+'_TowelRail'),v=wpos(R_.k+'_Amenity
    if(d)return;if(/^d(sheet|towel)$/.test(h?.t)){S.chute+=h.d.n||1;delItem(h.id)}if(!S.chute){say(a,'使用済みリネンがありません');return}const n=Math.min(8,S.chute);S.chute-=n;S.lau.w[i]={n,t:TT*(1-.15*UP('laun'))};fx('washer',P_)})}}
 function laundryTick(dt){for(const k of['w','d'])S.lau[k].forEach((m,i)=>{if(m&&m.t>0){m.t-=dt;if(m.t<=0)fx('ding',[PLACES.Washers.op.x,FB1.fy+1,PLACES.Washers.op.z])}})}
 COMBO.push([(h,i)=>h.t==='lost'&&false,'',()=>{}]);
-for(const n of['Util1F_Lost','Util2F_Lost'])OVR[n]={label:(a,h)=>h?.t==='lost'?'忘れ物を預ける':'',use:(a,h)=>{delItem(h.id);earn(18,'チップ',a);rateUp('serve',.02);say(a,'忘れ物をお預かりしました')}};
+for(const n of['Util3F_Lost','Util4F_Lost','Security_Lost'])if(XOBJ[n])OVR[n]={label:(a,h)=>h?.t==='lost'?'忘れ物を預ける':'',use:(a,h)=>{delItem(h.id);earn(18,'チップ',a);rateUp('serve',.02);say(a,'忘れ物をお預かりしました')}};
 {const p=DESK[1];hot('lostf',-6.0,F1.fy+1.12,14.9,.5,.3,.5,(a,h)=>h?.t==='lost'?'忘れ物を受付で預かる':'',(a,h)=>{if(h?.t!=='lost')return;delItem(h.id);earn(18,'チップ',a);rateUp('serve',.02);fx('ok',a)})}

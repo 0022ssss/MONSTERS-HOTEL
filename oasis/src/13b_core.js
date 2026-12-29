@@ -55,10 +55,10 @@ const V3A=p=>({x:p[0],y:p[1],z:p[2]});
 const fmt=n=>'$'+Math.round(n).toLocaleString('en-US');
 function earn(n,why,p){n=Math.round(n);S.money+=n;S.sum[why]=(S.sum[why]||0)+n;S.tot[why]=(S.tot[why]||0)+n;if(n>0&&p)fx('cash',p,'+'+fmt(n));}
 const RK=['clean','food','serve','equip','safe','act'],RN={clean:'清潔さ',food:'料理',serve:'接客',equip:'設備',safe:'安全性',act:'アクティビティ'};
-const stars=()=>RK.reduce((s,k)=>s+S.rate[k],0)/6;const rateUp=(k,v)=>{S.rate[k]=clamp(S.rate[k]+v,1,5)};
+const stars=()=>RK.reduce((s,k)=>s+S.rate[k],0)/6;const rateUp=(k,v)=>{S.rate[k]=clamp(S.rate[k]+(v>0?v*(1+.15*UP('lobby')):v),1,5)};
 /* ---------- 1日の流れ。実時間は約18分 ---------- */
 const HSEG=[[14,16,120],[16,19,200],[19,22,200],[22,24,90],[0,5,170],[5,8,120],[8,11,110],[11,14,70]];const hSpeed=h=>{for(const [a,b,s] of HSEG)if(h>=a&&h<b)return(b-a)/s;return 1/60};
 const PHN=h=>h>=14&&h<16?'開店準備':h>=16&&h<19?'チェックイン':h>=19&&h<22?'夕食とルームサービス':h>=22?'スパと夜の営業':h<5?'深夜':h<8?'朝食の準備':h<11?'チェックアウト':'客室清掃と補充';
 const hrs=()=>{const h=S.h-14;return h<0?h+24:h};/* その日の14時からの経過時間 */
-const S0=()=>({v:1,n:0,day:1,h:14,money:3000,rate:{clean:3,food:3,serve:3,equip:3,safe:3,act:3},items:{},iv:0,tk:{},guests:{},mon:{},orders:{},rooms:ROOMS_.map(r=>({no:r.no,st:'ok',bed:0,bs:0,tw:1,am:1,by:null})),stains:{},st:{},bd:{},veh:{},req:{},sum:{},tot:{},upg:{},dex:{},fdex:{},tdex:{},rec:{},fruit:{},ev:{},evs:{},pool:{d:.1,q:1,t:0,on:1},spa:{b:1,aroma:.5,d:0,heat:1},ruin:{},storm:{s:0,t:0,out:0,sh:0},lau:{w:[],d:[]},dw:{},chute:0,plates:24,glass:24,dplates:0,menu:[],roles:{},stat:{co:0,rev:0,fail:0,mon:0,dish:0,fish:0},used:0,boss:0,danger:0,seen:{},rv:[],camp:{fire:0,wood:0,set:0},tut:0});
+const S0=()=>({v:1,n:0,day:1,h:14,money:3000,rate:{clean:3,food:3,serve:3,equip:3,safe:3,act:3},items:{},iv:0,tk:{},guests:{},mon:{},orders:{},rooms:ROOMS_.map(r=>({no:r.no,st:'ok',bed:0,bs:0,tw:1,am:1,by:null})),stains:{},st:{},bd:{},veh:{},req:{},sum:{},tot:{},upg:{},dex:{},fdex:{},tdex:{},rec:{},fruit:{},ev:{},evs:{},pool:{d:.1,q:1,t:0,on:1},spa:{b:1,aroma:.5,d:0,heat:1},ruin:{},storm:{s:0,t:0,out:0,sh:0},lau:{w:[],d:[]},dw:{},chute:0,plates:24,glass:24,dplates:0,menu:[],roles:{},fac:{},stat:{co:0,rev:0,fail:0,mon:0,dish:0,fish:0},used:0,boss:0,danger:0,seen:{},rv:[],camp:{fire:0,wood:0,set:0},tut:0});
 /* 物の種類→名前(食材) と 料理は 15c で定義 */
