@@ -1,6 +1,6 @@
 /* ---------- エレベーターと自動ドアの毎フレーム処理 ---------- */
 LFfx=(n,L)=>{const p=[L.x,L.s.y+1.2,L.dz];sfx({ding:'ding',start:'liftgo',close:'liftdoor'}[n]||n,p);if(n==='ding')sfx('liftdoor',p)};
-function liftTick(dt){for(const L of LIFTS){const mine=L.inside(pl.x,pl.z,pl.y)&&!free,door=(Math.abs(pl.x-L.x)<L.dw/2+.1&&Math.abs(pl.z-L.dz)<.55&&Math.abs(pl.y-L.s.y)<.5&&!free)||CART.blocks(L),dy=L.step(dt,{powered:power.main,blocked:door});if(dy&&mine){pl.y+=dy;pl.vy=0}if(dy)CART.ride(L,dy);L.view();const m=L.s.st==='move';if(L._m!==m){L._m=m;shadowDirty=true}}}
+function liftTick(dt){for(const L of LIFTS){const mine=L.inside(pl.x,pl.z,pl.y)&&!free,door=(Math.abs(pl.x-L.x)<L.dw/2+.1&&Math.abs(pl.z-L.dz)<.55&&Math.abs(pl.y-L.s.y)<.5&&!free)||CART.blocks(L),dy=L.step(dt,{powered:power.main,blocked:door});if(dy&&mine){pl.y+=dy;pl.vy=0}if(dy)CART.ride(L,dy);L.view();if(L._ay!==L.s.y){L._ay=L.s.y;/* かごの中のボタンの場所も、いっしょに動かす */L.g.updateMatrixWorld(true);for(const o of L._ac??=acts.filter(o=>{for(let p=o;p;p=p.parent)if(p===L.g)return true;return false}))o.getWorldPosition(actPos.get(o))}const m=L.s.st==='move';if(L._m!==m){L._m=m;shadowDirty=true}}}
 function autoTick(dt){autoDoorTick(dt,Math.hypot(pl.x,pl.z-ZS)<2.6&&pl.y<1.2&&pl.y>-.5&&started&&!free);weatherTick(dt)}
 /* ============================================================
    12 RUN — 操作 / 画面 / メインループ

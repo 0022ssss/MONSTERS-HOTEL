@@ -34,7 +34,7 @@ const aoMat=(()=>{const c=document.createElement('canvas');c.width=64;c.height=4
 class AO{constructor(){this.p=[];this.u=[]}
  q(a,b,c,d){this.p.push(...a,...b,...c,...a,...c,...d);this.u.push(0,0,1,0,1,1,0,0,1,1,0,1)}
  room(x0,x1,z0,z1,w=.42){const f=FY+.005,t=CEIL-.004,e=.004;for(const y of[f,t]){this.q([x0,y,z0],[x0+w,y,z0],[x0+w,y,z1],[x0,y,z1]);this.q([x1,y,z0],[x1-w,y,z0],[x1-w,y,z1],[x1,y,z1]);this.q([x0,y,z0],[x0,y,z0+w],[x1,y,z0+w],[x1,y,z0]);this.q([x0,y,z1],[x0,y,z1-w],[x1,y,z1-w],[x1,y,z1])}
-  for(const [x,s] of[[x0,1],[x1,-1]])for(const [z,r] of[[z0,1],[z1,-1]]){this.q([x+s*e,FY,z],[x+s*e,FY,z+r*.24],[x+s*e,CEIL,z+r*.24],[x+s*e,CEIL,z]);this.q([x,FY,z+r*e],[x+s*.24,FY,z+r*e],[x+s*.24,CEIL,z+r*e],[x,CEIL,z+r*e])}return this}
+  for(const [x,s] of[[x0,1],[x1,-1]])for(const [z,r] of[[z0,1],[z1,-1]]){this.q([x+s*e,FY,z+r*e*.8],[x+s*e,FY,z+r*.24],[x+s*e,CEIL,z+r*.24],[x+s*e,CEIL,z+r*e*.8]);this.q([x+s*e,FY,z+r*e],[x+s*.24,FY,z+r*e],[x+s*.24,CEIL,z+r*e],[x+s*e,CEIL,z+r*e])}return this}
  build(n){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(this.p,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(this.u,2));const m=new THREE.Mesh(g,aoMat);m.name=n;m.userData.fx=true;m.renderOrder=1;return m}}
 
 /* ---------- 扉ユニット ---------- */
