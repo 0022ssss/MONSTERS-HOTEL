@@ -7,7 +7,7 @@ let S=null,ME=null;const actors=[];const actorOf=id=>actors.find(a=>a.id===id);
 const rnd1=a=>a[Math.random()*a.length|0],isHost=()=>NET.role!=='client',R2=v=>Math.round(v*100)/100;
 const hyp=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),near3=(a,b,r,h=1.6)=>Math.abs(a.y-b.y)<h&&hyp(a,b)<r;
 const wpos=o=>{const o_=typeof o==='string'?root.getObjectByName(o):o;if(!o_)return null;o_.updateWorldMatrix(true,false);return o_.getWorldPosition(new THREE.Vector3())};
-const floorOf=y=>{let n=0;for(const F of FALL)if(y>F.fy-.9)n=F.n;return n};
+/* 外の砂丘は高くても1階あつかい */const floorOf=(y,x,z)=>{if(x!==undefined&&y>-1.2&&!(x>INSIDE[0]&&x<INSIDE[1]&&z>INSIDE[2]&&z<INSIDE[3]))return 2;let n=0;for(const F of FALL)if(y>F.fy-.9)n=F.n;return n};
 let gidN=0;const newId=()=>NET.nid?NET.nid+(gidN++).toString(36):'i'+(S.n=(S.n||0)+1).toString(36);
 /* ---------- 館内にある物 → ゲームの持ち物の種類 ---------- */
 const LT={'枕':'pillow','クッション':'cushion','替えのシーツ':'sheet','掛け布団':'duvet','バスタオル':'towel','畳んだタオル':'htowel','タオル':'htowel','プール用タオル':'ptowel','バスローブ':'robe','予備の毛布':'blanket','アメニティ':'amen','トイレットペーパー':'roll','洗剤':'soap','ゴミ袋':'bag','交換用の電球':'bulb','工具箱':'toolbox','バケツ':'bucket','除霊装置':'device','霊灯':'lamp','清めの塩':'salt','お札の束':'seal','モップ':'mop','掃除機':'vacuum','花束':'bouquet','ショートケーキ':'cake','天体望遠鏡':'scope','食材用トレー':'tray2','トレー':'tray','新聞':'news','読みかけの本':'book','古いスーツケース':'oldcase','宅配物':'parcel','らくだの置物':'gcamel','香水瓶':'gperf','砂の小瓶':'gsand','浄水フィルター':'filter','空調フィルター（防砂）':'afilter','ヒューズ':'fuse','プール用の薬剤':'chem','ひしゃくと桶':'ladle','古代のランプ':'glamp','釣り竿':'rod','餌箱':'bait','収穫用の籠':'basket','らくだ用ブラシ':'cbrush','ヘルメット':'helmet','ゴーグル':'goggle','サンドボード':'board','飾りの箱':'gift',

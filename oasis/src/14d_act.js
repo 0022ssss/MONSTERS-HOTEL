@@ -23,7 +23,7 @@ function gLabel(a,key){const h=heldOf(a);if(!key)return'';const p=key[0],id=key.
 function doAct(a,key){if(!S||a.down>T)return;const h=heldOf(a),p=key[0],id=key.slice(2);a.re=T+.35;
  if(p==='P'){/* 置く */if(!h)return;const v=id.split(',');if(v[0]==='@'){const at=v[1];if(/^Altar_Gem/.test(at)&&h.t==='gem'){HOTS.altar.use(a,h);return}if(occOf(at)){say(a,'ここには置けません');return}const k=HS[at]?.kind;if(k&&!h.t.startsWith(k.replace(/\d/g,''))&&k!==h.t){say(a,'ここには置けません');return}dropI(a,h,null,at)}else dropI(a,h,{x:+v[0],y:+v[1],z:+v[2],r:+v[3]});return}
  if(p==='R'){if(a.held2){const q=a.held;a.held=a.held2;a.held2=q;touchI()}return}
- if(a.veh){vehAct(a,key);return}
+ if(p==='D'){devCmd(id);return}if(p==='B'){buyUp(a,id);return}if(p==='O'){roleSet(id);return}if(a.veh){vehAct(a,key);return}
  if(p==='i'){const i=S.items[id];if(!i||i.by)return;const c=combo(h,i,a);if(c){c[2](a,h,i);return}const h2=held2Of(a),c2=combo(h2,i,a);if(c2){c2[2](a,h2,i);return}if(i.t==='tray'&&!h&&!trayCan(a,i))return;takeItem(a,id);return}
  if(p==='s'){const s=SRC[id];if(!s||S.tk[id])return;const f={id:'',t:s.t,d:s.t==='dish'?{f:s.f}:{},src:id},c=combo(h,f,a);if(c){S.tk[id]=1;if(ING[s.t])S.used+=ING[s.t].c;const q=mkItem(s.t,s.t==='dish'?{f:s.f,q:1,s:id}:{s:id},{x:s.w.x,y:s.w.y,z:s.w.z,r:s.ry});c[2](a,h,q);return}takeSrc(a,id);return}
  if(p==='u'){HOTS[id]?.use?.(a,h);return}if(p==='g'){guestAct(a,id,h);return}if(p==='m'){monAct(a,id,h);return}if(p==='v'){vehAct(a,key);return}
