@@ -23,7 +23,7 @@ const SPOTS=[];const sp_=(k,n,x,y,z,yaw,an,dur,h0,h1,w=1,o={})=>SPOTS.push({k,n,
  const L6=F6.fy;for(let i=0;i<6;i++){const s=seatO('Pool_Lounger'+i,.05)||seatO('Pool_Lounger'+(i+1),.05);if(s)sp_('pool','プールサイド',s.x,s.y,s.z,s.yaw,'sit',44,9,22,.6,{sw:1})}for(const [x,z] of[[-11.6,1.6],[-13.2,3.4],[-11.4,5.6],[-12.6,-1.6]])sp_('pool','プール',x,L6-1.12,z,0,'swim',40,9,21.5,.8,{sw:1,via:{x:-9.4,y:L6,z}});
  for(const [x,z] of[[12.7,-1.2],[12.7,-2.2],[13.9,-1.7]])sp_('spa','ジャグジー',x,L6-.18,z,x>13.5?-PI/2:PI/2,'sit',44,10,24,.7,{sw:1,via:{x:11.2,y:L6,z:-1.7}});{const p=PLACES.Spa_Sauna.op;sp_('spa','サウナ',p.x+.6,L6,p.z-.2,PI,'sit',34,10,24,.5,{sw:1})}{const p=PLACES.Lounge_Bar.op;for(const d of[-.9,.9])sp_('bar','天空ラウンジ',clamp(p.x+d,9,14),L6,p.z+1.55,PI,'sip',34,17,24,.6)}
  {const p=PLACES.Star_Telescope.op;sp_('star','天体望遠鏡',p.x,FR.fy,p.z,p.yaw+PI,'photo',22,20,24,.7)}for(const T_ of TABLES)if(T_.kind==='star')for(const s of T_.s)sp_('star','星空レストラン',s.x,s.y,s.z,s.yaw,'sip',36,19,24,.3)}
-const DESK=[12.3,14.1,15.9].map((z,i)=>({x:-5.05,y:F1.fy,z,yaw:-PI/2,i})),QP=i=>({x:-3.9+(i>3?1.0:0),y:F1.fy,z:12.6+(i%4)*1.05,yaw:PI});
+const DESK=[11.92,13.68,15.46].map((z,i)=>({x:-5.05,y:F1.fy,z,yaw:-PI/2,i})),QP=i=>({x:-3.9+(i>3?1.0:0),y:F1.fy,z:12.6+(i%4)*1.05,yaw:PI});
 const DROP={x:0,y:.06,z:24.6};
 /* ---------- 車 ---------- */
 const CARP=[[0,66],[0,43],[-7,38],[-24,37.8],[-28.2,34],[-28,28],[-24,26.2],[-2.2,26.2]],CARX=[[8,26.2],[24,26.2],[28,29],[28,35],[24,37.8],[8,38],[1.6,44],[0,66]];
@@ -56,7 +56,7 @@ const GST={
  car(){},gone(){},
  go(g,dt){const v=g.scared?3.1:g.lug===2?1.15:1.4;if(agentMove(g,dt,v)){g.t=0;g.sp=0;GNX[g.nx]?.(g)}},
  q(g,dt,Q){const i=Q.indexOf(g);if(g.fy_!=null)turnTo(g,g.fy_,dt);g.sp=0;const d=DESK.find(d=>!Object.values(S.guests).some(o=>o!==g&&o.dk===d.i&&/^(desk|go)$/.test(o.st)&&(o.st==='desk'||o.nx==='desk')));if(i===0&&d||d&&Q.slice(0,i).every(o=>o.st!=='q')){g.dk=d.i;gGo(g,d,'desk');return}const p=QP(Math.min(7,Math.max(0,Q.filter(o=>o.st==='q').indexOf(g))));if(Math.hypot(p.x-g.x,p.z-g.z)>.7){gGo(g,p,'q');return}if(g.t>75){g.t=30;satUp(g,-5,'serve')}},
- desk(g,dt){turnTo(g,-PI/2,dt);g.sp=0;g.an=g.co_?'stand':'stand';if(g.t>70&&!g.w1){g.w1=1;satUp(g,-8,'serve');speak(g,'まだですか…？');fx('bell',[-5.96,1.4,DESK[g.dk].z-.42])}if(g.t>190){satUp(g,-20,'serve');if(g.co_){pay_(g,.6)}else{note(g.n+'様は待ちきれず帰ってしまいました','bad');S.stat.fail++;depart(g)}}},
+ desk(g,dt){turnTo(g,-PI/2,dt);g.sp=0;g.an=g.co_?'stand':'stand';if(g.t>70&&!g.w1){g.w1=1;satUp(g,-8,'serve');speak(g,'まだですか…？');fx('bell',[-5.96,1.4,DESK[g.dk].z])}if(g.t>190){satUp(g,-20,'serve');if(g.co_){pay_(g,.6)}else{note(g.n+'様は待ちきれず帰ってしまいました','bad');S.stat.fail++;depart(g)}}},
  act(g,dt){if(g.fy_!=null)turnTo(g,g.fy_,dt);g.sp=0;if(g.t>(g.dur||20)){leaveSeat(g);nextAct(g)}},
  bed(g){if(S.h>=6.2+((g.id.length*7+g.room)%5)*.3&&S.h<13||g.fear>50){leaveSeat(g);const R_=RM[g.room];g.x=R_.side.x;g.z=R_.side.z;g.y=R_.F.fy;g.an='stand';S.rooms[g.room].bs=1;nextAct(g)}},
  order(g,dt){if(g.fy_!=null)turnTo(g,g.fy_,dt);g.sp=0;const o=S.orders[g.ord];if(!o){nextAct(g);return}if(g.due&&(g.late||S.h>=10.4&&S.h<14)){speak(g,'もう出発の時間です…');failOrder(o.id);leaveSeat(g);nextAct(g)}},
@@ -64,7 +64,7 @@ const GST={
  wait(g,dt){g.sp=0;if(g.fy_!=null)turnTo(g,g.fy_,dt);if(!g.req&&!g.ord)nextAct(g)}};
 /* 着いたあと */
 const GNX={
- q(g){g.st='q';g.fy_=PI},desk(g){g.st='desk';g.fy_=-PI/2;g.w1=0;fx('bell',[-5.96,1.4,DESK[g.dk].z-.42]);if(!g.co_&&!g.lugi&&g.lug){const c=mkItem('case',{c:g.cs,g:g.id,n:g.n+'様の荷物'},{x:g.x+.45,y:F1.fy,z:g.z+.45,r:PI/2});g.lugi=c.id}},
+ q(g){g.st='q';g.fy_=PI},desk(g){g.st='desk';g.fy_=-PI/2;g.w1=0;fx('bell',[-5.96,1.4,DESK[g.dk].z]);if(!g.co_&&!g.lugi&&g.lug){const c=mkItem('case',{c:g.cs,g:g.id,n:g.n+'様の荷物'},{x:g.x+.45,y:F1.fy,z:g.z+.45,r:PI/2});g.lugi=c.id}},
  home(g){g.st='act';g.dur=8+Math.random()*10;g.an='stand';g.spot=null;if(!g.first){g.first=1;const r=S.rooms[g.room];const L=[];if(r.q<.7)L.push('部屋が汚れている…');if(!r.tw)L.push('タオルがない…');satUp(g,L.length?-14:6,'clean');speak(g,L[0]||rnd1(['すてきな部屋！','いい眺めだ','わあ、広い！']))}},
  act(g){const s=SPOTS[g.spot];if(!s){nextAct(g);return}if(s.via){g.x=s.x;g.z=s.z;g.y=s.y}else{g.x=s.x;g.z=s.z;g.y=s.y}g.st='act';g.an=s.an;g.fy_=s.yaw;g.dur=s.dur*(.7+Math.random()*.6);if(s.sw)g.sw=1;actGain(g,s)},
  room(g){const R_=RM[g.room],k=g.rk;g.st='act';g.dur=24+Math.random()*26;if(k==='sofa'&&R_.sofa){Object.assign(g,{x:R_.sofa.x,z:R_.sofa.z,y:R_.sofa.y});g.an=Math.random()<.5?'sit':'read';g.fy_=R_.sofa.yaw}else{g.an='stand';g.fy_=R_.win.yaw}const r=S.rooms[g.room];if(Math.random()<.5)dirtyUp(g.room,1)},
