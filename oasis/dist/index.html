@@ -80,6 +80,10 @@ kbd{font:700 14px/1 inherit;background:var(--ink);color:#2a1c12;border-radius:4p
  #tasks{max-width:52vw;gap:2px}#tasks li{font-size:11px}
  #top{max-width:41vw}
 }
+.key-focus #tut{visibility:hidden}
+.key-focus #tasks{gap:0}
+.key-focus #tasks li:not(.urg),.key-focus #tasks li.urg~li.urg{display:none}
+.key-focus #toast{bottom:4px;max-width:88vw;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;font-size:13px}
 </style></head><body data-mode="title">
 <canvas id="view" aria-label="ホテルの3D表示"></canvas>
 <div id="title"><h1>Monsters<br>Oasis</h1><p>砂漠のオアシスに建つ6階建ての宮殿ホテルを営業します。15室のお客様をもてなし、地下遺跡の怪異を鎮めましょう。</p>
@@ -4639,7 +4643,11 @@ function roomPanel(){const z=zone&&/^Room\d/.test(zone)?RM.findIndex(q=>q.k===zo
 const TUT={start:'開店準備の時間です。最初のお客様は16時ごろに到着します。今のうちに、フロント・厨房・各階のリネン室を見ておきましょう。迷ったら Q（案内）、暇なときは T（早送り）。仕事のやり方は、フロントの「運用書」に、料理は厨房の「調理書」に、絵で書いてあります',desk:'お客様です。話しかけて希望を聞き、フロント奥の鍵棚から、希望に合う部屋の鍵を取って手渡しましょう',req:'依頼は右上に出ます。Q を押すと、何をどこで取り、どこへ行くかを順番に案内します',lug:'荷物を持ち、お客様の部屋の中まで運んで、G で置きましょう',meal:'受け渡し台に伝票が出ました。厨房の「調理書」のとおりに作って、同じ番号のトレーにのせます。全部そろったら運びましょう',pay:'チェックアウトです。フロントで会計をしましょう',clean:'使い終わった部屋を清掃しましょう。部屋に入ると、残りが左に出ます',shop:'フロントのパソコンで設備を強化できます。明日の砂嵐の予報も見られます',calm:'お客様が怖がっています。そばで E を押して、落ち着かせてあげましょう',om:'妙な気配です。除霊装備室の探知機を持つと、いる方向がわかります。相手の見分け方は「運用書」の夜の章にあります',storm:'砂嵐が来ます。防砂シャッターを閉め、らくだを小屋へ集め、地下1階の発電機を動かしましょう',dark:'停電です。F で懐中電灯をつけ、階段で地下1階の発電機へ向かいましょう',act:'砂漠の施設の依頼です。Q で場所を案内します。やり方は「運用書」の砂漠の章にあります',mon:'怪異が現れました。種類によって、使う道具と順番が違います。「運用書」の夜の章を開くと、いま出ている相手のページに印がつきます'},tutSeen={};
 function tut(k){if(tutSeen[k]||!TUT[k]||tutT>0&&!/^(mon|om|storm|dark)$/.test(k))return;tutSeen[k]=1;$('tut').textContent=TUT[k];$('tut').classList.add('on');tutT=7}
 function tutTick(L){if(T<2)return;for(const t of L){if(t.id==='boss'||t.m)tut('mon');else if(t.key)tut(S.guests[t.g]?.co_?'pay':'desk');else if(t.o)tut('meal');else if(t.q){const k=S.req[t.q]?.k;tut(JOB[k]?'act':k==='lug'?'lug':'req')}else if(t.room!=null)tut('clean')}if(S.storm.s===1)tut('storm');if(S.out)tut('dark');if(S.money>=3400&&S.h<20)tut('shop');if(Object.values(S.guests).some(g=>!g.lead&&g.fear>40&&Math.hypot(g.x-ME.x,g.z-ME.z)<9))tut('calm')}
-function uiTick(dt){doneTick(dt);if(revT>0&&(revT-=dt)<=0)$('rev').classList.remove('on');if(popT>0&&(popT-=dt)<=0)$('pop').classList.remove('on');if(tutT>0&&(tutT-=dt)<=0)$('tut').classList.remove('on');if(tqL.length&&(toastT<=0||T-(gToast.t||0)>1.3))gToast(...tqL.shift());
+function uiTick(dt){
+ // フロントの鍵を選ぶ間は番号札を優先し、説明の残り時間を保つ。
+ const rack=pl.x< -5.55&&pl.x> -7.95&&Math.abs(pl.y-F1.fy)<.6&&Math.abs(pl.z-12.75)<1.92&&Math.sin(pl.yaw)>.58;
+ document.body.classList.toggle('key-focus',rack);
+ doneTick(dt);if(revT>0&&(revT-=dt)<=0)$('rev').classList.remove('on');if(popT>0&&(popT-=dt)<=0)$('pop').classList.remove('on');if(!rack&&tutT>0&&(tutT-=dt)<=0)$('tut').classList.remove('on');if(tqL.length&&(toastT<=0||T-(gToast.t||0)>1.3))gToast(...tqL.shift());
  uiT-=dt;if(uiT<0){uiT=.25;tkL=tasks();const h=S.h;$('hT').textContent=hhmm(h)+'　'+(S.storm.s?STN[S.storm.s]+(S.storm.s===1?'（あと'+Math.ceil(S.storm.t)+'秒）':''):'晴れ');$('hP').textContent='DAY '+S.day;$('hM').textContent=yen(S.money);$('hS').textContent='★'+stars().toFixed(1);$('evt').textContent=S.wx&&!S.storm.s&&h<17&&h>5?'砂嵐の予報':'';$('ff').hidden=!S.fast;
   if(monS!==null&&S.money!==monS){const d=Math.round(S.money-monS);if(d){$('pop').textContent=(d>0?'+$':'-$')+Math.abs(d).toLocaleString();$('pop').classList.add('on');popT=1.6}}monS=S.money;
   const rv=S.rv[0],rs=rv?rv.n+rv.no+rv.pay+S.stat.rev:'';if(revS===null)revS=rs;else if(rs!==revS&&rv){revS=rs;const n=Math.round(rv.s);$('revS').textContent='★'.repeat(n)+'☆'.repeat(5-n);$('revT').textContent=rv.t;$('rev').classList.add('on');revT=6.5}

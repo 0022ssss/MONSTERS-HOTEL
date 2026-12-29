@@ -80,6 +80,10 @@ kbd{font:700 14px/1 inherit;background:var(--ink);color:#2a1c12;border-radius:4p
  #tasks{max-width:52vw;gap:2px}#tasks li{font-size:11px}
  #top{max-width:41vw}
 }
+.key-focus #tut{visibility:hidden}
+.key-focus #tasks{gap:0}
+.key-focus #tasks li:not(.urg),.key-focus #tasks li.urg~li.urg{display:none}
+.key-focus #toast{bottom:4px;max-width:88vw;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;font-size:13px}
 </style></head><body data-mode="title">
 <canvas id="view" aria-label="ホテルの3D表示"></canvas>
 <div id="title"><h1>Monsters<br>Oasis</h1><p>砂漠のオアシスに建つ6階建ての宮殿ホテルを営業します。15室のお客様をもてなし、地下遺跡の怪異を鎮めましょう。</p>
