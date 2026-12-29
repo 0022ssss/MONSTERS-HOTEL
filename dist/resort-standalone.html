@@ -59,7 +59,20 @@ kbd{font:700 14px/1 inherit;background:var(--ink);color:#2a1c12;border-radius:4p
 #base{display:flex;align-items:center;justify-content:space-between;color:#4a4230;font:700 14px/1 Georgia,serif;padding:12px 8px 14px}#base i{width:34px;height:10px;border-radius:3px;background:#3dff7e;box-shadow:0 0 9px #3dff7e}
 #shopF{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid #1f8f45;padding-top:8px;font-size:15px}
 @media(max-width:700px){#crt{padding:10px 10px 0;border-radius:14px}#scr{padding:12px 12px 10px;font-size:15px}.pi .pic{width:104px;height:78px}#shopL .grp{grid-column:1/-1;margin:6px 0 0;font:inherit;font-size:18px;color:#c4ffd6;border-bottom:1px solid #1a7237}#shopL.rank{grid-template-columns:1fr}.pix{width:220px;height:165px}#shopF span{display:none}}@media(prefers-reduced-motion:reduce){#scr h2::after{animation:none}}
-#load{position:fixed;inset:auto 0 0;padding:8px;text-align:center;font-size:14px;color:var(--dim)}
+#load{position:fixed;inset:0;z-index:2147482900;display:grid;place-items:center;text-align:center;background:radial-gradient(ellipse at 50% 42%,#243936,#101919 60%,#090f10);color:#eedabe;letter-spacing:.06em}
+#load .tag{border:1px solid #b4955a;border-radius:32px 32px 9px 9px;padding:26px 22px 24px;width:min(82vw,350px);outline:1px solid #c0a07052;outline-offset:5px;background:#132322;box-shadow:0 20px 80px #0006}
+#load .tag:before{content:"";display:block;width:10px;height:10px;border-radius:50%;border:3px solid #bea16a;margin:0 auto 24px;background:#0c1413}
+#load strong{display:block;font:bold 24px/1.2 Georgia,serif;letter-spacing:.08em;color:#ffe4ae}
+#load small{display:block;margin:8px 0 19px;font:11px/1.5 monospace;letter-spacing:.3em;color:#8ed4ba}
+#load span{font:14px/1.6 system-ui,sans-serif}
+#load .rail{height:3px;overflow:hidden;background:#f9d38621;width:80%;margin:20px auto 5px}
+#load .rail:before{content:"";display:block;width:43%;height:100%;background:linear-gradient(90deg,transparent,#f7cf80,transparent);animation:mhSlide 1.35s infinite ease-in-out}
+@keyframes mhSlide{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
+#msg[aria-busy=true]{color:var(--teal)}
+#msg[aria-busy=true]:before{content:"";display:inline-block;margin-right:9px;vertical-align:-1px;width:.8em;height:.8em;border:2px solid #71dec944;border-top-color:currentColor;border-radius:100%;animation:mhSpin .85s linear infinite}
+@keyframes mhSpin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#load .rail:before,#msg[aria-busy=true]:before{animation:none}}
+
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 #prompt .tk{flex-basis:100%;color:var(--gold);font-size:15px}
 #prompt{width:max-content;max-width:min(94vw,52vw + 60px)}#prompt .why{white-space:normal}
@@ -82,7 +95,7 @@ kbd{font:700 14px/1 inherit;background:var(--ink);color:#2a1c12;border-radius:4p
 <h3>操作</h3><div class="kl pc"><kbd>WASD</kbd><span>移動</span><kbd>Shift</kbd><span>走る</span><kbd>E</kbd><span>拾う・渡す・調べる・開閉</span><kbd>左クリック</kbd><span>持っている道具を使う</span><kbd>G</kbd><span>置く</span><kbd>F</kbd><span>懐中電灯</span><kbd>R</kbd><span>左右の手を持ち替える（ホイールも可）</span><kbd>Tab</kbd><span>ホテル管理情報</span><kbd>Q</kbd><span>仕事の手順と道案内（続けて押すと次の仕事）</span><kbd>T</kbd><span>早送りの希望</span><kbd>Space</kbd><span>ジャンプ</span><kbd>Esc</kbd><span>ポーズ</span></div>
 <h3>設定</h3><div class="set"><span>全体の音量</span><input type="range" id="vol" min="0" max="1" step=".05" aria-label="音量"><span>BGM</span><input type="range" id="bgm" min="0" max="1" step=".05" aria-label="BGMの音量"><span>視点の速さ</span><input type="range" id="sens" min=".3" max="2.5" step=".1" aria-label="視点の速さ"><span>視野角 <b id="fovT"></b></span><input type="range" id="fov" min="60" max="95" step="1" aria-label="視野角"><span>環境音</span><label><input type="checkbox" id="ambC" style="width:22px;height:22px;vertical-align:middle"> 風・虫・機械の音を鳴らす</label><span>驚かし演出</span><label><input type="checkbox" id="jump" style="width:22px;height:22px;vertical-align:middle"> 襲われたとき顔が迫る</label><span>画質</span><div class="row"><button data-q="low">軽い</button><button data-q="mid">標準</button><button data-q="high">高い</button></div></div><p id="qn" style="font-size:14px;color:var(--dim)"></p></div></div>
 <button class="over" id="read" hidden><span><b id="readT"></b><i id="readB" style="font-style:normal"></i></span></button>
-<div id="load">建物を組み立てています…</div>
+<div id="load" role="status" aria-live="polite"><div class="tag"><strong>MONSTERS HOTEL</strong><small>RESORT &nbsp; / &nbsp; LOADING</small><span>建物と備品を準備しています…</span><div class="rail" aria-hidden="true"></div></div></div>
 <script>
 (()=>{let q;try{q=localStorage.getItem('resort_quality')}catch(e){}window.__Q=q||(matchMedia('(pointer:coarse)').matches?'low':'mid');window.__NL=window.__Q==='low'?14:44;addEventListener('error',e=>{const l=document.getElementById('load');if(l)l.textContent='読み込めませんでした：'+(e.message||'通信環境を確認してください')})})();
 </script>
@@ -92,7 +105,8 @@ import * as THREE from 'three';
 import {Reflector} from 'three/addons/objects/Reflector.js';
 window.Reflector=Reflector;
 if(window.__Q==='high'){const [a,b,c,d]=await Promise.all(['EffectComposer','RenderPass','UnrealBloomPass','OutputPass'].map(n=>import('three/addons/postprocessing/'+n+'.js')));window.PP={...a,...b,...c,...d}}
-await document.fonts?.ready;
+await Promise.race([document.fonts?.ready,new Promise(resolve=>window.setTimeout(resolve,2500))]);
+await new Promise(resolve=>window.setTimeout(resolve,35));
 /* 00 ENV — 建物を移るときに片付けられるよう、タイマーやイベントの登録先をまとめる */
 const ENV=window.__W?.env()||{on:(t,k,f,o)=>t.addEventListener(k,f,o),st:window.setTimeout.bind(window),si:window.setInterval.bind(window),raf:window.requestAnimationFrame.bind(window),AC:window.AudioContext||window.webkitAudioContext,WK:window.Worker};
 const setTimeout=ENV.st,setInterval=ENV.si,requestAnimationFrame=ENV.raf,Worker=ENV.WK,addEventListener=(k,f,o)=>ENV.on(window,k,f,o);
@@ -3735,7 +3749,7 @@ const VISR=(p,r)=>{const i=roomAt(p.x,p.z,p.y);return i<0||zones[RID(i)].f.visib
 function lookAt_(J,v,yaw,tx,ty,tz,on){const K=on?1:0,dx=tx-v.x,dz=tz-v.z,a=Math.atan2(Math.sin(Math.atan2(dx,dz)-yaw),Math.cos(Math.atan2(dx,dz)-yaw));const ok=on&&Math.abs(a)<1.35;J.hy=ok?a*.75:0;J.hx=ok?clamp(-Math.atan2(ty-(v.y+1.55),Math.hypot(dx,dz))*.7,-.4,.4):0;J.gz=ok?[clamp(a*.9,-1,1),0]:[Math.sin(T*.37+v.x)*.6,0]}
 function guestsView(dt){for(const id in GV)if(!S.guests[id]){scene.remove(GV[id].g);const k=IA.indexOf(GV[id].ia);if(k>=0)IA.splice(k,1);GV[id].lb.remove();delete GV[id]}
  for(const id in S.guests){const g=S.guests[id];let v=GV[id];if(v&&v.lk!==g.look+(g.sw||0)*1000){scene.remove(v.g);v.lb.remove();IA.splice(IA.indexOf(v.ia),1);delete GV[id];v=null}if(!v){v=GV[id]={lk:g.look+(g.sw||0)*1000,g:human(guestLook(g.look,g.sw)),x:g.x,z:g.z,y:g.y,yaw:g.yaw,sp:0,sn:g.sn||0,lb:bubble()};scene.add(v.g);v.ia={k:'guest:'+id,o:v.g};IA.push(v.ia);const c=NR_(()=>suitcase('gs',[0x7c5130,0x3a4a4a,0x6b2f2a,0x4a4a5a,0x5a6a3a][g.look%5]));c.position.set(.02,-.46,.0);c.rotation.y=PI/2;v.g.userData.J.aR.hand.add(c);v.cs=c}
-  const k=isHost()?1:1-Math.exp(-dt*10);const px=v.x,pz=v.z;if(Math.hypot(g.x-v.x,g.z-v.z)>4||Math.abs(g.y-v.y)>2){v.x=g.x;v.z=g.z;v.y=g.y;v.yaw=g.yaw}v.x+=(g.x-v.x)*k;v.z+=(g.z-v.z)*k;v.y+=(g.y-v.y)*k;v.yaw+=Math.atan2(Math.sin(g.yaw-v.yaw),Math.cos(g.yaw-v.yaw))*k;const sp=Math.hypot(v.x-px,v.z-pz)/Math.max(dt,.001);v.sp=lerp(v.sp,Math.min(sp,5),.25);
+  const k=isHost()?1:1-Math.exp(-dt*15);const px=v.x,pz=v.z;if(Math.hypot(g.x-v.x,g.z-v.z)>4||Math.abs(g.y-v.y)>2){v.x=g.x;v.z=g.z;v.y=g.y;v.yaw=g.yaw}v.x+=(g.x-v.x)*k;v.z+=(g.z-v.z)*k;v.y+=(g.y-v.y)*k;v.yaw+=Math.atan2(Math.sin(g.yaw-v.yaw),Math.cos(g.yaw-v.yaw))*k;const sp=Math.hypot(v.x-px,v.z-pz)/Math.max(dt,.001);v.sp=lerp(v.sp,Math.min(sp,5),.25);
   const d=Math.hypot(cam.position.x-v.x,cam.position.y-v.y-1.4,cam.position.z-v.z);v.g.visible=!g.hid&&VISR(v)&&d<60;v.cs.visible=!!g.carry;const J=v.g.userData.J;traitView(g,v,J,dt);v.cs.rotation.x=-(J.k.bx||0)-(J.k.eb||0);if(v.sn!==g.sn){v.sn=g.sn;g._sy=T;J.talk=Math.min(2.6,.25+(g.say||'').length*.09)}
   if(v.g.visible){const sit=/^(sit|eat|lie|read|sun|swim|tread|drown|ski|board|chair|soak)$/.test(g.an);J.climb=g.cl||0;J.ex=exOf(g);const nr=d<3.6&&g.an!=='lie'&&g.an!=='cower'&&Math.abs(cam.position.y-v.y-1.6)<1.2;lookAt_(J,v,v.yaw,cam.position.x,cam.position.y,cam.position.z,nr&&(T-(g._sy||-9)<5||d<2.2));if(g.an==='read'){J.hx=.35;J.hy=0}placeHuman(v.g,v.x,v.y,v.z,v.yaw,g.an);const st=(g.arm||0)>T?'reach':g.an;animHuman(v.g,st,sit?0:/^(ski|board|chair)$/.test(g.an)?0:v.sp,dt);gearView2(g,v);faceTick(J,dt,d<11);if(!v.bk&&g.an==='read'){v.bk=mb('bk',b=>b.box('fabric',0x7a2f2a,[.24,.012,.17],[0,0,0],{ch:.003}).box('matte',0xf3ead2,[.225,.014,.155],[0,.004,0],{ch:0}));J.tor.add(v.bk);v.bk.position.set(0,.2,.32);v.bk.rotation.x=-.7}if(v.bk)v.bk.visible=g.an==='read'}
   traitLate(g,v,J);if(v.g.visible&&v.sp>.4&&!g.inw){v.st=(v.st||0)+v.sp*dt;if(v.st>.74){v.st=0;if(d<(g.sg&32?9:5))sfx(g.sg&32?'thump':'foot',[v.x,v.y+.1,v.z]);if(g.sg&1)wetStep(v)}}
@@ -4940,7 +4954,7 @@ function drawDex(L){L.replaceChildren(...Object.entries(GH).map(([k,q])=>{const 
 const NET={role:'solo',room:null,peer:null,host:null,fxq:[],fxn:0,cmd:[],cn:0,seen:{},lastFx:-1,t:0,ver:0,log:new Map(),ack:0,acks:{},cache:{},defer:new Set(),pred:[],nid:null,pt:0,wipe:{},code:'',ok:false,
  fx(n,p,a,to){if(this.role!=='host')return;this.fxq.push([++this.fxn,n,p||0,a??0,to||0,T]);if(this.fxq.length>24)this.fxq.shift()},
  fxTo(id,n,p,a){this.fx(n,p,a,id)},
- send(c){this.cmd.push([++this.cn,...c]);if(this.cmd.length>8)this.cmd.shift();this.t=0;this.pt=T},
+ send(c){return queueAction(this,c)},
  /* 友達側:扉・スイッチ・持ち物などは、ホストの返事を待たずにその場で動かす。結果が違えば、あとからホストの状態にそろえる */
  predict(fn){if(this.role!=='client')return;this.nid='n'+(this.peer||'').slice(0,5)+this.cn;this.rec=true;try{fn()}catch(e){}this.rec=false;this.nid=null;this.dirty=true},
  echo(n,a){const i=this.pred.findIndex(q=>q[0]===n&&T-q[2]<4&&(n!=='!old'||q[1]===a));if(i<0)return false;this.pred.splice(i,1);return true},
@@ -4949,37 +4963,43 @@ const NET={role:'solo',room:null,peer:null,host:null,fxq:[],fxn:0,cmd:[],cn:0,se
  async open(code,role){const api=await this.api();if(!api)throw new Error('この画面では協力プレーに接続できません。claude.ai で公開ページを開き、ログインした状態で試してください。');this.room=await api.join('mh4-'+code.toLowerCase());this.code=code;this.role=role;
   const me=()=>{const p=this.room.peers().find(p=>p.sameTab);if(p)this.peer=p.peer;return p};for(let i=0;i<40&&!me();i++)await new Promise(r=>setTimeout(r,100));this.room.onPeers(ch=>this.recv(ch),()=>{this.lost('接続が切れました')});},
  lost(t){if(window.__W?.busy)return;if(this.role==='client'){toast(t);setTimeout(()=>location.reload(),2600)}this.role='solo'},
- recv(ch){if(this.role==='host'){for(const p of ch.peers){if(p.sameTab||p.kind!=='viewer')continue;const d=p.presence;if(!d||!Array.isArray(d.p)||d.h)continue;const id='p:'+p.peer;let a=actorOf(id);if(!a){if(actors.filter(q=>q.kind!=='bot').length>=6)continue;a=mkActor(id,'remote',String(d.n||'ゲスト').slice(0,10),lookFree());actors.push(a);this.seen[id]=Array.isArray(d.q)&&d.q.length?+d.q.at(-1)[0]||0:0;note(a.name+' が出勤しました','good');const bots=actors.filter(q=>q.kind==='bot');while(actors.length>6&&bots.length){const b=bots.pop();if(b.held)release(b);dropCart(b);actors.splice(actors.indexOf(b),1);b.view&&scene.remove(b.view);b.lb?.remove();if(b.bm)b.bm.visible=false}}
-     const v=d.p.map(Number);if(v.every(isFinite)){a.x=clamp(v[0],-160,160);a.y=clamp(v[1],-6,60);a.z=clamp(v[2],-200,120);a.yaw=v[3];a.pitch=clamp(v[4],-1.55,1.55);a.use=!!(v[5]&1);a.torch=!!(v[5]&2);a.work=!!(v[5]&4);a.sp=v[6]||0;a.seenAt=T}if(Number.isFinite(d.k))this.acks[id]=d.k;
-     if(Array.isArray(d.q))for(const c of d.q){if(!Array.isArray(c)||!(c[0]>this.seen[id]))continue;this.seen[id]=c[0];if(c[1]==='e'){this.nid=/^n[a-z0-9]{0,16}$/.test(c[3])?c[3]:null;doAct(a,String(c[2]));this.nid=null}else if(c[1]==='g'){a.cart?dropCart(a):putDown(a,+c[2],+c[3],+c[4],+c[5]||0,true)}else if(c[1]==='w'){if(a.held2)swapH(a)}else if(c[1]==='buy')buy(a,String(c[2]));else if(c[1]==='rank')rankUp(a);else if(c[1]==='fac')facSet(String(c[2]));else if(c[1]==='bath')bathSet(String(c[2]));else if(c[1]==='role')roleSet(String(c[2]),String(c[3]));else if(c[1]==='v')voteFast(a)}}
-   for(const p of ch.left){const a=actorOf('p:'+p.peer);delete this.acks['p:'+p.peer];if(a){for(let i=0;i<2&&a.held;i++)putDown(a,a.x,a.y,a.z,0);dropCart(a);actors.splice(actors.indexOf(a),1);a.view&&scene.remove(a.view);a.lb?.remove();if(a.bm)a.bm.visible=false;note(a.name+' が退勤しました')}}}
+ recv(ch){if(this.role==='host'){for(const p of ch.peers){if(p.sameTab||p.kind!=='viewer')continue;const d=p.presence;if(!d||!Array.isArray(d.p)||d.h)continue;const id='p:'+p.peer;let a=actorOf(id);if(!a){if(actors.filter(q=>q.kind!=='bot').length>=6)continue;a=mkActor(id,'remote',String(d.n||'ゲスト').slice(0,10),lookFree());actors.push(a);this.urgent=true;this.seen[id]=Array.isArray(d.q)&&d.q.length?+d.q.at(-1)[0]||0:0;note(a.name+' が出勤しました','good');const bots=actors.filter(q=>q.kind==='bot');while(actors.length>6&&bots.length){const b=bots.pop();if(b.held)release(b);dropCart(b);actors.splice(actors.indexOf(b),1);b.view&&scene.remove(b.view);b.lb?.remove();if(b.bm)b.bm.visible=false}}
+     const v=d.p.map(Number);if(v.every(isFinite)){a.x=clamp(v[0],-160,160);a.y=clamp(v[1],-6,60);a.z=clamp(v[2],-200,120);a.yaw=v[3];a.pitch=clamp(v[4],-1.55,1.55);a.use=!!(v[5]&1);a.torch=!!(v[5]&2);a.work=!!(v[5]&4);a.sp=v[6]||0;a.seenAt=T}if(Number.isFinite(d.k))this.acks[id]=clamp(d.k,0,this.ver);a.seenFx=Number.isSafeInteger(d.fx)?Math.min(d.fx,this.fxn):-1;
+     if(Array.isArray(d.q))for(const c of d.q){if(!Array.isArray(c)||!(c[0]>this.seen[id]))continue;this.seen[id]=c[0];this.urgent=true;this.t=0;if(c[1]==='e'){this.nid=/^n[a-z0-9]{0,16}$/.test(c[3])?c[3]:null;doAct(a,String(c[2]));this.nid=null}else if(c[1]==='g'){a.cart?dropCart(a):putDown(a,+c[2],+c[3],+c[4],+c[5]||0,true)}else if(c[1]==='w'){if(a.held2)swapH(a)}else if(c[1]==='buy')buy(a,String(c[2]));else if(c[1]==='rank')rankUp(a);else if(c[1]==='fac')facSet(String(c[2]));else if(c[1]==='bath')bathSet(String(c[2]));else if(c[1]==='role')roleSet(String(c[2]),String(c[3]));else if(c[1]==='v')voteFast(a)}}
+   for(const p of ch.left){const a=actorOf('p:'+p.peer);delete this.acks['p:'+p.peer];delete this.seen['p:'+p.peer];if(a){for(let i=0;i<2&&a.held;i++)putDown(a,a.x,a.y,a.z,0);dropCart(a);actors.splice(actors.indexOf(a),1);a.view&&scene.remove(a.view);a.lb?.remove();if(a.bm)a.bm.visible=false;note(a.name+' が退勤しました')}}}
   else if(this.role==='client'){const h=ch.peers.find(p=>p.presence?.h===1);if(h){this.host=h.peer;this.hostAt=T;this.apply(h.presence)}if(this.host&&ch.left.some(p=>p.peer===this.host))this.lost('ホストが退出しました')}},
  /* ---- 送信 ---- */
  tick(dt){if(!this.room||this.role==='solo')return;this.t-=dt;if(this.role==='client')this.local(dt);if(this.t>0)return;this.t=this.role==='host'&&actors.length>4?.055:.04;const r2=v=>+(+v).toFixed(2);
-  if(this.role==='client'){const a=ME;this.room.presence({n:a.name,p:[r2(a.x),r2(a.y),r2(a.z),r2(a.yaw),r2(a.pitch),(a.use?1:0)|(a.torch?2:0)|(a.work?4:0),r2(a.sp)],q:this.cmd,k:this.ack}).catch(()=>{});if(this.hostAt&&T-this.hostAt>(this.wait||30))this.lost('ホストからの応答がありません');return}
+  if(this.role==='client'){sendPlayer(this,r2);if(this.hostAt&&T-this.hostAt>(this.wait||30))this.lost('ホストからの応答がありません');return}
+  if(!actors.some(a=>a.kind==='remote'))return;
   const f={t:+S.h.toFixed(3),m:S.money,a:actors.map(a=>[a.id,a.name,a.look,a.kind==='bot'?1:0,r2(a.x),r2(a.y),r2(a.z),r2(a.yaw),r2(a.pitch),a.held||0,(a.use?1:0)|(a.torch?2:0)|(a.work?4:0)|(a.cart?8:0)|(a.down>T?16:0)|(a.re>T?128:0)|(a.cart?(a.cart-1)<<5:0),r2(a.sp),Math.round(a.hp??100),r2(a.heat||0),a.held2||0,this.seen[a.id]||0]),
    g:Object.values(S.guests).map(g=>[g.id,r2(g.x),r2(g.y),r2(g.z),r2(g.yaw),g.an,(g.hid?1:0)|(g.carry?2:0)|(g.inr?4:0)|(g.cl?8:0)|((g.arm||0)>T?16:0)|((g.sw||0)*256)|(g.inw?64:0)|(g.drown?128:0),g.look]),x:Object.values(S.ghosts).map(g=>[g.id,r2(g.x),r2(g.y),r2(g.z),r2(g.yaw),r2(g.hp),r2(g.lit),g.st,r2(g.t),r2(g.shy||0),r2(g.fz||0),r2(g.ct||0),g.cs,g.rg||0,g.rv?1:0,g.mv?1:0,r2(g.tg||0),r2(g.td||0)]),e:liftState(),c:Object.entries(S.cars).map(([id,c])=>[id,r2(c.x),r2(c.z),r2(c.r),r2(c.v),c.c]),k:S.carts.map(c=>[r2(c.x),r2(c.z),r2(c.yaw),c.by||0,c.s,c.w])};
   f.d=doorKeys().map(k=>S.doors[k]?1:0).join('');f.r=S.rooms.map(r=>''+(r.lit?1:0)+(r.bl?1:0)+(+r.tv||0)).join('');
   /* 変わった部分だけに番号を付けて送り、全員に届くまで載せ続ける(1回の上限 4KB に収める) */
-  const U_=this.units();for(const k in U_){const j=JSON.stringify(U_[k]),o=this.log.get(k);if(!o||o.j!==j){this.log.delete(k);this.log.set(k,{n:++this.ver,j,v:U_[k]})}}for(const [k,o] of this.log)if(!(k in U_)&&o.v!==null){this.log.delete(k);this.log.set(k,{n:++this.ver,j:'null',v:null,t:T})}else if(o.v===null&&T-o.t>180)this.log.delete(k);
-  let lo=Infinity;for(const a of actors)if(a.kind==='remote'&&T-(a.seenAt||0)<5)lo=Math.min(lo,this.acks[a.id]||0);if(lo===Infinity)lo=0;const x=this.fxq.filter(q=>T-q[5]<2.2).map(q=>q.slice(0,5));const blen=v=>{const t=JSON.stringify(v);let n=t.length;for(let i=0;i<t.length;i++)if(t.charCodeAt(i)>127)n+=2;return n};
+  refreshState(this,f);
+  let lo=Infinity,fxLo=Infinity;
+  for(const a of actors)if(a.kind==='remote'&&T-(a.seenAt||0)<5){
+   lo=Math.min(lo,this.acks[a.id]||0);fxLo=Math.min(fxLo,a.seenFx??-1);
+  }
+  if(lo===Infinity)lo=0;
+  const x=this.fxq.filter(q=>q[0]>fxLo&&T-q[5]<2.2).map(q=>q.slice(0,5));const blen=v=>{const t=JSON.stringify(v);let n=t.length;for(let i=0;i<t.length;i++)if(t.charCodeAt(i)>127)n+=2;return n};
   let left=3820-blen(f)-blen(x),l=[],top=this.ver;for(const [k,o] of this.log){if(o.n<=lo)continue;const e=[o.n,k,o.v],b=blen(e)+1;if(b>left&&l.length){top=o.n-1;break}l.push(e);left-=b}
   this.room.presence({h:1,f,l,x,c:null,z:[top,this.ver]}).catch(e=>{this.err=e.message})},
  units(){const s=this.slow(),o={};s.rooms.forEach((r,i)=>o['r:'+i]=r);for(const [p,k] of[['i','it'],['g','G2'],['x','X2']])for(const id in s[k])o[p+':'+id]=s[k][id];for(const k in s)if(!/^(rooms|it|G2|X2|doors)$/.test(k))o['k:'+k]=s[k];return o},
  unit(u,v){const p=u[0],id=u.slice(2);if(p==='r')S.rooms[+id]=v;else if(p==='i'){if(!v)delete S.items[id];else S.items[id]=Object.assign(S.items[id]||{},{id,t:v[0],x:v[1],y:v[2],z:v[3],r:v[4],at:v[5]||null,room:v[6]<0?null:v[6],d:structuredClone(v[7])})}else if(p==='k'&&!v){if(id==='chef'){S.chef=0;return}/* 電話が切れたなど「なくなった」知らせも必ず反映する */if(id!=='om'&&id!=='cook')S[id]=v}else if(!v)return;else if(p==='g'){const g=S.guests[id];if(g)Object.assign(g,v,{req:v.req||null,order:v.order||null,sat:{serve:v.sv??4}})}else if(p==='x'){const g=S.ghosts[id];if(g)Object.assign(g,v)}else if(id==='om')S.omens=v;else if(id==='cook')this.cook(v);else S[id]=v},
  cook(v){/* 焼け具合の時計は手元で進めているので、ずれが小さければそのまま */const near=(a,b)=>{if(a&&b&&Math.abs(a.t-b.t)<1&&a.k===b.k)b.t=a.t;return b};const o=S.cook,n=structuredClone(v);for(const k in n)n[k]=Array.isArray(n[k])?n[k].map((q,i)=>near(o[k]?.[i],q)):near(o[k],n[k]);S.cook=n},
  /* 手元で毎フレーム進める分 */local(dt){const c=S.cook;for(const k in c)for(const q of Array.isArray(c[k])?c[k]:[c[k]])if(q&&(S.power||k==='pan'))q.t+=dt;const h=heldOf(ME);if(ME.use&&h&&/^(mop|vacuum|bag)$/.test(h.t)){const i=roomOfMe();const b=i>=0?JSON.stringify(S.rooms[i].stains).length:0;this.rec=true;this.nid='n0';try{toolTick(ME,dt)}catch(e){}this.rec=false;this.nid=null;if(i>=0)this.wipe[i]=T}
-  if(ME.cart)cartFollow(ME);if(this.dirty&&!this.pending()&&T-(this.okAt||0)>.12){this.dirty=false;for(const id in S.items)if(!('i:'+id in this.cache)||this.cache['i:'+id]===null)delete S.items[id];for(const u in this.cache)if(/^[ri]:|^k:(stock|got|buf|pool|lin|wsh|cook|wash|rate|claims|phone)/.test(u)&&!(u[0]==='r'&&T-(this.wipe[u.slice(2)]||-9)<.7))this.unit(u,structuredClone(this.cache[u]))}
+  if(ME.cart)cartFollow(ME);if(this.dirty&&!this.pending()){this.dirty=false;for(const id in S.items)if(!('i:'+id in this.cache)||this.cache['i:'+id]===null)delete S.items[id];for(const u in this.cache)if(/^[ri]:|^k:(stock|got|buf|pool|lin|wsh|cook|wash|rate|claims|phone)/.test(u)&&!(u[0]==='r'&&T-(this.wipe[u.slice(2)]||-9)<.7))this.unit(u,structuredClone(this.cache[u]))}
   for(const i in this.wipe)if(T-this.wipe[i]>.7){delete this.wipe[i];const v=this.cache['r:'+i];if(v)this.unit('r:'+i,structuredClone(v))}},
- slow(){const G2={};for(const g of Object.values(S.guests))G2[g.id]={look:g.look,ty:g.ty,sg:g.sg||0,mim:g.mim?1:0,trf:g.trf||0,buy:g.buy||0,it_:g.it_||0,insp:0,name:g.name,per:g.per,room:g.room,ph:g.ph,paid:g.paid||0,talked:g.talked,want:g.want,vis:g.vis||0,req:g.req?{k:g.req.k,t:Math.round(g.req.t/5)*5}:0,order:g.order||0,osp:g.osp||0,gr:g.gr||0,rent:g.rent||0,ask:g.ask||0,seat:g.seat??null,oT:Math.round((g.oT||0)/5)*5,calmed:g.calmed||0,fear:Math.round(g.fear/5)*5,sv:Math.round(g.sat.serve*10)/10,say:g.say,sn:g.sn,lug:g.lug};const X2={};for(const g of Object.values(S.ghosts))X2[g.id]={k:g.k,room:g.room,obj:g.obj,mx:g.mx,sz:g.sz,mini:g.mini||0,mark:g.mark>0?1:0,by:g.by,look:g.look,no:g.no,vid:g.vid,fake:g.fake||0,kn:g.kn||0,say:g.say||'',fl:g.fl||0};
-  const it={};for(const i of Object.values(S.items))it[i.id]=[i.t,i.x,i.y,i.z,+i.r.toFixed(2),i.at||0,i.room??-1,i.d];const ck=S.cook,q=v=>v&&{t:Math.round(v.t*2)/2};return{day:S.day,power:S.power,mwv:qMwSync(),rooms:S.rooms,it,G2,X2,stock:S.stock,got:S.got||[],upg:S.upg,reviews:S.reviews.slice(0,5),claims:S.claims,doors:S.doors,queue:S.queue,cook:{toast:ck.toast.map(q),pan:ck.pan.map(v=>v&&{...q(v),k:v.k,f:v.f==null?null:+v.f.toFixed(1),fq:v.fq}),coffee:ck.coffee.map(q),cs:ck.cs.map(v=>v&&{...v,t:Math.round(v.t*2)/2,...(v.f!=null?{f:+v.f.toFixed(1)}:{}),...(v.sr!=null?{sr:Math.round(v.sr)}:{})})},pz:S.pz||0,pass:S.pass,tks:S.tks,reco:S.reco,fac:S.fac,evN:S.evN,fire:+S.fire.toFixed(2),heat:+S.heat.toFixed(2),boil:{...S.boil,f:+S.boil.f.toFixed(2),p:+S.boil.p.toFixed(2)},spa:spaPack(),ski:skiPack(),snw:S.snw,rate:S.rate,lampOff:S.lampOff,resv:S.resv||[],buf:Object.fromEntries(Object.entries(S.buf).map(([k,b])=>[k,{n:b.n,q:b.q,t:Math.round(b.t/20)*20,b:b.b>0?1:0}])),pool:{leaf:S.pool.leaf,dirt:+S.pool.dirt.toFixed(2),filt:+S.pool.filt.toFixed(1),od:S.pool.od||0},phone:S.phone,wsh:S.wsh.map(w=>({...w,t:Math.ceil(w.t||0)})),lin:S.lin,sum:S.sum,genT:Math.round(S.genT||0),total:S.total,dex:S.dex,dxn:S.dxn,chef:S.chef||0,role:S.role,rank:S.rank,evts:S.evts,fast:S.fast,om:S.omens.map(o=>({id:o.id,k:o.k,room:o.room,x:+o.x.toFixed(1),y:+o.y.toFixed(1),z:+o.z.toFixed(1),p:+o.p.toFixed(1)}))}},
+ slow(){const G2={};for(const g of Object.values(S.guests))G2[g.id]={look:g.look,ty:g.ty,sg:g.sg||0,mim:g.mim?1:0,trf:g.trf||0,buy:g.buy||0,it_:g.it_||0,insp:0,name:g.name,per:g.per,room:g.room,ph:g.ph,key:g.key??null,got:g.got||null,trayId:g.trayId||null,paid:g.paid||0,talked:g.talked,want:g.want,vis:g.vis||0,req:g.req?{k:g.req.k,t:Math.round(g.req.t/5)*5}:0,order:g.order||0,osp:g.osp||0,gr:g.gr||0,rent:g.rent||0,ask:g.ask||0,seat:g.seat??null,oT:Math.round((g.oT||0)/5)*5,calmed:g.calmed||0,fear:Math.round(g.fear/5)*5,sv:Math.round(g.sat.serve*10)/10,say:g.say,sn:g.sn,lug:g.lug};const X2={};for(const g of Object.values(S.ghosts))X2[g.id]={k:g.k,room:g.room,obj:g.obj,mx:g.mx,sz:g.sz,mini:g.mini||0,mark:g.mark>0?1:0,by:g.by,look:g.look,no:g.no,vid:g.vid,fake:g.fake||0,kn:g.kn||0,say:g.say||'',fl:g.fl||0};
+  const it={};for(const i of Object.values(S.items))it[i.id]=[i.t,i.x,i.y,i.z,+i.r.toFixed(4),i.at||0,i.room??-1,i.d];const ck=S.cook,q=v=>v&&{t:Math.round(v.t*2)/2};return{day:S.day,today:S.today,power:S.power,mwv:qMwSync(),rooms:S.rooms,it,G2,X2,stock:S.stock,got:S.got||[],upg:S.upg,reviews:S.reviews.slice(0,5),claims:S.claims,doors:S.doors,queue:S.queue,cook:{toast:ck.toast.map(q),pan:ck.pan.map(v=>v&&{...q(v),k:v.k,f:v.f==null?null:+v.f.toFixed(1),fq:v.fq}),coffee:ck.coffee.map(q),cs:ck.cs.map(v=>v&&{...v,t:Math.round(v.t*2)/2,...(v.f!=null?{f:+v.f.toFixed(1)}:{}),...(v.sr!=null?{sr:Math.round(v.sr)}:{})})},pz:S.pz||0,pass:S.pass,tks:S.tks,reco:S.reco,fac:S.fac,evN:S.evN,fire:+S.fire.toFixed(2),heat:+S.heat.toFixed(2),boil:{...S.boil,f:+S.boil.f.toFixed(2),p:+S.boil.p.toFixed(2)},spa:spaPack(),ski:skiPack(),snw:S.snw,rate:S.rate,lampOff:S.lampOff,resv:S.resv||[],buf:Object.fromEntries(Object.entries(S.buf).map(([k,b])=>[k,{n:b.n,q:b.q,t:Math.round(b.t/20)*20,b:b.b>0?1:0}])),pool:{leaf:S.pool.leaf,dirt:+S.pool.dirt.toFixed(2),filt:+S.pool.filt.toFixed(1),od:S.pool.od||0},phone:S.phone,wsh:S.wsh.map(w=>({...w,t:Math.ceil(w.t||0)})),lin:S.lin,sum:S.sum,genT:Math.round(S.genT||0),total:S.total,dex:S.dex,dxn:S.dxn,chef:S.chef||0,role:S.role,rank:S.rank,evts:S.evts,fast:S.fast,om:S.omens.map(o=>({id:o.id,k:o.k,room:o.room,x:+o.x.toFixed(1),y:+o.y.toFixed(1),z:+o.z.toFixed(1),p:+o.p.toFixed(1)}))}},
  /* ---- 受信(友達側) ---- */
- apply(p){const f=p.f;if(!f)return;S.h=f.t;S.money=f.m;liftSet(f.e);const me='p:'+this.peer;const ids=new Set();for(const v of f.a){ids.add(v[0]);let a=actorOf(v[0]);if(v[0]===me){if(ME.id!==me){ME.id=me}{const was=this.srv||0;this.srv=v[15]||0;if(this.srv!==was)this.okAt=T;}if(!this.pending()){const o=ME.held;ME.held=v[9]||null;ME.held2=v[14]||null;ME.cart=v[10]&8?(v[10]>>5&3)+1:0;if(ME.held!==o)this.okAt=T}ME.hp=v[12];ME.heat=v[13];ME.down=v[10]&16?T+.5:0;this.ok=true;continue}if(!a){a=mkActor(v[0],v[3]?'bot':'remote',String(v[1]).slice(0,10),v[2]);actors.push(a)}Object.assign(a,{x:v[4],y:v[5],z:v[6],yaw:v[7],pitch:v[8],held:v[9]||null,held2:v[14]||null,use:!!(v[10]&1),torch:!!(v[10]&2),work:!!(v[10]&4),cart:v[10]&8?(v[10]>>5&3)+1:0,sp:v[11],hp:v[12],down:v[10]&16?T+.5:0,re:v[10]&128?T+.2:0})}
+ apply(p){const f=p.f;if(!f)return;S.h=f.t;S.money=f.m;liftSet(f.e);const me='p:'+this.peer;const ids=new Set();for(const v of f.a){ids.add(v[0]);let a=actorOf(v[0]);if(v[0]===me){if(ME.id!==me){ME.id=me}confirmActions(this,v[15]);if(!this.pending()){const o=ME.held;ME.held=v[9]||null;ME.held2=v[14]||null;ME.cart=v[10]&8?(v[10]>>5&3)+1:0;if(ME.held!==o)this.okAt=T}ME.hp=v[12];ME.heat=v[13];ME.down=v[10]&16?T+.5:0;this.ok=true;continue}if(!a){a=mkActor(v[0],v[3]?'bot':'remote',String(v[1]).slice(0,10),v[2]);actors.push(a)}Object.assign(a,{x:v[4],y:v[5],z:v[6],yaw:v[7],pitch:v[8],held:v[9]||null,held2:v[14]||null,use:!!(v[10]&1),torch:!!(v[10]&2),work:!!(v[10]&4),cart:v[10]&8?(v[10]>>5&3)+1:0,sp:v[11],hp:v[12],down:v[10]&16?T+.5:0,re:v[10]&128?T+.2:0})}
   for(let i=actors.length-1;i>=0;i--){const a=actors[i];if(a!==ME&&!ids.has(a.id)){a.view&&scene.remove(a.view);a.lb?.remove();if(a.bm)a.bm.visible=false;actors.splice(i,1)}}
-  const gs=new Set();for(const v of f.g){gs.add(v[0]);const g=S.guests[v[0]]||(S.guests[v[0]]={id:v[0],look:v[7],room:-1,ph:'drive',...structuredClone(this.cache['g:'+v[0]]||{}),req:this.cache['g:'+v[0]]?.req||null});Object.assign(g,{x:v[1],y:v[2],z:v[3],yaw:v[4],an:v[5],look:v[7],hid:v[6]&1,carry:v[6]&2,inr:v[6]&4,cl:v[6]&8?1:0,arm:v[6]&16?T+.3:0,sw:v[6]>>8,inw:v[6]&64?1:0,drown:v[6]&128?1:0,sat:g.sat||{serve:4}})}for(const id in S.guests)if(!gs.has(id))delete S.guests[id];
+  const gs=new Set();for(const v of f.g){gs.add(v[0]);const g=S.guests[v[0]]||(S.guests[v[0]]={id:v[0],look:v[7],room:-1,ph:'drive',...structuredClone(this.cache['g:'+v[0]]||{}),req:this.cache['g:'+v[0]]?.req||null});Object.assign(g,{x:v[1],y:v[2],z:v[3],yaw:v[4],an:v[5],look:v[7],hid:v[6]&1,carry:(v[6]>>1)&1,inr:(v[6]>>2)&1,cl:v[6]&8?1:0,arm:v[6]&16?T+.3:0,sw:v[6]>>8,inw:v[6]&64?1:0,drown:v[6]&128?1:0,sat:g.sat||{serve:4}})}for(const id in S.guests)if(!gs.has(id))delete S.guests[id];
   const xs=new Set();for(const v of f.x){xs.add(v[0]);const g=S.ghosts[v[0]];if(g)Object.assign(g,{x:v[1],y:v[2],z:v[3],yaw:v[4],hp:v[5],lit:v[6],st:v[7],t:v[8],shy:v[9],fz:v[10],ct:v[11],cs:v[12],rg:v[13],rv:v[14],mv:v[15],tg:v[16],td:v[17]});else{const c=this.cache['x:'+v[0]];if(c)S.ghosts[v[0]]={id:v[0],...structuredClone(c),x:v[1],y:v[2],z:v[3],yaw:v[4],hp:v[5],lit:v[6],st:v[7],t:v[8],cs:v[12],rg:v[13],rv:v[14],mv:v[15],tg:v[16],td:v[17]}}}for(const id in S.ghosts)if(!xs.has(id))delete S.ghosts[id];
   const cs=new Set();for(const v of f.c){cs.add(v[0]);S.cars[v[0]]={...(S.cars[v[0]]||{}),x:v[1],z:v[2],r:v[3],v:v[4],c:v[5]}}for(const id in S.cars)if(!cs.has(id))delete S.cars[id];if(f.k)f.k.forEach((k,i)=>S.carts[i]&&!(ME.cart===i+1)&&!this.pending()&&Object.assign(S.carts[i],{x:k[0],z:k[1],yaw:k[2],by:k[3]||null,s:k[4],w:k[5]}));
-  if(Array.isArray(p.l)){for(const [n,u,v] of p.l){if(n<=this.ack)continue;this.cache[u]=v;const hold=/^[ri]:|^k:(stock|got|buf|pool|cook|lin|wsh|wash)/.test(u)&&(this.pending()||this.dirty)||(u[0]==='r'&&T-(this.wipe[u.slice(2)]||-9)<.7);if(hold)this.dirty=true;else this.unit(u,structuredClone(v));if(n>this.ack)this.ack=n}if(p.z){this.ack=Math.max(this.ack,p.z[0]);if(this.ack>=p.z[1])this.synced=true}}
+  if(Array.isArray(p.l)){for(const [n,u,v] of p.l){if(n<=this.ack)continue;this.cache[u]=v;const hold=/^[ri]:|^k:(stock|got|buf|pool|cook|lin|wsh|wash)/.test(u)&&(this.pending()||this.dirty)||(u[0]==='r'&&T-(this.wipe[u.slice(2)]||-9)<.7);if(hold)this.dirty=true;else this.unit(u,structuredClone(v));if(n>this.ack)this.ack=n}if(p.z){this.ack=Math.max(this.ack,p.z[0]);if(this.ack>=p.z[1])finishInitialSync(this)}}
   if(!this.pending()){const dk=doorKeys();if(f.d&&f.d.length===dk.length)dk.forEach((k,i)=>S.doors[k]=+f.d[i]);if(f.r)S.rooms.forEach((r,i)=>{r.lit=+f.r[i*3];r.bl=+f.r[i*3+1];r.tv=+f.r[i*3+2]})}
   if(Array.isArray(p.x)){if(this.lastFx<0)this.lastFx=p.x.length?p.x.at(-1)[0]-1:0;for(const [n,name,pos,arg,to] of p.x){if(n<=this.lastFx)continue;this.lastFx=n;if((!to||to===me)&&!this.echo(name,arg))fxPlay(name,pos||null,arg)}}
   for(const i of Object.values(S.items))i.by=null;for(const a of actors){if(a.held&&S.items[a.held])S.items[a.held].by=a.id;if(a.held2&&S.items[a.held2])S.items[a.held2].by=a.id}}};
@@ -5018,10 +5038,10 @@ function findTarget(){cam.updateMatrixWorld();cam.getWorldPosition(_v);cam.getWo
  let o=find(h);if(o&&/^(old|door|bed|sink|cart|board|fridge)/.test(own.get(o))){const od=/^old/.test(own.get(o)),d0=h.distance;for(const q of hs){const z=find(q);if(!z)continue;const kz=own.get(z);if((/^(item|guest|stock|dop|pan)/.test(kz)&&q.distance-d0<.35)||(od&&!/^(old|door)/.test(kz)&&q.distance-d0<(/^noise/.test(kz)?1.1:.55))){o=z;h=q;break}}}
  if(!o)return null;const k=own.get(o);if(wallHit(k.startsWith('door'),h.distance))return null;return k}
 /* その場で動かしてよい操作(お金・客の返事が関わるものはホストの返事を待つ) */const PRED=/^(pk|src|cs|pz|top|pass|tkt|freezer|sink|bin|door|fridge|mwd|mwi|mws|sw|bsw|tv|item|stock|cart|bed|rack|furn|basket|toaster|pan|coffee|chop|mw|pot|ret|board|mop|old|rack2|storage)(:|$)/;
-const perform=k=>{vm.reach=1;if(isHost()){doAct(ME,k,3.6);return}const id='n'+(NET.peer||'').slice(0,5)+(NET.cn+1);NET.send(['e',k,id]);if(k==='phone')NET.predict(()=>{S.phone=null});if(PRED.test(k))NET.predict(()=>doAct(ME,k,3.6))};
+const perform=k=>{vm.reach=1;if(isHost()){doAct(ME,k,3.6);NET.urgent=true;NET.t=0;return}const id='n'+(NET.peer||'').slice(0,5)+(NET.cn+1);if(!NET.send(['e',k,id]))return;if(k==='phone')NET.predict(()=>{S.phone=null});if(PRED.test(k))NET.predict(()=>doAct(ME,k,3.6))};
 const swapMe=()=>{if(!ME.held2||ME.cart)return;swapH(ME);sfx('take',null,heldOf(ME)?.t);if(!isHost())NET.send(['w'])};
 function dropHere(){if(ME.cart){if(isHost())dropCart(ME);else{NET.send(['g',0,0,0,0]);NET.predict(()=>dropCart(ME))}return}const it=heldOf(ME);if(!it)return;vm.reach=1;cam.getWorldPosition(_v);cam.getWorldDirection(_d);const Ls=[];root.traverseVisible(m=>{if(m.isMesh&&!m.userData.fx&&!m.isInstancedMesh&&m.name!=='HitBox'&&!m.userData.batch)Ls.push(m)});for(const c of RM.carts)c.g.traverse(m=>m.isMesh&&Ls.push(m));ray.set(_v,_d);ray.near=.1;ray.far=2.1;let h=ray.intersectObjects(Ls,false)[0];let p;const up=q=>q.face.normal.clone().transformDirection(q.object.matrixWorld).y>.7;if(h&&up(h))p=h.point;else{const t=Math.min((h?h.distance:1.25)-.28,1.25);const q=_v.clone().addScaledVector(_d,Math.max(.3,t));ray.set(q,new THREE.Vector3(0,-1,0));ray.far=5;h=ray.intersectObjects(Ls,false).find(z=>up(z));p=h?h.point:new THREE.Vector3(q.x,pl.y,q.z)}
- const r=IT[it.t].pose==='tool'?ME.yaw+PI:ME.yaw;if(isHost())putDown(ME,p.x,p.y,p.z,r,true);else{const q=[+p.x.toFixed(2),+p.y.toFixed(2),+p.z.toFixed(2),+r.toFixed(2)];NET.send(['g',...q]);NET.predict(()=>putDown(ME,...q,true))}}
+ const r=IT[it.t].pose==='tool'?ME.yaw+PI:ME.yaw;if(isHost())putDown(ME,p.x,p.y,p.z,r,true);else{const q=[+p.x.toFixed(2),+p.y.toFixed(2),+p.z.toFixed(2),+r.toFixed(2)];if(!NET.send(['g',...q]))return;NET.predict(()=>putDown(ME,...q,true))}}
 
 /* ---------- 縁取りと手元の描画 ---------- */
 function outlineK(k){for(const o of outl)o.layers.disable(5);outl=[];if(!k)return;let e=null,ed_=1e9;for(const q of IA)if(q.k===k){const d=(Array.isArray(q.o)?q.o[0]:q.o).getWorldPosition(_v).distanceTo(cam.position);if(d<ed_){ed_=d;e=q}}if(!e)return;const os=Array.isArray(e.o)?e.o:[e.o];let n=0;for(const o of os)if(visUp(o)&&n++<14)o.traverse(m=>{if(m.isMesh&&m.visible&&m.name!=='HitBox'){m.layers.enable(5);outl.push(m)}})}
@@ -5148,9 +5168,9 @@ document.querySelectorAll('[data-q]').forEach(b=>{b.setAttribute('aria-pressed',
 $('bgm').value=BGV;$('bgm').oninput=e=>{BGV=+e.target.value;MUS.bus?.gain.setTargetAtTime(BGV*2.2,AC.currentTime,.05);try{localStorage.setItem('mh_bgm',BGV)}catch(e){}};$('ambC').checked=AMB_ON;$('ambC').onchange=e=>{AMB_ON=e.target.checked;try{localStorage.setItem('mh_amb',AMB_ON?'1':'0')}catch(e){}};$('jump').checked=jump;$('jump').onchange=e=>{jump=e.target.checked;LW('mi_jump',jump?'1':'0')};$('resume').onclick=lock;$('quit').onclick=()=>{location.reload()};
 function begin({cont,role='solo',nb=0}={}){audioInit();if(AC?.state==='suspended')AC.resume();ME.name=role==='solo'?'あなた':nm();LW('mh_name',$('nick').value.trim());if(cont&&sv)applySave(sv);/* モーテルから持ってきた所持金 */if(role!=='client'&&!window.__trial)recIn(S);if(role!=='client'&&window.__from1&&!window.__trial)try{const c=+localStorage.getItem('mh_carry')||0;if(c>0){S.money+=c;localStorage.removeItem('mh_carry');saveGame()}}catch(e){}lastSum=S.sum?.sn??null;actors.push(ME);Object.assign(pl,{x:1.4,z:-3.3,y:FA,yaw:0,pitch:0,vx:0,vz:0});ME.x=pl.x;ME.y=pl.y;ME.z=pl.z;NET.role=role;
  if(role!=='client'){for(let i=0;i<nb;i++)addBot(i);if(cont&&sv?.evts){planDay()}else planDay();stockCarts();if(cont)for(const k of['clean','lug','req','desk','ask','meal'])tutSeen[k]=1}started=true;mode='play';document.body.dataset.mode='play';cam.fov=fov;cam.updateProjectionMatrix();setHour(hourOf());sfx('day');lock()}
-const go=async cont=>{const f=sel==='friend'||sel==='fbot',nb=sel==='bot'||sel==='fbot'?bots:0;if(!f)return begin({cont,nb});const code=window.__code||Array.from({length:4},()=>PICK([...'ABCDEFGHJKMNPQRSTUVWXYZ'])).join('');$('msg').textContent='接続しています…';audioInit();try{await NET.open(code,'host');$('msg').textContent='';begin({cont,nb,role:'host'});$('code').textContent='合言葉 '+code;$('code').hidden=false;$('pcode').textContent='合言葉：'+code;toast('合言葉 '+code+' を友達に伝えてください')}catch(e){$('msg').textContent=e.message||'接続できませんでした'}};
+const go=async cont=>{const f=sel==='friend'||sel==='fbot',nb=sel==='bot'||sel==='fbot'?bots:0;if(!f)return begin({cont,nb});const code=window.__code||Array.from({length:4},()=>PICK([...'ABCDEFGHJKMNPQRSTUVWXYZ'])).join('');$('msg').setAttribute('aria-busy','true');$('msg').textContent='接続しています…';try{audioInit();await NET.open(code,'host');$('msg').textContent='';begin({cont,nb,role:'host'});$('code').textContent='合言葉 '+code;$('code').hidden=false;$('pcode').textContent='合言葉：'+code;toast('合言葉 '+code+' を友達に伝えてください')}catch(e){$('msg').textContent=e.message||'接続できませんでした'}finally{$('msg')?.removeAttribute('aria-busy')}};
 $('start').onclick=()=>go(false);$('cont').onclick=()=>go(true);
-$('join').onclick=async()=>{const c=$('jc').value.trim().toUpperCase();if(!/^[A-Z]{4}$/.test(c)){$('msg').textContent='合言葉は英字4文字です';return}$('msg').textContent='接続しています…';audioInit();try{await NET.open(c,'client');ME.name=nm();$('msg').textContent='ホストを探しています…';let i=0;ME.x=1.4;ME.z=-3.3;ME.y=FA;while(i++<120&&!NET.synced){NET.t=0;NET.tick(.1);await new Promise(r=>setTimeout(r,120))}if(!NET.synced){NET.role='solo';NET.room.leave?.();throw new Error('その合言葉のホテルが見つかりません')}$('msg').textContent='';begin({role:'client'})}catch(e){$('msg').textContent=e.message||'接続できませんでした'}};
+$('join').onclick=async()=>{const c=$('jc').value.trim().toUpperCase();if(!/^[A-Z]{4}$/.test(c)){$('msg').textContent='合言葉は英字4文字です';return}$('msg').setAttribute('aria-busy','true');$('msg').textContent='接続しています…';try{audioInit();await NET.open(c,'client');ME.name=nm();$('msg').textContent='客室と持ち物を同期しています…';let i=0;ME.x=1.4;ME.z=-3.3;ME.y=FA;while(i++<120&&!NET.synced){NET.t=0;NET.tick(.1);await new Promise(r=>setTimeout(r,120))}if(!NET.synced){NET.role='solo';NET.room.leave?.();throw new Error('その合言葉のホテルが見つかりません')}$('msg').textContent='';begin({role:'client'})}catch(e){$('msg').textContent=e.message||'接続できませんでした'}finally{$('msg')?.removeAttribute('aria-busy')}};
 /* ---------- メインループ ---------- */
 let EX_=1;const lampSt=()=>{if(S.flickAll>0)for(const L_ of lights)if(L_.circuit){L_.gd=.8;L_.gf=T+.15}};
 function step(dt){T+=dt;frame++;for(let i=tweens.length-1;i>=0;i--){const w=tweens[i];w.t+=dt;const k=Math.min(1,w.t/w.dur);w.fn(k);if(k>=1){tweens.splice(i,1);w.end&&w.end()}}
@@ -6103,6 +6123,61 @@ function traySpot(x,y,z,a,items,obstacles){
   if(spot)return spot;
  }
  return null;
+}
+
+/* 4館共通。操作はホストの確認が返るまで先頭から最大8件ずつ送る。 */
+function queueAction(net,cmd){
+ if(net.cmd.length>=96){note('通信待ちです。少し待って再度お試しください');return false}
+ net.cmd.push([++net.cn,...cmd]);net.pt=T;net.t=0;
+ if(!net.scheduled){
+  net.scheduled=true;
+  queueMicrotask(()=>{
+   net.scheduled=false;
+   if(net.role==='client'&&net.room&&net.t<=0)net.tick(0);
+  });
+ }
+ return true;
+}
+function confirmActions(net,seq){
+ if(!Number.isSafeInteger(seq)||seq<=(net.srv||0))return;
+ net.srv=seq;net.okAt=T;
+ while(net.cmd.length&&net.cmd[0][0]<=seq)net.cmd.shift();
+ if(net.cmd.length)net.t=0;
+}
+function sendPlayer(net,r2){
+ const a=ME,p=[r2(a.x),r2(a.y),r2(a.z),r2(a.yaw),r2(a.pitch),(a.use?1:0)|(a.torch?2:0)|(a.work?4:0),r2(a.sp)];
+ const now=performance.now(),old=net.lastPose;
+ // 直前の送信が欠落しても、停止位置と受信確認を定期的に再送。
+ if(net.ok&&!net.cmd.length&&old&&now-net.poseAt<250&&net.poseAck===net.ack&&net.fxAck===net.lastFx&&
+    p.every((v,i)=>old[i]===v))return;
+ net.lastPose=p;net.poseAt=now;net.poseAck=net.ack;net.fxAck=net.lastFx;
+ net.room.presence({n:a.name,p,q:net.cmd.slice(0,8),k:net.ack,fx:net.lastFx}).catch(()=>{net.lastPose=null});
+}
+// 状態の差分を計算する頻度と、位置・カメラを送る頻度を分ける。
+// 物を持ち替えた瞬間、会計、接客などは次の周期を待たない。
+function refreshState(net,frame){
+ const stamp=frame.a.map(a=>[a[9],a[14],a[15]].join('/')).join('|');
+ if(!net.urgent&&net.nextState>T&&net.lastMoney===frame.m&&net.lastHands===stamp&&net.lastEffect===net.fxn)return;
+ net.nextState=T+.10;net.urgent=false;net.lastMoney=frame.m;net.lastHands=stamp;net.lastEffect=net.fxn;
+ const data=net.units();
+ for(const k in data){
+  const j=JSON.stringify(data[k]),prev=net.log.get(k);
+  if(prev&&prev.j===j)continue;
+  net.log.delete(k);
+  // バージョンの付いた値は、次フレームのゲーム更新から切り離す。
+  net.log.set(k,{n:++net.ver,j,v:j===undefined?null:JSON.parse(j)});
+ }
+ for(const [k,o] of net.log){
+  if(!(k in data)&&o.v!==null){
+   net.log.delete(k);net.log.set(k,{n:++net.ver,j:'null',v:null,t:T});
+  }else if(o.v===null&&o.t!=null&&T-o.t>180)net.log.delete(k);
+ }
+}
+function finishInitialSync(net){
+ if(net.synced)return;
+ // 参加者の初期マップにしか残っていない物を取り除く。
+ for(const id in S.items)if(!net.cache['i:'+id]&&!S.items[id].by)delete S.items[id];
+ net.synced=true;
 }
 
 /* ============================================================
