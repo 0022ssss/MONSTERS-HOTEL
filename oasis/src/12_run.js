@@ -144,7 +144,7 @@ function sunFollow(){const g=12,x=over?ov.x:_p.x,z=over?ov.z:_p.z,X=clamp(Math.r
 function draw(){if(shadowDirty&&(shT-=1)<=0){sun.shadow.needsUpdate=true;hero.shadow.needsUpdate=true;shadowDirty=false;shT=2}
  const b=renderer.getDrawingBufferSize(new THREE.Vector2()),mw=Q==='low'?b.x>>1:b.x,mh=Q==='low'?b.y>>1:b.y;if(mask.width!==mw||mask.height!==mh){mask.setSize(mw,mh);fsq.material.uniforms.px.value.set((Q==='low'?1.3:2.2)/mw,(Q==='low'?1.3:2.2)/mh)}
  cam.layers.set(0);composer?composer.render():renderer.render(scene,cam);outlinePass();if(GAME.on&&!free&&!over)vmPass()}
-function vmPass(){if(chase&&ME.veh||ME.down>T)return;const at=renderer.autoClear,f=scene.fog.density,rv=root.visible,gv=GV.visible,ti=torch.intensity;renderer.autoClear=false;renderer.clearDepth();cam.layers.set(6);scene.fog.density=0;root.visible=GV.visible=false;torch.intensity=Math.min(ti,.7);renderer.render(scene,cam);root.visible=rv;GV.visible=gv;scene.fog.density=f;torch.intensity=ti;cam.layers.set(0);renderer.autoClear=at}
+function vmPass(){if(chase&&ME.veh||ME.down>T&&!rush5)return;const at=renderer.autoClear,f=scene.fog.density,rv=root.visible,gv=GV.visible,ti=torch.intensity;renderer.autoClear=false;renderer.clearDepth();cam.layers.set(6);scene.fog.density=0;root.visible=GV.visible=false;torch.intensity=Math.min(ti,.7);renderer.render(scene,cam);root.visible=rv;GV.visible=gv;scene.fog.density=f;torch.intensity=ti;cam.layers.set(0);renderer.autoClear=at}
 setHour(hour);document.body.dataset.mode='title';
 /* ---------- ほかの仕組みから使う窓口 ----------
    状態(時刻・天候・昇降機・扉・照明・客室)をまとめて取り出し、別の端末へ渡して再現できる */
