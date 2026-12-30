@@ -61,13 +61,10 @@ CHECK = r"""() => {
    t.gInteract();advance(.2);
    assert(S.items[ME.held]?.t==='egg'&&GX('portionsLeft')(egg.n)===i,'take egg');
    point(-16.38,4.98,pan.z,pan,.1);
-   t.gInteract();advance(5.9);
-   const plate=GX('HOTS').plates0;
-   aim(plate.o,plate.x,4.98,plate.z+1.1);
-   t.gInteract();advance(.2);
+   t.gInteract();advance(7);/* 皿は使わず、手を空けて取り出す(ランク4と同じ) */
    point(-16.38,4.98,pan.z,pan,.1);
    t.gInteract();advance(.2);
-   assert(S.items[ME.held]?.d.f==='friedegg','serve eggs');
+   assert(S.items[ME.held]?.d.f==='friedegg'&&S.items[ME.held].d.Q===2,'serve eggs');
    GX('delItem')(ME.held);
  }
  t.act_('s:'+egg.n);assert(!ME.held,'empty slot');

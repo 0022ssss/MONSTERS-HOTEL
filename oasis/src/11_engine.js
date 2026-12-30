@@ -14,7 +14,7 @@ const cam=new THREE.PerspectiveCamera(68,1,.05,620);cam.rotation.order='YXZ';sce
 const hemi=new THREE.HemisphereLight(0xffffff,0x4a4030,1);scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xffffff,1);sun.castShadow=Q!=='low';const sm=Q==='high'?4096:Q==='mid'?3072:2048;sun.shadow.mapSize.set(sm,sm);Object.assign(sun.shadow.camera,{left:-44,right:44,top:42,bottom:-44,near:5,far:220});sun.shadow.bias=-.0004;sun.shadow.normalBias=.035;sun.shadow.autoUpdate=false;scene.add(sun,sun.target);sun.target.position.set(1,0,-3);
 const hero=new THREE.PointLight(0xffffff,1,0,0);hero.castShadow=Q!=='low';hero.shadow.mapSize.set(Q==='high'?1024:512,Q==='high'?1024:512);hero.shadow.camera.near=.06;hero.shadow.camera.far=20;hero.shadow.bias=-.004;hero.shadow.normalBias=.02;hero.shadow.radius=3;hero.shadow.autoUpdate=false;scene.add(hero);
-const torch=new THREE.SpotLight(0xfff0d8,0,24,.46,.55,1.1);torch.castShadow=Q!=='low';torch.shadow.mapSize.set(1024,1024);torch.shadow.camera.near=.2;torch.shadow.bias=-.002;torch.shadow.normalBias=.02;torch.shadow.autoUpdate=false;cam.add(torch,torch.target);torch.position.set(.18,-.2,.05);torch.target.position.set(0,-.04,-4);let torchOn=false;
+const torch=new THREE.SpotLight(0xfff0d8,0,24,.46,.55,1.1);torch.castShadow=Q!=='low';torch.shadow.mapSize.set(1024,1024);torch.shadow.camera.near=.2;torch.shadow.bias=-.002;torch.shadow.normalBias=.02;torch.shadow.autoUpdate=false;cam.add(torch,torch.target);torch.position.set(-.2,-.17,.05);torch.target.position.set(0,-.04,-4);let torchOn=false;
 
 
 /* ---------- 組み立て ---------- */
@@ -71,7 +71,7 @@ function move(dt){const [f,s,l]=axes(),run=keys.ShiftLeft||keys.ShiftRight||(l>.
  const probeY=Math.max(pl.y,prevY-STEP+.002);
  let g=groundAt(pl.x,pl.z,probeY);g=Math.max(g,gnd(pl.x,pl.z,probeY),-11);if(prevY>=g&&pl.y<g)pl.y=g;if(pl.y<=g||(pl.ground&&pl.vy<0&&pl.y-g<.3)){pl.y=pl.y<g?Math.min(g,pl.y+Math.max(dt*2.4,(g-pl.y)*.35)):Math.max(g,pl.y-dt*Math.max(1.8,Math.hypot(pl.vx,pl.vz)*1.3));if(Math.abs(pl.y-g)<.01)pl.y=g;pl.vy=0;pl.ground=true}else pl.ground=false;if(keys.Space&&pl.ground){pl.vy=4.1;pl.ground=false}
  const sp=Math.hypot(pl.vx,pl.vz);pl.bob+=sp*dt*2.35;if(sp>.4&&pl.ground){pl.step+=sp*dt;if(pl.step>(run?1.5:.82)){pl.step=0;sfx('step');}}}
-function fly(dt){const [f,s]=axes(),v=(keys.ShiftLeft||keys.ShiftRight?22:8)*dt,cp=Math.cos(fc.pitch),sn=Math.sin(fc.yaw),cs=Math.cos(fc.yaw);fc.x+=(-sn*cp*f+cs*s)*v;fc.z+=(-cs*cp*f-sn*s)*v;fc.y+=(Math.sin(fc.pitch)*f+(keys.Space?1:0)-(keys.KeyC||keys.ControlLeft?1:0))*v;fc.x=clamp(fc.x,-130,130);fc.z=clamp(fc.z,-120,140);fc.y=clamp(fc.y,gnd(fc.x,fc.z,-5)<-50?RY+.2:hgt(fc.x,fc.z)+.25,130)}
+function fly(dt){const [f,s]=axes(),v=(keys.ShiftLeft||keys.ShiftRight?22:8)*dt,cp=Math.cos(fc.pitch),sn=Math.sin(fc.yaw),cs=Math.cos(fc.yaw);fc.x+=(-sn*cp*f+cs*s)*v;fc.z+=(-cs*cp*f-sn*s)*v;fc.y+=(Math.sin(fc.pitch)*f+(keys.Space?1:0)-(keys.KeyC||keys.ControlLeft?1:0))*v;fc.x=clamp(fc.x,-235,235);fc.z=clamp(fc.z,-225,245);fc.y=clamp(fc.y,gnd(fc.x,fc.z,-5)<-50?RY+.2:hgt(fc.x,fc.z)+.25,130)}
 
 /* ---------- いまいる区画 ---------- */
 const inB=(p,b)=>p.x>=b[0][0]&&p.x<=b[1][0]&&p.y>=b[0][1]&&p.y<=b[1][1]&&p.z>=b[0][2]&&p.z<=b[1][2];

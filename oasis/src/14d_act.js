@@ -14,7 +14,13 @@ const OVR={};
 const gkOf=o=>{if(!o)return null;const a=o.userData.act;if(a?.gk)return a.gk;if(a?.grab==='hold'&&!a.use)return's:'+o.name;return'x:'+o.name};
 const XOBJ={};for(const o of acts)if(o.userData.act.use)XOBJ[o.name]=o;
 const coldDoors=Object.fromEntries(Object.entries(XOBJ).filter(([n,o])=>/^Fridge_.*_Door_/.test(n)&&o.userData.hinge));
-function gLabel(a,key){const h=heldOf(a);if(!key)return'';const p=key[0],id=key.slice(2);
+/* 右手 → 左手 → 空いた手 の順に、できることを探す(ランク4と同じ) */
+const swapH=a=>{const h=a.held;a.held=a.held2;a.held2=h},NGL=/が必要|手を空け|空いた手|両手がふさ|まだ/;
+const withH=(a,m,f)=>{if(!m)return f();swapH(a);try{return f()}finally{swapH(a);if(!a.held&&a.held2){a.held=a.held2;a.held2=null}}};
+const labWith=(a,m,key)=>withH(a,m,()=>gLab0(a,key))||'';
+function handFor(a,key){if(a.kind==='bot'||!a.held||a.veh||a.cart!=null||!/^[ugmxs]/.test(key))return 0;const h=heldOf(a);if(!h)return 0;const l1=gLab0(a,key),bad=!l1||NGL.test(l1);if(a.held2){const l2=labWith(a,1,key);if(!l2||NGL.test(l2)||l2===l1)return 0;if(bad)return 1;const q=a.held,r=a.held2;a.held=a.held2=null;const l0=gLab0(a,key);a.held=q;a.held2=r;return l1===l0?1:0}if(bad&&!two_(h.t)&&key[0]!=='s'){const l0=labWith(a,1,key);if(l0&&!NGL.test(l0)&&l0!==l1)return 1}return 0}
+let gLabel=(a,key)=>key?labWith(a,handFor(a,key),key):'';
+function gLab0(a,key){const h=heldOf(a);if(!key)return'';const p=key[0],id=key.slice(2);
  if(a.veh)return vehLabel(a,key);if(a.cart!=null)return'台車をはなす';
  if(p==='i'){const i=S.items[id];if(!i||i.by)return'';const c=combo(h,i,a)||combo(held2Of(a),i,a);if(c)return typeof c[1]==='function'?c[1](h,i,a):c[1];if(i.t==='tray'&&!h)return trayLabel(i);return canHold(a,i.t)?itN(i)+'（両手がふさがっています）':itN(i)+'を持つ'}
  if(p==='s'){const s=SRC[id];if(!s||S.tk[id])return'';const f={id:'',t:s.t,d:s.t==='dish'?{f:s.f}:{},src:id},c=combo(h,f,a);if(c)return typeof c[1]==='function'?c[1](h,f,a):c[1];return canHold(a,s.t)?s.l+'（両手がふさがっています）':(ING[s.t]?ING[s.t].n:s.l)+(s.o.userData.supply?'を取る　残り '+portionsLeft(id):'を持つ')}
@@ -48,7 +54,8 @@ function placeError(a,i,p,slot=false){
  }
  return '';
 }
-function doAct(a,key){if(!S||a.down>T)return;const h=heldOf(a),p=key[0],id=key.slice(2);a.re=T+.35;
+function doAct(a,key){if(!S||a.down>T)return;if(handFor(a,key)){withH(a,1,()=>doAct0(a,key));touchI();return}doAct0(a,key)}
+function doAct0(a,key){const h=heldOf(a),p=key[0],id=key.slice(2);a.re=T+.35;
  if(p==='P'){/* 置く */if(!h)return;const v=id.split(',');if(v[0]==='@'){const at=v[1];if(/^Altar_Gem/.test(at)&&h.t==='gem'){HOTS.altar.use(a,h);return}const k=HS[at]?.kind,reason=placeError(a,h,slotPos(at),true);
   if(occOf(at)||reason||k&&k!==h.t&&SRC[HS[at].src]?.t!==h.t){say(a,reason||'ここには置けません');return}
   dropI(a,h,null,at)
@@ -69,10 +76,13 @@ FXP.use=(p,n)=>{const o=XOBJ[n];if(o){o.userData.act.use();shadowDirty=true}};
 /* 左クリックの1回ごと */function clickTool(a,k){a.ck=T;for(const f of CLK)if(f(a,heldOf(a),k)===true)return}const CLK=[];
 /* 手元 → ホスト */
 function act_(key){if(!key||!S)return;if(isHost())doAct(ME,key);else NET.send(['e',key])}
+/* 運ぶ先のない台車は、押せない置物にする */for(const c of CARTS)if(/Truck|HandTruck|Laundry_Cart|_Bin$/.test(c.g.name)){c.fix=1;const a=c.g.userData.act;if(a){a.label=(typeof a.label==='string'?a.label.replace(/を押す$/,''):'台車')+'に触る'}}
+const cartNudge=i=>{const o=CARTS[i].g;if(!TW.has(o)){TW.set(o,{t:0,p:o.position.clone(),q:o.quaternion.clone()});sfx('cloth',o)}};
+/* 掛け布団は、客室清掃の手順だけで動かす */for(let i=acts.length;i--;)if(/^Room\w+_Bed_Duvet$/.test(acts[i].name)){delete XOBJ[acts[i].name];delete acts[i].userData.act;acts.splice(i,1)}
 /* ---------- 見ている物 ---------- */
 let gKey=null;const cartOf=o=>CARTS.findIndex(c=>c.g===o);
 function gUse(){if(ME.veh){act_('v:off');return}const hit=findTarget();if(ME.cart!=null&&!/^Lift.*_(Call|Button|Open|Close)/.test(hit?.name||'')){act_('K:off');return}if(tgt!==hit){tgt=hit;setOutline(tgt);labelOf()}if(!tgt)return;const k=gkOf(tgt);const ci=cartOf(tgt);cam.updateMatrixWorld();cam.getWorldPosition(_v);cam.getWorldDirection(_d);ray.set(_v,_d);ray.far=3;const hp=ray.intersectObject(tgt,true)[0]?.point||_v.clone().addScaledVector(_d,.8);
- if(ci>=0){act_('K:'+ci);return}gesture(k[0]==='x'?(/Tap|Knob|Valve/.test(k)?'turn':/Btn|Button|Call|Switch|PC|Bell|Breaker/.test(k)?'press':'pull'):k[0]==='u'?'press':'grab',hp);
+ if(ci>=0){if(CARTS[ci].fix){gesture('touch',hp);cartNudge(ci);return}act_('K:'+ci);return}gesture(k[0]==='x'?(XOBJ[k.slice(2)]?.userData.act.touch?'touch':/Tap|Knob|Valve/.test(k)?'turn':/Breaker/.test(k)?'lever':/Bell/.test(k)?'ring':/Btn|Button|Call|Switch|PC|Lamp|TV|Panel/.test(k)?'press':/Phone|Ledger|Dex/.test(k)?'grab':/Door_Leaf|Leaf$/.test(k)?'knob':/Lid|Door|Drawer|Hatch|Curtain|Slide|Lockers/.test(k)?'pull':'touch'):k[0]==='u'?(/bell/.test(k)?'ring':/pc|bulb|gen|dish|wash|dry/.test(k)?'press':/irr|lever/.test(k)?'turn':'grab'):k[0]==='g'?'touch':'grab',hp);
  if(k[0]==='x'&&!OVR[k.slice(2)]&&!coldDoors[k.slice(2)]&&!isHost()){/* 扉などは待たずに動かす */NET.echo_(k.slice(2));tgt.userData.act.use()}act_(k);labelOf()}
 /* 置く先をさがす(元の判定を使う) */
 function aimPlace(){const i=heldOf(ME);if(!i)return null;cam.updateMatrixWorld();cam.getWorldPosition(_v);cam.getWorldDirection(_d);ray.set(_v,_d);let best=null,bd=.24;const w=new THREE.Vector3();for(const h of HOLD){if(!visUp(h.parent)||h.parent.userData.item)continue;const q=slotPos(h.id);if(!q)continue;w.set(q.x,q.y,q.z);if(w.distanceToSquared(_v)>6.5)continue;const t=w.clone().sub(_v).dot(_d);if(t<.1||t>2.4)continue;const d=ray.ray.distanceToPoint(w);if(d<bd&&!occOf(h.id)&&(!h.kind||h.kind===i.t||SRC[h.src]?.t===i.t)){bd=d;best=h.id}}if(best)return'P:@,'+best;
