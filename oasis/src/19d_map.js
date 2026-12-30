@@ -5,8 +5,8 @@
 const MP5=(()=>{
  const NF=FALL.length,FN5=f=>f===NF?'館外':['B2','B1','1F','2F','3F','4F','5F','6F','屋上'][f],R=[],Z=[];
  for(const k in zones){const z=zones[k],b=z.box;if(!b||z.bath||/_Bath$/.test(k)||/^(CafeB|Descent)/.test(k)&&0)continue;const core=/^(Stair|Lift)/.test(k),o={k,core,fl:z.F.n,x0:b[0][0],x1:b[1][0],z0:b[0][2],z1:b[1][2],y0:b[0][1],y1:b[1][1]};const m=/^Room(\d+)(L?)$/.exec(k);o.i=m?RM.findIndex(q=>q.no===+m[1]):-1;if(o.i>=0){o.no=RM[o.i].no;o.sub=!!m[2];if(!o.sub)R[o.i]=o}else o.n=core?(/^Stair/.test(k)?'階段':k==='LiftS'?'従業員EV':'EV'):/^(Corr|Hall|Pass|Nook)/.test(k)?'':MSH[k.replace(/(B1|\dF)$/,'')]??z.label?.replace(/^.階 /,'')??'';o.area=(o.x1-o.x0)*(o.z1-o.z0);Z.push(o)}Z.sort((a,b)=>b.area-a.area);
- const BIGB=f=>f===NF?{x0:-100,x1:104,z0:-70,z1:92}:f===0?{x0:-22,x1:22,z0:10,z1:68}:f===1?{x0:-24,x1:42,z0:-13.4,z1:21.6}:f<4?{x0:-24,x1:24,z0:-13.4,z1:21.6}:{x0:-18,x1:18,z0:-13.4,z1:13.4};
- const flOf=y=>FALL.reduce((a,F)=>y>F.fy-.9?F.n:a,0),flAt=p=>{const f=flOf(p.y||0);if(f===2&&!(p.x>INSIDE[0]&&p.x<INSIDE[1]&&p.z>INSIDE[2]&&p.z<INSIDE[3]))return NF;return f===0||f>1?f:!(p.x>-24&&p.x<42)?NF:f};
+ const BIGB=f=>f===NF?OUTB:f===0?{x0:-22,x1:22,z0:10,z1:68}:f===1?{x0:-24,x1:42,z0:-13.4,z1:21.6}:f<4?{x0:-24,x1:24,z0:-13.4,z1:21.6}:{x0:-18,x1:18,z0:-13.4,z1:13.4};
+ const flOf=y=>FALL.reduce((a,F)=>y>F.fy-.9?F.n:a,0),flAt=p=>{const f=flOf(p.y||0);if(/* 高い砂丘の上も館外 */f>=2&&!(p.x>INSIDE[0]&&p.x<INSIDE[1]&&p.z>INSIDE[2]&&p.z<INSIDE[3]))return NF;return f===0||f>1?f:!(p.x>-24&&p.x<42)?NF:f};
  const inR=(o,a)=>o&&a.x>o.x0&&a.x<o.x1&&a.z>o.z0&&a.z<o.z1&&flAt(a)===o.fl;
  const place=p=>{const z=zoneOf(qV(p.x,p.y+1,p.z)),m=/^Room(\d+)/.exec(z||'');return m?m[1]+'号室':String(placeName({x:p.x,y:p.y+1.6,z:p.z},z)||'屋外')};
  /* 客室の状態 */
@@ -61,9 +61,9 @@ const MP5=(()=>{
  /* ---- 小さい図 ---- */
  const bg=document.createElement('canvas');let sig='',sig2='',sigO='',cw=0,mh=0,pH=0;
  function mini(st){const fl=flAt(pl),dpr=Math.min(2,devicePixelRatio||1);if(!cw)cw=cv.parentElement.clientWidth-14;if(cw<50){cw=0;return}
-  const B={...BIGB(fl)};
+  const B={...BIGB(fl)};/* 外は広いので、自分のまわりだけを出す */if(fl===NF){const cx=clamp(Math.round(pl.x/25)*25,-103,130),cz=clamp(Math.round(pl.z/25)*25,-112,117);Object.assign(B,{x0:cx-102,x1:cx+102,z0:cz-78,z1:cz+78})}
   let s=cw/(B.x1-B.x0),h=(B.z1-B.z0)*s;const mx=Math.min(cw*.62,innerHeight*.3);let ox=0;if(h>mx){s*=mx/h;h=mx;const e=cw/s-(B.x1-B.x0);B.x0-=e/2;B.x1+=e/2}h=Math.round(h);
-  const q=[fl,cw,h,B.z0,B.z1,dpr,...st.map(v=>v[0])].join();if(q!==sig){sig=q;sig2='';set(cv,cw,h,dpr);bg.width=cv.width;bg.height=cv.height;const g=bg.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,cw,h);if(fl===NF)outBg(g,cw,h,B,s);else plan(g,fl,B,s,st,false)}
+  const q=[fl,cw,h,B.x0,B.z0,B.z1,dpr,...st.map(v=>v[0])].join();if(q!==sig){sig=q;sig2='';set(cv,cw,h,dpr);bg.width=cv.width;bg.height=cv.height;const g=bg.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,cw,h);if(fl===NF)outBg(g,cw,h,B,s);else plan(g,fl,B,s,st,false)}
   const oq=[fl,cw<230,...st.map(v=>v[0])].join();if(oq!==sigO){sigO=oq;O.replaceChildren(...R.filter(o=>o.fl!==fl).sort((a,b)=>a.no-b.no).map(o=>{const [k]=st[o.i],e=D('span','','mc '+k),b=D('b');b.textContent=o.no;e.append(b,cw<230?SRT[k]:STS[k][0]);e.style.backgroundColor=STS[k][1];e.style.color=STS[k][2];return e}))}
   const p=[q,pl.x.toFixed(1),pl.z.toFixed(1),pl.yaw.toFixed(1),...actors.map(a=>a===ME?'':a.x.toFixed(1)+a.z.toFixed(1)+flAt(a))].join();if(p!==sig2){sig2=p;const g=cv.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cv.width,cv.height);g.drawImage(bg,0,0);g.setTransform(dpr,0,0,dpr,0,0);marks(g,fl,B,s,cw,h,false)}
   const nf=FN5(fl),np=place(pl);if(F.textContent!==nf)F.textContent=nf;if(P.textContent!==np)P.textContent=np;

@@ -71,7 +71,7 @@ function move(dt){const [f,s,l]=axes(),run=keys.ShiftLeft||keys.ShiftRight||(l>.
  const probeY=Math.max(pl.y,prevY-STEP+.002);
  let g=groundAt(pl.x,pl.z,probeY);g=Math.max(g,gnd(pl.x,pl.z,probeY),-11);if(prevY>=g&&pl.y<g)pl.y=g;if(pl.y<=g||(pl.ground&&pl.vy<0&&pl.y-g<.3)){pl.y=pl.y<g?Math.min(g,pl.y+Math.max(dt*2.4,(g-pl.y)*.35)):Math.max(g,pl.y-dt*Math.max(1.8,Math.hypot(pl.vx,pl.vz)*1.3));if(Math.abs(pl.y-g)<.01)pl.y=g;pl.vy=0;pl.ground=true}else pl.ground=false;if(keys.Space&&pl.ground){pl.vy=4.1;pl.ground=false}
  const sp=Math.hypot(pl.vx,pl.vz);pl.bob+=sp*dt*2.35;if(sp>.4&&pl.ground){pl.step+=sp*dt;if(pl.step>(run?1.5:.82)){pl.step=0;sfx('step');}}}
-function fly(dt){const [f,s]=axes(),v=(keys.ShiftLeft||keys.ShiftRight?22:8)*dt,cp=Math.cos(fc.pitch),sn=Math.sin(fc.yaw),cs=Math.cos(fc.yaw);fc.x+=(-sn*cp*f+cs*s)*v;fc.z+=(-cs*cp*f-sn*s)*v;fc.y+=(Math.sin(fc.pitch)*f+(keys.Space?1:0)-(keys.KeyC||keys.ControlLeft?1:0))*v;fc.x=clamp(fc.x,-130,130);fc.z=clamp(fc.z,-120,140);fc.y=clamp(fc.y,gnd(fc.x,fc.z,-5)<-50?RY+.2:hgt(fc.x,fc.z)+.25,130)}
+function fly(dt){const [f,s]=axes(),v=(keys.ShiftLeft||keys.ShiftRight?22:8)*dt,cp=Math.cos(fc.pitch),sn=Math.sin(fc.yaw),cs=Math.cos(fc.yaw);fc.x+=(-sn*cp*f+cs*s)*v;fc.z+=(-cs*cp*f-sn*s)*v;fc.y+=(Math.sin(fc.pitch)*f+(keys.Space?1:0)-(keys.KeyC||keys.ControlLeft?1:0))*v;fc.x=clamp(fc.x,-235,235);fc.z=clamp(fc.z,-225,245);fc.y=clamp(fc.y,gnd(fc.x,fc.z,-5)<-50?RY+.2:hgt(fc.x,fc.z)+.25,130)}
 
 /* ---------- いまいる区画 ---------- */
 const inB=(p,b)=>p.x>=b[0][0]&&p.x<=b[1][0]&&p.y>=b[0][1]&&p.y<=b[1][1]&&p.z>=b[0][2]&&p.z<=b[1][2];

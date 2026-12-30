@@ -1,7 +1,7 @@
 /* ============================================================
    13c NAV — 階ごとの歩ける床の地図・道さがし・歩く人の動き(扉・エレベーター・階段)
    ============================================================ */
-const NC=.4,NAV={},NBD=n=>n===2?[-72,98,-62,80]:n===0?[-20,20,10,68]:n===1?[-24,42,-14,21]:[-24,24,-14,22];
+const NC=.4,NAV={},NBD=n=>n===2?[-72,98,-124,80]:n===0?[-20,20,10,68]:n===1?[-24,42,-14,21]:[-24,24,-14,22];
 const NIGN=/_Leaf$|_Panel$|_Door|DoorGlass|balcony|gate|liftdoor|cart|camel|liftroof|Buggy_|Offroad/;
 const nBlock=(x,z,y,r)=>{for(const c of near_(x,z)){if(!c.on&&!NIGN.test(c.tag||'')||c.nonav||c.y1<=y+.34||c.y0>=y+1.6||NIGN.test(c.tag||'')||c.tag==='floor')continue;if(x>c.x0-r&&x<c.x1+r&&z>c.z0-r&&z<c.z1+r)return true}return false};
 function navOf(n){if(NAV[n])return NAV[n];const [X0,X1,Z0,Z1]=NBD(n),w=Math.round((X1-X0)/NC),h=Math.round((Z1-Z0)/NC),b=new Uint8Array(w*h),F=FLOORS[n],fy=n===0?RY:F.fy;for(let j=0;j<h;j++)for(let i=0;i<w;i++){const x=X0+(i+.5)*NC,z=Z0+(j+.5)*NC;let y=fy;const inn=n!==2||x>INSIDE[0]&&x<INSIDE[1]&&z>INSIDE[2]&&z<INSIDE[3];if(!inn)y=Math.max(0,hgt(x,z));const g=Math.max(groundAt(x,z,y+.2),inn?-20:gnd(x,z,y));if(inn?Math.abs(g-fy)>(n===0?.8:.3):g<WY-.1||g>14)continue;if(!inn&&x<-36&&pondD(x,z)>.3&&g<.2)continue;if(nBlock(x,z,g,.22))continue;b[j*w+i]=1}
