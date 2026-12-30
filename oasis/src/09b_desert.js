@@ -2,7 +2,7 @@ function oasisBoard(id,lines,w,h,...ink){
  const g=G(id+'_Mount'),face=wallSign(id,lines,w,h,...ink),back=face.clone();
  const b=new B();b.box('wood',0x513120,[w+.04,h+.04,.048],[0,0,0],{ch:.009});
  for(const v of[-1,1])b.box('metal',GOLD,[w+.045,.014,.052],[0,v*(h/2+.012),0],{ch:.002});
- face.position.z=.027;back.name=id+'_Back';back.position.z=-.027;back.rotation.y=PI;g.add(b.build(id+'_Frame',{cast:false}),face,back);return g;
+ face.position.z=.027;back.name=id+'_Back';back.position.z=-.027;back.rotation.y=PI;g.add(b.build(id+'_Frame',{cast:false}),face);if(!/^(Camel|Buggy|Valet)_/.test(id))g.add(back);/* 梁に付ける看板は裏の字がない */return g;
 }
 /* ============================================================
    09b DESERT — 玄関前・中庭・オアシス・釣り場・果樹園・らくだ・バギー・砂丘・野営地・遺跡・駐車場
@@ -18,7 +18,7 @@ function frontPlaza(){paveAt('Plaza','pave',0xe2caa0,-34,34,20.3,41);paveAt('Pla
  ob(-2.35,2.35,29.7,34.3,.9,'fountain');AMB.water.push({x:0,y:1,z:32,v:1});jet(0,32,2.1,1.5,10);
  {const L=[];for(const s of[-1,1])for(const x of[7.5,12,16.5,21])L.push([s*x,.24,31.2,x*2,.95]);for(const s of[-1,1])for(const z of[24.6,33,39.4])L.push([s*32.6,0,z,z,1.05]);for(const s of[-1,1])for(const x of[9.8,15.2])L.push([s*x,.04,22.0,x,.8]);inst('Palm_Front',palmG(),L,.24)}
  for(const s of[-1,1]){chunk('Front_Beds'+s,s*13,22,b=>{b.box('sandb',0xe8d2a0,[10.8,.4,1.5],[s*13.2,.2,21.85],{ch:.04,j:0}).box('zell',0xffffff,[10.82,.18,1.52],[s*13.2,.24,21.85],{ch:0,j:0}).box('grass',0x5a7a3a,[10.4,.04,1.1],[s*13.2,.41,21.85],{ch:0});for(let i=0;i<12;i++)b.sph('foliage',[0x3f7a3a,0xd8384a,0x4a8a40,0xf0b030][i%4],.28,[s*(8.4+i*.88),.55,21.85+.2*(i%2?1:-1)],[1.2,.8,1],7,5)});ob(s*13.2-5.4,s*13.2+5.4,21.1,22.6,.5,'bed');for(const x of[9.2,17.2])OUT_(gBench('Front_Bench'+s+x),s*x,23.15,0);for(const [x,z] of[[8.2,23.2],[20.6,23.2],[8.2,29.0],[23.4,34.8],[23.4,29.2]])gardenLan(s*x,z,{ry:x>20?0:PI/2*-s})}
- /* 受付台・カート・案内 */{const o=counter('Valet_Desk',1.5,{d:.6,h:1.05,c:0x5a2430,top:0xf0e0b8});OUT_(o,9.2,24.1-.45+.0,0);OUT_(valetKeys('Valet_Keys'),9.2,23.2+.0,0).visible=true;P_out('Valet','バレーパーキング受付',9.2,24.4,0);const s=wallSign('Valet_Sign',['VALET','お車をお預かりします'],1.3,.4,'#5a2430','#ffe6a0');OUT_(s,9.2,23.97,0,.62)}
+ /* 受付台・カート・案内 */{const o=counter('Valet_Desk',1.5,{d:.6,h:1.05,c:0x5a2430,top:0xf0e0b8});OUT_(o,9.2,24.1-.45+.0,0);OUT_(valetKeys('Valet_Keys'),9.2,23.345,PI,hgt(9.2,23.3)+.5).visible=true;P_out('Valet','バレーパーキング受付',9.2,24.4,0);const s=oasisBoard('Valet_Sign',['VALET','お車をお預かりします'],1.26,.4,'#5a2430','#ffe6a0');OUT_(s,9.2,23.975,0,.62)}
  cartAt(bellCart('Front_Cart1'),'荷物運搬カート',-4.6,.3,21.6,PI/2,.66,1.14,1.6);cartAt(bellCart('Front_Cart2'),'荷物運搬カート',4.6,.3,21.6,PI/2,.66,1.14,1.6);P_out('DropOff','宿泊客の乗り降り',0,24.6,0);pt_('spawn','Guest_Arrive',0,0,26,0);
  for(const s of[-1,1]){const l=lanternBig('Porch_Lan'+s);OUT_(l,s*4.5,24.7,0,4.98);light('Porch_L'+s,{circuit:'sign',color:0xffcf90,intensity:9,radius:10,auto:isDusk,pos:v3([s*4.5,4.0,24.7]),glow:l.userData.glow,halo:.5})}{const l=lanternBig('Porch_Lan0');OUT_(l,0,25.8,0,4.98);light('Porch_L0',{circuit:'sign',color:0xffcf90,intensity:11,radius:11,auto:isDusk,pos:v3([0,4.0,25.8]),glow:l.userData.glow,halo:.6})}
  OUT_(vehicle('Car_Shuttle','limousine',0xf4ecd8),-14,26.1,-PI/2,.055);OUT_(vehicle('Car_Taxi1','taxi',0xe8b020),16.5,26.1,-PI/2,.055);

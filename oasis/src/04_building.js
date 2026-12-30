@@ -52,6 +52,7 @@ function doorUnit(id,{w=.95,h=2.1,t=.2,c=0x7a2f2a,style='panel',num,left=true,in
  const kx=s*(lw/2-.065);for(const z of[-1,1]){k.cyl('metal',0xb08d4c,.028,.028,.008,[kx,-.06,z*.025],{seg:14,r:[PI/2]}).cyl('metal',0xb08d4c,.01,.01,.04,[kx,-.06,z*.045],{seg:8,r:[PI/2]}).sph('metal',0xc49f58,.03,[kx,-.06,z*.075],[1,1,.72],12,8);k.cyl('metal',0xb08d4c,.018,.018,.012,[kx,.09,z*.026],{seg:12,r:[PI/2]})}
  for(const y of[-lh*.38,0,lh*.38])k.cyl('metal',0x8d7a4c,.009,.009,.1,[-s*(lw/2+.004),y,(inward?-1:1)*.02],{seg:8});
  if(num){k.cyl('metal',0xb08d4c,.009,.009,.05,[0,lh*.21,0],{seg:8,r:[PI/2]})}
+ /* 札の裏板:扉の彫りや桟の上で浮かないように */const pl2=(y,w_,h_)=>k.box('metal',0xa8863c,[w_,h_,.014],[0,y-(lh/2+.014),.0235],{ch:.003});if(num)pl2(lh*.86,.236,.136);if(sign)pl2(lh*.8,.356,.116);
  k.pop();const leaf=k.build(id+'_Leaf');
  if(num){const p=textPlane(id+'_Number',.22,.12,(q,W,H)=>{q.fillStyle='#d8b667';q.fillRect(0,0,W,H);q.strokeStyle='#5a3b1c';q.lineWidth=5;q.strokeRect(6,6,W-12,H-12);q.fillStyle='#2f1a10';q.font=`700 ${H*.72}px Georgia,serif`;q.textAlign='center';q.textBaseline='middle';q.fillText(num,W/2,H*.54)});p.position.set(cx,lh*.86,.0315);leaf.add(p)}
  if(sign){const p=textPlane(id+'_Sign',.34,.1,(q,W,H)=>{q.fillStyle=sign[1]||'#e9dfc4';q.fillRect(0,0,W,H);q.fillStyle=sign[2]||'#3a2a1c';q.font=`700 ${H*.55}px Arial,sans-serif`;q.textAlign='center';q.textBaseline='middle';q.fillText(sign[0],W/2,H*.54,W*.9)});p.position.set(cx,lh*.8,.0315);leaf.add(p)}
