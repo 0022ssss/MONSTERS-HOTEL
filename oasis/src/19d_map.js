@@ -14,7 +14,7 @@ const MP5=(()=>{
  /* 幅が足りないときの2文字 */const SRT={ready:'空室',stay:'宿泊',dirty:'清掃',work:'清掃',req:'依頼',urg:'異変'};
  const info=i=>{const r=S.rooms[i],g=S.guests[r.by],o=R[i];if(g?.grab||g&&g.fear>70||Object.values(S.mon).some(m=>m.k&&m.st!=='cap'&&(!m.inv||m.lit>0)&&inR(o,m)))return['urg','お客様が危険です'];
   if(!g&&r.st!=='ok'){const w=actors.find(a=>!(a.down>T)&&(inR(o,a)||a.tk==='r'+i)),n=w?(w===ME?'自分':w.name):'';return[w?'work':'dirty',(n?n+'：':'')+roomTodo(i).join('・')]}
-  if(g)return g.req&&S.req[g.req]||g.ord?['req',g.req&&S.req[g.req]?S.req[g.req].n:'料理待ち']:['stay',(g.n?g.n+'　':'')+(g.fear>35?'おびえている':inR(o,g)?'':'外出中')];return['ready','案内可']};
+  if(g)return g.req&&S.req[g.req]||g.ord||g.st==='ask'?['req',g.st==='ask'?'注文待ち':g.req&&S.req[g.req]?S.req[g.req].n:'料理待ち']:['stay',(g.n?g.n+'　':'')+(g.fear>35?'おびえている':inR(o,g)?'':'外出中')];return['ready','案内可']};
  const css=document.createElement('style');css.textContent=`
 #mmap{left:18px;bottom:18px;width:var(--mw);background:#e2d3ac;color:#33261a;border-radius:3px;padding:5px;box-shadow:0 3px 12px rgba(0,0,0,.5);filter:brightness(var(--mb,1));transition:opacity .2s;--mw:clamp(212px,24vw,316px)}
 #mmap>div{border:1px solid #7d6440;outline:1px solid #7d6440;outline-offset:-4px;padding:6px 7px 7px}

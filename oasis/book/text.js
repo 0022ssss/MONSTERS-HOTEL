@@ -24,7 +24,7 @@ const TP=[
 ['wash',2,'洗濯',0,'回収口に、使ったリネンがたまったとき。',['地下1階の洗濯室へ行く。リネンは管を通って届いている','洗濯機に E。洗い上がったら、乾燥機へ移す','乾いたら E。たたんで、各階の棚へ戻る'],'洗っても落ちない手形は、裏返して使います。','laundry'],
 ['bulb',2,'電球の交換',0,'部屋の明かりが切れていると言われたとき。',['リネン室で電球を取る','部屋へ行き、天井の灯りを見上げる','E で交換する'],'消えているあいだだけ、部屋の隅に人が増えます。','bulb'],
 ['buffet',3,'朝食ビュッフェ',0,'朝4時半から。お客様が下りてくる前に。',['トースト・卵などを、こんがり焼く。作り方は調理書','2階のレストランの東の台で、名札の所へ E','コーヒーは台で淹れる。75秒たつと、少し冷める'],'8時を過ぎて残ったひと皿は、誰かのために残してあります。','buf'],
-['meal',3,'料理を運ぶ',0,'注文の伝票が、2階の受け渡し台に出たとき。',['厨房で作り、同じ番号のトレーに E でのせる','完成のランプが緑になったら、トレーを持つ。1分で冷める','レストランのお客様へ運び、E で渡す'],'作り方は、厨房の調理書に書いてあります。人数分より1つ多く頼まれても、作らないこと。','ticket'],
+['meal',3,'料理を運ぶ',0,'席に着いたお客様が、注文を待っているとき。',['お客様に E で注文を聞く。受け渡し台に、紙の伝票が出る','厨房で作り、同じ番号のトレーに E でのせる','完成のランプが緑になったら、トレーを持つ。1分で冷める','レストランのお客様へ運び、E で渡す'],'作り方は、厨房の調理書に書いてあります。人数分より1つ多く頼まれても、作らないこと。','ticket'],
 ['rs',3,'部屋へ届ける',0,'伝票に、部屋番号が書いてあるとき。',['料理をのせたトレーを持つ','エレベーターか階段で、部屋へ運ぶ','お客様に E で渡す'],'扉の下から手だけが出たら、床に置いて帰ります。','req'],
 ['dish',3,'食器を下げる',0,'食べ終わった席や部屋に、食器が残っているとき。',['E で食器を持つ','厨房の西の、返却口へ置く','手を空けて、長押しでまとめて洗う'],'ひと皿だけ、いつまでも温かいことがあります。','dish'],
 ['stock',3,'厨房にない食材',0,'米・豆・小麦粉・木の実を使う料理のとき。',['米・クスクス・ひよこ豆は、1階の食材の一時保管','木の実と蜂蜜は1階の市場倉庫。小麦粉は地下1階の食材倉庫','チョコはレストランの菓子棚。スイカ・ザクロは果樹園か市場'],'倉庫の奥で足音が重なったら、米は明日にします。','stock'],
@@ -98,7 +98,7 @@ const BK={ops:{t:'運用書',s:'モンスターズ・オアシス',gn:GN,gc:GC,c
   tp:[{id:'color',g:0,t:COLOR[1],k:null,st:COLOR[3],n:COLOR[4]},...Object.values(DN).map(d=>({id:d.id,g:CK5[d.cat],t:d.n,k:d.id,st:steps5(d),n:EN5[d.id]}))].sort((a,b)=>a.g-b.g)}};
 /* 業務の一覧から、開くページを選ぶ */
 const RQP={bulb:'bulb',lug:'lug',taxi:'taxi',book:'taxi',souv:'gift',rcam:'camel',rbug:'buggy',rsb:'board',camp:'camp',tour:'tour'},IDP={p:'dish',dw:'dish',la:'wash',lw:'wash',ld:'wash',pl:'pool',pq:'poolq',pu:'curse',cu:'curse',sb:'spa',ir:'water',ss:'shut',sc:'shut',ta:'tank',cf:'camcare',ce:'cesc',bf:'buggy'};
-const topicOf=t=>{const k=t.id;if(k==='boss')return'g_pharaoh';if(t.m)return'g_'+S.mon[t.m]?.k;if(t.key)return S.guests[t.g]?.co_?'pay':'checkin';if(t.q)return RQP[S.req[t.q]?.k]||'req';if(t.bf)return'buffet';if(t.o)return S.orders[t.o]?.room!=null?'rs':'meal';
+const topicOf=t=>{const k=t.id;if(k==='boss')return'g_pharaoh';if(t.m)return'g_'+S.mon[t.m]?.k;if(t.key)return S.guests[t.g]?.co_?'pay':'checkin';if(t.q)return RQP[S.req[t.q]?.k]||'req';if(t.bf)return'buffet';if(t.ask)return'meal';if(t.o)return S.orders[t.o]?.room!=null?'rs':'meal';
  if(t.room!=null){const r=S.rooms[t.room],x=roomTodo(t.room).join();return r.bed?'bed':/タオル|アメニティ/.test(x)?'amen':/ゴミ|食器/.test(x)?'trash':/電球/.test(x)?'bulb':'floor'}if(k==='st')return S.storm.s===4?'sweep':'floor';if(k==='sg')return S.out?'brk':'shut';return IDP[k]||IDP[k.slice(0,2)]||IDP[k[0]]||null};
 const placeOf=t=>{const p=placeTag(t);return/^\d+$/.test(p)?p+'号室':p};
 function missions(b){const M=new Map(),put=(id,p,u,t)=>{if(!id||!BK[b].tp.some(q=>q.id===id))return;const m=M.get(id)||{id,p:[],u:0,t:[]};if(p&&!m.p.includes(p))m.p.push(p);m.u=Math.max(m.u,u);if(t)m.t.push(t);M.set(id,m)};let L=[];try{L=tasks()}catch(e){console.error(e)}
