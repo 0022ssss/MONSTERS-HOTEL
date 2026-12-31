@@ -10,11 +10,11 @@ const setTimeout=ENV.st,setInterval=ENV.si,requestAnimationFrame=ENV.raf,Worker=
 /* 建物が変わっても、怪異の記録と通算の数字は引き継ぐ */
 const recOut=S=>{try{localStorage.setItem('mh_rec',JSON.stringify({dex:S.dex,total:S.total}))}catch(e){}},recIn=S=>{try{const r=JSON.parse(localStorage.getItem('mh_rec'));if(!r)return;S.dex=S.dex||{};for(const k in r.dex||{})S.dex[k]=typeof r.dex[k]==='number'?Math.max(r.dex[k],+S.dex[k]||0):S.dex[k]||r.dex[k];for(const k in r.total||{})S.total[k]=Math.max(S.total[k]||0,r.total[k]||0)}catch(e){}};
 /* フロントのパソコンに出す「ほかの建物へ移る」ボタン。行ったことのある建物だけ */
-const destBtns=(me,go)=>{const W=window.__W;if(!W||window.__trial)return[];return[[1,'旧モーテル',1],[2,'2階建ての宿屋',W.ranked()],[3,'MONSTERS HOTEL',W.got3()],[4,'MONSTERS RESORT',W.got4?.()]].filter(d=>d[0]!==me&&d[2]).map(d=>{const b=document.createElement('button');b.className='big';b.style.marginTop='8px';b.textContent=d[1]+'へ移る';b.onclick=()=>go(d[0]);return b})};
+const destBtns=(me,go)=>{const W=window.__W;if(!W||window.__trial)return[];return[[1,'旧モーテル',1],[2,'2階建ての宿屋',W.ranked()],[3,'MONSTERS HOTEL',W.got3()],[4,'MONSTERS RESORT',W.got4?.()],[5,'MONSTERS OASIS',W.got5?.()]].filter(d=>d[0]!==me&&d[2]).map(d=>{const b=document.createElement('button');b.className='big';b.style.marginTop='8px';b.textContent=d[1]+'へ移る';b.onclick=()=>go(d[0]);return b})};
 
 
 /* 全体の彩度を少し落として落ち着いた色にする */
-THREE.ShaderChunk.tonemapping_fragment='#ifndef DEPTH_PACKING\n gl_FragColor.rgb=mix(vec3(dot(gl_FragColor.rgb,vec3(.2126,.7152,.0722))),gl_FragColor.rgb,.84);\n#endif\n'+THREE.ShaderChunk.tonemapping_fragment;/* ============================================================
+THREE.ShaderChunk.tonemapping_fragment='#ifndef DEPTH_PACKING\n gl_FragColor.rgb=mix(vec3(dot(gl_FragColor.rgb,vec3(.2126,.7152,.0722))),gl_FragColor.rgb,.84);\n#endif\n'+THREE.ShaderChunk.tonemapping_fragment.replace(/#ifndef DEPTH_PACKING\n gl_FragColor\.rgb=mix[^\n]*\n#endif\n/g,'')/* 前の建物で足した分は外す */;/* ============================================================
    01 CORE — 乱数 / 共有テクスチャ / 共有マテリアル / ジオメトリビルダー
    単位は 1 = 1m。+X=東, +Z=南(道路側), Y=上。
    ============================================================ */

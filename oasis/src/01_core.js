@@ -1,6 +1,6 @@
 
 /* 全体の彩度を少し落として落ち着いた色にする */
-THREE.ShaderChunk.tonemapping_fragment='#ifndef DEPTH_PACKING\n gl_FragColor.rgb=mix(vec3(dot(gl_FragColor.rgb,vec3(.2126,.7152,.0722))),gl_FragColor.rgb,.84);\n#endif\n'+THREE.ShaderChunk.tonemapping_fragment;/* ============================================================
+THREE.ShaderChunk.tonemapping_fragment='#ifndef DEPTH_PACKING\n gl_FragColor.rgb=mix(vec3(dot(gl_FragColor.rgb,vec3(.2126,.7152,.0722))),gl_FragColor.rgb,.84);\n#endif\n'+THREE.ShaderChunk.tonemapping_fragment.replace(/#ifndef DEPTH_PACKING\n gl_FragColor\.rgb=mix[^\n]*\n#endif\n/g,'')/* 前の建物で足した分は外す */;/* ============================================================
    01 CORE — 乱数 / 共有テクスチャ / 共有マテリアル / ジオメトリビルダー
    単位は 1 = 1m。+X=東, +Z=南(道路側), Y=上。
    ============================================================ */

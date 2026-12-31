@@ -107,7 +107,7 @@ const network={
  },
  // 友達のいる建物へ移って、そこで自動的に参加する。自分の進み具合(解放した建物)は変えない
  async follow(code,at){
-  const n={motel:1,inn:2,hotel:3,resort:4}[at],W=window.__W;if(!n||!W?.go||W.busy)return false
+  const n={motel:1,inn:2,hotel:3,resort:4,oasis:5}[at],W=window.__W;if(!n||!W?.go||W.busy)return false
   const ok=await W.go(n,{role:'client',visit:true,code,nb:0,torch:false,col:'#'+scene.fog.color.getHexString(),night:E.night,leave:()=>0})
   return ok!==false
  },
@@ -139,8 +139,8 @@ const assets = new Map([
   ['/hotel.js',['text/javascript',page('hotel.js','hotel')]],
   ['/resort.html',['text/html',page('resort.html')]],
   ['/resort.js',['text/javascript',page('resort.js','resort')]],
-  // ランク5の確認版。ほかのランクからはまだつながっていない
-  ['/oasis.html',['text/html',page('../oasis/dist/index.html','oasis')]],
+  ['/oasis.html',['text/html',page('oasis.html')]],
+  ['/oasis.js',['text/javascript',page('oasis.js','oasis')]],
   ['/health',['text/plain','OK']],
   ['/three.js',['text/javascript',read('node_modules/three/build/three.module.min.js')]],
   ['/addons/objects/Reflector.js',['text/javascript',read('node_modules/three/examples/jsm/objects/Reflector.js')]],

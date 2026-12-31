@@ -38,4 +38,10 @@ for game in ('inn', 'hotel', 'resort'):
     m = re.search(r'<script type="module">\n(.*)</script></body></html>', text, re.S)
     write(f'{game}.js', m.group(1))
     write(f'{game}.html', text[:m.start()] + '</body></html>')
+# ランク5は oasis/build.sh が作った1枚(単体の確認版にもなる)を、同じように2つに分ける
+text = open('oasis/dist/index.html', encoding='utf-8').read()
+m = re.search(r'<script type="module">\n(.*)</script></body></html>', text, re.S)
+write('oasis.js', m.group(1))
+# 直接開かれたときは、確認用の入口へ案内する(ゲームから読み込むときは、この印は外される)
+write('oasis.html', text[:m.start()] + "<script>location.replace('/?stage=oasis')</script></body></html>")
 print('dist/ を更新しました')

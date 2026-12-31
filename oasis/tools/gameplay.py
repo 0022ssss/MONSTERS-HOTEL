@@ -1,5 +1,5 @@
 """Rank 5 browser regression. After building, run against a local test server.
-python oasis/tools/gameplay.py http://127.0.0.1:3000/oasis.html
+python oasis/tools/gameplay.py http://127.0.0.1:3000/?stage=oasis
 Requires Playwright and Chromium. Does not open or join a multiplayer room.
 """
 import os
