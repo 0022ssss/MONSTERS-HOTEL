@@ -7,7 +7,7 @@ function autoTick(dt){autoDoorTick(dt,Math.hypot(pl.x,pl.z-ZS)<2.6&&pl.y<1.2&&pl
    ============================================================ */
 const _p=new THREE.Vector3(),_v=new THREE.Vector3(),_d=new THREE.Vector3(),ray=new THREE.Raycaster();ray.layers.set(0);
 let started=false,locked=false,wantLock=false,freeLook=false,sens=1,flow=false,torchKey=false,roofOn=true;
-const uiOpen=()=>!$('menu').hidden||!$('read').hidden||!$('map').hidden||shopOpen;
+const uiOpen=()=>!$('menu').hidden||!$('read').hidden||!$('map').hidden||shopOpen||!!window.__starOn;
 /* ---------- 触れる物を探す ---------- */
 const visUp=o=>{for(;o;o=o.parent)if(!o.visible)return false;return true};
 const actPos=new Map();for(const o of acts)actPos.set(o,o.getWorldPosition(new THREE.Vector3()));
@@ -43,7 +43,7 @@ cartsInit();let tgt=null;function findTarget(){cam.updateMatrixWorld();cam.getWo
   for(const c of o.children)if(c.name==='HitBox'||c.material===PHITM)c.updateWorldMatrix(false,false)
  }
  near.push(o)
-});let h=null,o=null;for(const q of ray.intersectObjects(near,true)){let p=q.object;while(p&&!(p.userData.act&&(p.userData.act.use||p.userData.act.grab==='hold'||p.userData.act.gk)))p=p.parent;if(!p||p.userData.held)continue;if(GAME.on&&!gLabel(ME,gkOf(p))&&cartOf(p)<0)continue;h=q;o=p;break}if(!o)return null;if(o.userData.act.grab==='hold'&&!o.userData.act.use&&HAND.hidden(h,o))return null;const door=/_Leaf$/.test(o.name);for(let t=.1;t<h.distance-.12;t+=.06){const x=_v.x+_d.x*t,y=_v.y+_d.y*t,z=_v.z+_d.z*t;for(const c of near_(x,z))if(c.on&&(c.tag==='wall'||c.tag==='party'||(!door&&(/_Leaf$/.test(c.tag)||c.tag==='liftdoor'||c.tag==='glass')))&&x>c.x0&&x<c.x1&&y>c.y0&&y<c.y1&&z>c.z0&&z<c.z1)return null}return o}
+});let h=null,o=null;for(const q of ray.intersectObjects(near,true)){let p=q.object;while(p&&!(p.userData.act&&(p.userData.act.use||p.userData.act.grab==='hold'||p.userData.act.gk)))p=p.parent;if(!p||p.userData.held)continue;if(GAME.on&&!gLabel(ME,gkOf(p))&&cartOf(p)<0)continue;h=q;o=p;break}if(!o)return null;if(o.userData.act.grab==='hold'&&!o.userData.act.use&&HAND.hidden(h,o))return null;const door=/_Leaf$/.test(o.name);for(let t=.1;t<h.distance-.12;t+=.06){const x=_v.x+_d.x*t,y=_v.y+_d.y*t,z=_v.z+_d.z*t;for(const c of near_(x,z))if(c.on&&(c.tag==='wall'||c.tag==='party'||(!door&&(/_Leaf$/.test(c.tag)||c.tag==='liftdoor'||c.tag==='glass'&&!c.dw)))&&x>c.x0&&x<c.x1&&y>c.y0&&y<c.y1&&z>c.z0&&z<c.z1)return null}return o}
 const useIt=()=>{if(GAME.on){gInteract();return}if(CART.on){CART.drop();return}if(!tgt)return;const u=tgt.userData.act;if(u.use)u.use();else HAND.take(tgt);shadowDirty=true;labelOf()};
 const labelOf=()=>{if(GAME.on){const lift=/^Lift.*_(Call|Button|Open|Close)/.test(tgt?.name||'');gKey=ME.veh||ME.cart!=null&&!lift?'':gkOf(tgt);const ci=tgt?cartOf(tgt):-1,t=ME.down>T?'':ME.veh?'':ME.cart!=null&&!lift?'台車をはなす':ci>=0?CARTS[ci].label+'を押す':gLabel(ME,gKey);$('prompt').classList.toggle('on',!!t);if(t)$('promptT').textContent=t+(holdOf(gKey)&&!t.includes('長押し')?'（長押し）':'');$('dot').classList.toggle('hot',!!t);return}const u=tgt?.userData.act,t=CART.on?'台車をはなす':u?(typeof u.label==='function'?u.label():u.label)+(u.use?'':'を持つ'):'';$('prompt').classList.toggle('on',!!t);if(t)$('promptT').textContent=t;$('dot').classList.toggle('hot',!!t)};
 window.__read=(t,b)=>{$('readT').textContent=t;$('readB').textContent=b;$('read').hidden=false;unlock()};$('read').onclick=()=>{$('read').hidden=true;lock()};

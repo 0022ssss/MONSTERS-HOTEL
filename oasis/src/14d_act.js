@@ -37,6 +37,7 @@ function placeError(a,i,p,slot=false){
  for(let t=.1;t<d-(slot?.09:0);t+=.06){
   const x=a.x+t*dx/d,y=a.y+1.55+t*dy/d,z=a.z+t*dz/d;
   for(const c of near_(x,z)){
+   if(slot&&c.dw&&DWT.door>.5&&Math.abs(DWT.y-a.y)<.6)continue;/* 料理用エレベーターの開いた口 */
    if(!c.on||y<c.y0||y>c.y1||!(/^(wall|party|glass|liftdoor|pillar)$|_Leaf$/.test(c.tag)))continue;
    const pad=!slot&&d-t<rad?rad:0;
    if(x>c.x0-pad&&x<c.x1+pad&&z>c.z0-pad&&z<c.z1+pad)return '壁や扉に当たります';
@@ -64,6 +65,7 @@ function doAct0(a,key){const h=heldOf(a),p=key[0],id=key.slice(2);a.re=T+.35;
   if(reason){say(a,reason);return}
   dropI(a,h,q)
  }return}
+ if(p==='T'){starGot(a,id);return}
  if(p==='R'){if(a.held2){const q=a.held;a.held=a.held2;a.held2=q;touchI()}return}
  if(p==='D'){if(/^goal,/.test(id)||DEV5&&a.kind!=='remote')devCmd(id);return}if(p==='B'){buyUp(a,id);return}if(p==='O'){roleSet(id);return}if(p==='V'){if(id==='ff')voteFast(a);return}if(a.veh){vehAct(a,key);return}
  if(p==='i'){const i=S.items[id];if(!i||i.by)return;const c=combo(h,i,a);if(c){c[2](a,h,i);return}const h2=held2Of(a),c2=combo(h2,i,a);if(c2){c2[2](a,h2,i);return}if(i.t==='tray'&&!h&&!trayCan(a,i))return;takeItem(a,id);return}
@@ -73,6 +75,7 @@ function doAct0(a,key){const h=heldOf(a),p=key[0],id=key.slice(2);a.re=T+.35;
  if(XOBJ[id])fx('use',0,id);return}
  if(p==='B'){buyUp(a,id);return}if(p==='O'){roleSet(id);return}if(p==='C'){clickTool(a,id);return}if(p==='K'){cartKey(a,id);return}if(p==='V'){/* 1日の結果を閉じた */return}}
 FXP.use=(p,n)=>{const o=XOBJ[n];if(o){o.userData.act.use();shadowDirty=true}};
+/* 料理用エレベーターの口:持っている物を E で中に置く。空いた手なら呼ぶ */const DWSL=['Dumbwaiter_Tray','Dumbwaiter_Tray2'],dwFree=()=>DWSL.find(s=>!occOf(s)),dwIn=()=>S.items[DWSL.map(s=>atMap()[s]).find(Boolean)];for(const F of DWT.F)hot('dw'+F.id,DWX,F.fy+1.25,HB+.53,.6,.6,.05,(a,h)=>{if(Math.abs(DWT.y-F.fy)>.01||DWT.to!==F.fy)return'料理用エレベーターを呼ぶ';if(DWT.door<.5)return'';if(!h){const i=dwIn();return i?itN(i)+'を取り出す':''}return dwFree()?itN(h)+'を中に置く':'料理用エレベーターはいっぱいです'},(a,h)=>{if(Math.abs(DWT.y-F.fy)>.01||DWT.to!==F.fy){fx('use',0,'DW_Call_'+F.id);return}if(DWT.door<.5)return;if(!h){const i=dwIn();if(i)doAct0(a,'i:'+i.id);return}const s=dwFree();if(s)dropI(a,h,null,s)});
 /* 左クリックの1回ごと */function clickTool(a,k){a.ck=T;for(const f of CLK)if(f(a,heldOf(a),k)===true)return}const CLK=[];
 /* 手元 → ホスト */
 function act_(key){if(!key||!S)return;if(isHost())doAct(ME,key);else NET.send(['e',key])}
@@ -81,7 +84,7 @@ const cartNudge=i=>{const o=CARTS[i].g;if(!TW.has(o)){TW.set(o,{t:0,p:o.position
 /* 掛け布団は、客室清掃の手順だけで動かす */for(let i=acts.length;i--;)if(/^Room\w+_Bed_Duvet$/.test(acts[i].name)){delete XOBJ[acts[i].name];delete acts[i].userData.act;acts.splice(i,1)}
 /* ---------- 見ている物 ---------- */
 let gKey=null;const cartOf=o=>CARTS.findIndex(c=>c.g===o);
-function gUse(){if(ME.veh){act_('v:off');return}const hit=findTarget();if(ME.cart!=null&&!/^Lift.*_(Call|Button|Open|Close)/.test(hit?.name||'')){act_('K:off');return}if(tgt!==hit){tgt=hit;setOutline(tgt);labelOf()}if(!tgt)return;const k=gkOf(tgt);const ci=cartOf(tgt);cam.updateMatrixWorld();cam.getWorldPosition(_v);cam.getWorldDirection(_d);ray.set(_v,_d);ray.far=3;const hp=ray.intersectObject(tgt,true)[0]?.point||_v.clone().addScaledVector(_d,.8);
+function gUse(){if(ME.veh){act_('v:off');return}const hit=findTarget();if(ME.cart!=null&&!/^Lift.*_(Call|Button|Open|Close)/.test(hit?.name||'')){act_('K:off');return}if(tgt!==hit){tgt=hit;setOutline(tgt);labelOf()}if(!tgt)return;if(tgt.userData.act?.local){tgt.userData.act.use();return}const k=gkOf(tgt);const ci=cartOf(tgt);cam.updateMatrixWorld();cam.getWorldPosition(_v);cam.getWorldDirection(_d);ray.set(_v,_d);ray.far=3;const hp=ray.intersectObject(tgt,true)[0]?.point||_v.clone().addScaledVector(_d,.8);
  if(ci>=0){if(CARTS[ci].fix){gesture('touch',hp);cartNudge(ci);return}act_('K:'+ci);return}gesture(k[0]==='x'?(XOBJ[k.slice(2)]?.userData.act.touch?'touch':/Tap|Knob|Valve/.test(k)?'turn':/Breaker/.test(k)?'lever':/Bell/.test(k)?'ring':/Btn|Button|Call|Switch|PC|Lamp|TV|Panel/.test(k)?'press':/Phone|Ledger|Dex/.test(k)?'grab':/Door_Leaf|Leaf$/.test(k)?'knob':/Lid|Door|Drawer|Hatch|Curtain|Slide|Lockers/.test(k)?'pull':'touch'):k[0]==='u'?(/bell/.test(k)?'ring':/pc|bulb|gen|dish|wash|dry/.test(k)?'press':/irr|lever/.test(k)?'turn':'grab'):k[0]==='g'?'touch':'grab',hp);
  if(k[0]==='x'&&!OVR[k.slice(2)]&&!coldDoors[k.slice(2)]&&!isHost()){/* 扉などは待たずに動かす */NET.echo_(k.slice(2));tgt.userData.act.use()}act_(k);labelOf()}
 /* 置く先をさがす(元の判定を使う) */
