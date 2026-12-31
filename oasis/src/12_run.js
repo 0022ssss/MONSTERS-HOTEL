@@ -52,7 +52,7 @@ let FOV_=70;let toastT=0;const toast=t=>{$('toast').textContent=t;$('toast').cla
 /* ---------- マウス ---------- */
 const lock=()=>{if(touch||mode!=='play')return;$('menu').hidden=true;wantLock=true;try{const p=canvas.requestPointerLock();p?.catch?.(()=>{freeLook=true})}catch(e){freeLook=true}setTimeout(()=>{if(wantLock&&!locked&&!uiOpen())freeLook=true},700)};
 const unlock=()=>{wantLock=false;freeLook=false;for(const k in keys)keys[k]=false;document.exitPointerLock?.()};
-document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===canvas;if(locked)freeLook=false;else if(started&&!uiOpen()&&wantLock)openMenu()});
+ENV.on(document,'pointerlockchange',()=>{locked=document.pointerLockElement===canvas;if(locked)freeLook=false;else if(started&&!uiOpen()&&wantLock)openMenu()});
 const openMenu=()=>{unlock();$('menu').hidden=false;if(GAME.on&&isHost())saveNow();syncMenu()},closeMenu=()=>{$('menu').hidden=true;lock()};
 const look=(dx,dy,k=.0021)=>{const o=free?fc:pl;o.yaw-=dx*k*sens;o.pitch=clamp(o.pitch-dy*k*sens,-1.5,1.5)};
 canvas.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')return;audioInit();if(mode!=='play')return;if(over)return;if(!locked&&!freeLook){lock();return}if(GAME.on){gMouse(e.button,1);return}if(e.button===0)useIt()});addEventListener('pointerup',e=>{if(GAME.on)gMouse(e.button,0)});

@@ -2,6 +2,7 @@
    13b CORE — ゲームの状態・持ち物・置き場所・合図
    S がすべて。ホスト(1人のときは自分)だけが S を書き換え、友達には差分を送る
    ============================================================ */
+/* 確認用(テスト)の機能は、単体の確認版だけ。本番のサイトでは出さず、受け付けもしない */const DEV5=!window.__W;
 const GAME={on:false,fast:1,bots:0,name:'オーナー',dev:false,pause:false};
 let S=null,ME=null;const actors=[];const actorOf=id=>actors.find(a=>a.id===id);
 const rnd1=a=>a[Math.random()*a.length|0],isHost=()=>NET.role!=='client',R2=v=>Math.round(v*100)/100;

@@ -10,11 +10,11 @@ const setTimeout=ENV.st,setInterval=ENV.si,requestAnimationFrame=ENV.raf,Worker=
 /* 建物が変わっても、怪異の記録と通算の数字は引き継ぐ */
 const recOut=S=>{try{localStorage.setItem('mh_rec',JSON.stringify({dex:S.dex,total:S.total}))}catch(e){}},recIn=S=>{try{const r=JSON.parse(localStorage.getItem('mh_rec'));if(!r)return;S.dex=S.dex||{};for(const k in r.dex||{})S.dex[k]=typeof r.dex[k]==='number'?Math.max(r.dex[k],+S.dex[k]||0):S.dex[k]||r.dex[k];for(const k in r.total||{})S.total[k]=Math.max(S.total[k]||0,r.total[k]||0)}catch(e){}};
 /* フロントのパソコンに出す「ほかの建物へ移る」ボタン。行ったことのある建物だけ */
-const destBtns=(me,go)=>{const W=window.__W;if(!W||window.__trial)return[];return[[1,'旧モーテル',1],[2,'2階建ての宿屋',W.ranked()],[3,'MONSTERS HOTEL',W.got3()],[4,'MONSTERS RESORT',W.got4?.()]].filter(d=>d[0]!==me&&d[2]).map(d=>{const b=document.createElement('button');b.className='big';b.style.marginTop='8px';b.textContent=d[1]+'へ移る';b.onclick=()=>go(d[0]);return b})};
+const destBtns=(me,go)=>{const W=window.__W;if(!W||window.__trial)return[];return[[1,'旧モーテル',1],[2,'2階建ての宿屋',W.ranked()],[3,'MONSTERS HOTEL',W.got3()],[4,'MONSTERS RESORT',W.got4?.()],[5,'MONSTERS OASIS',W.got5?.()]].filter(d=>d[0]!==me&&d[2]).map(d=>{const b=document.createElement('button');b.className='big';b.style.marginTop='8px';b.textContent=d[1]+'へ移る';b.onclick=()=>go(d[0]);return b})};
 
 
 /* 全体の彩度を少し落として落ち着いた色にする */
-THREE.ShaderChunk.tonemapping_fragment='#ifndef DEPTH_PACKING\n gl_FragColor.rgb=mix(vec3(dot(gl_FragColor.rgb,vec3(.2126,.7152,.0722))),gl_FragColor.rgb,.84);\n#endif\n'+THREE.ShaderChunk.tonemapping_fragment;/* ============================================================
+THREE.ShaderChunk.tonemapping_fragment='#ifndef DEPTH_PACKING\n gl_FragColor.rgb=mix(vec3(dot(gl_FragColor.rgb,vec3(.2126,.7152,.0722))),gl_FragColor.rgb,.84);\n#endif\n'+THREE.ShaderChunk.tonemapping_fragment.replace(/#ifndef DEPTH_PACKING\n gl_FragColor\.rgb=mix[^\n]*\n#endif\n/g,'')/* 前の建物で足した分は外す */;/* ============================================================
    01 CORE — 乱数 / 共有テクスチャ / 共有マテリアル / ジオメトリビルダー
    単位は 1 = 1m。+X=東, +Z=南(道路側), Y=上。
    ============================================================ */
@@ -5270,7 +5270,7 @@ Object.assign(TUT,{gh_frost:'部屋が凍っています。地下のボイラー
 Object.assign(window.__test,{baitOK,placeTool,roleSet,catOf,drawRole,drawDex,dexPic,ghostTick:1,burnCore,collapse,S,get chef(){return S.chef},noise:()=>NOISE,itemsOf,putDown,take,heldOf,mkOmen:omen,SIXK});
 
 /* 次の建物への条件(1日の売上は1人で約$250、4人分の手で約$550。数日分にあたる額) */
-const RANKUP={star:9,cost:1e9,open:false,floors:3};
+const RANKUP={star:4.5,cost:10000,open:!!window.__W&&!window.__trial,floors:6,title:'次の建物：ランク5「MONSTERS OASIS」',text:'砂漠のオアシスに建つ、6階建ての宮殿ホテル。全15室。屋上のプール、アラビアンマーケット、らくだとバギー、地下に眠る古代の遺跡、そして砂漠の新しい怪異が待っています。',go:'砂漠へ向かう',note:window.__W&&!window.__trial?'費用がかかるのは最初の1回だけです。所持金は持っていけます。買った設備はこの建物に残り、宮殿のパソコンからいつでも戻れます。':'この入口からは移れません。申請しても費用は引かれず、資格だけが記録されます。'};
 /* ============================================================
    PC — フロントの管理用パソコン(黒と緑の画面)
    設備の購入とランクアップ。商品写真はゲーム内の実物モデルを撮影して緑のドット画にする
@@ -5314,7 +5314,11 @@ const closeShop=()=>{shopOpen=false;$('shop').hidden=true;lock()};
 function drawShop(f){const g=JSON.stringify([S.money,S.upg,shopTab,S.fac,S.spa.kind,S.spa.on,S.evN,S.total,S.dex,S.dxn,S.role,S.rank,S.day,star1()]);if(!f&&g===shopSig)return;shopSig=g;const L=$('shopL'),top=L.scrollTop;
  $('shopM').textContent=`DAY ${S.day}   ★${stars().toFixed(1)}   所持金 ${yen(S.money)}`;document.querySelectorAll('[data-s]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===shopTab));L.className=shopTab;
  if(shopTab==='up')L.replaceChildren(...SHOP.flatMap((s,i)=>{const hd=!i||SHOP[i-1].g!==s.g?[el('h3','grp',s.g)]:[];const lv=Array.isArray(s.c),l=lv?UP(s.k):+!!S.upg[s.k],mx=lv?l>=s.c.length:l>0,c=lv?s.c[l]:s.c,e=el('div','pi'+(mx?' own':'')),t=el('div','tx');t.append(el('b','',s.n));if(lv)t.append(el('i','','LV '+'■'.repeat(l)+'□'.repeat(s.c.length-l)));t.append(el('span','',lv&&!mx?`${s.d}。次：${s.l[l]}`:s.d));const r=el('div','bu'),b=el('button','',mx?(lv?'最高級':'導入済み'):S.money<c?'資金不足':'購入する');b.disabled=mx||S.money<c;b.setAttribute('aria-label',s.n+'を購入');b.onclick=()=>{isHost()?buy(ME,s.k):NET.send(['buy',s.k]);drawShop(1)};r.append(el('em','',mx?'—':yen(c)),b);t.append(r);e.append(picOf(s.k),t);return[...hd,e]}));
- else if(shopTab==='fac')drawFac(L);else if(shopTab==='role')drawRole(L);else if(shopTab==='dex')drawDex(L);else if(shopTab==='rank'){const box=el('div','rk1');box.append(el('h3','','ランク4「MONSTERS RESORT」'),el('p','','雪山の4階建て、全11室。地下に洗濯室と設備管理室、1階に大きな厨房があります。'),el('p','',`営業 ${S.day}日目　通算 ${S.total.guests||0}組　祓った霊 ${S.total.ghosts||0}`));const D_=isHost()?destBtns(4,moveStage):[];box.append(...D_,el('p','sm',D_.length?'所持金と怪異の記録は持っていけます。買った設備はこの建物に残ります。宿泊中のお客様がいると、その日の営業は終わりになります。':window.__trial?'確認用の入口で開いているため、ほかの建物へは移れません。通常の記録には影響しません。':!isHost()?'ほかの建物へ移るかどうかは、ホストが決めます。':'この単体版からは、ほかの建物へ移れません。'));const pc=el('div','pix');pc.append(lodgeArt(4));L.replaceChildren(pc,box)}
+ else if(shopTab==='fac')drawFac(L);else if(shopTab==='role')drawRole(L);else if(shopTab==='dex')drawDex(L);
+ else if(shopTab==='rank'){const R=RANKUP,st=star1(),ok1=st>=R.star,ok2=S.money>=R.cost,row=(n,v,q,tx,ok)=>{const p=el('p','cond'+(ok?' ok':''));p.append(el('b','',(ok?'[OK] ':'[  ] ')+n),el('span','ba',barTx(v,q)),el('span','',tx));return p};const box=el('div','rk1');
+  box.append(el('h3','',R.title),el('p','',R.text));
+  if(!S.rank)box.append(row('ホテル評価',st,R.star,`★${st.toFixed(1)} / ★${R.star.toFixed(1)}`,ok1),row(R.open?'移転費用':'準備資金',S.money,R.cost,`${yen(S.money)} / ${yen(R.cost)}`,ok2));
+  const b=el('button','big',S.rank?(R.open?R.go:'移転資格を獲得済み'):canRank()?(R.open?`ランクアップする（${yen(R.cost)} を支払う）`:'移転資格を申請する'):'条件を満たすとランクアップできます');b.disabled=S.rank?!R.open:!canRank();b.onclick=()=>{if(S.rank)return moveStage(5);isHost()?rankUp(ME):NET.send(['rank']);drawShop(1)};box.append(b,el('p','sm',R.note));if(isHost())box.append(...destBtns(4,moveStage).filter(b=>!b.textContent.includes('OASIS')));const pc=el('div','pix');pc.append(palaceArt());L.replaceChildren(pc,box)}
  else L.replaceChildren(...Object.entries(GH).map(([k,q])=>{const h=S.dex?.[k],e=el('div','pi'),t=el('div','tx');t.append(el('b','',h?q.n:'？？？'),el('span','',h?q.t||'':'まだ出会っていない'),el('i','',`退治のチップ ${h?'$'+tipK(k):'$？？'}`));e.append(t);return e}));L.scrollTop=top}
 document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{shopTab=b.dataset.s;$('shopL').scrollTop=0;sfx('switch');drawShop(1)});$('shopX').onclick=closeShop;
 /* 次の建物の絵(ドット画) */
@@ -5335,6 +5339,15 @@ function moveStage(n){if(!isHost())return;if(shopOpen)closeShop();$('cert').hidd
 {const f=lodgeArt;lodgeArt=function(n){if(n<4)return f(n);const c=document.createElement('canvas');c.width=160;c.height=120;const g=c.getContext('2d'),A='#0e5c26',Bc='#28b252',C='#84ffa4',D='#062e12',r=(x,y,w,h,k)=>{g.fillStyle=k;g.fillRect(Math.round(x),Math.round(y),w,h)};for(let i=0;i<40;i++)r((i*47)%160,(i*31)%70,1,1,i%3?A:C);
  for(const [px,py,h] of[[34,86,62],[92,86,78],[140,86,54]])for(let i=0;i<h;i++)r(px-i*.62,py-h+i,i*1.24+1,1,i<h*.3?(i%3?C:Bc):i%4?D:A);const tree=(x,y,h)=>{for(let i=0;i<h;i++)r(x-(i%8)/1.6-i/10,y-h+i,1+(i%8)*1.25+i/5,1,i%8===7?C:i%2?A:'#0a4a1e')};tree(10,104,34);tree(24,106,24);tree(150,104,38);tree(137,106,24);
  const x0=30,w=100,fh=13,b=104,h=fh*4;r(x0,b-h,w,h,D);for(let f_=0;f_<4;f_++){const y=b-h+f_*fh;r(x0,y,w,1,Bc);for(let i=0;i<9;i++){const x=x0+4+i*10.8;if(f_===3&&i>2&&i<6)continue;r(x,y+4,6,6,(i*5+f_*3)%4?C:A)}}for(let i=0;i<13;i++)r(x0-7+i*2.1,b-h-i,w+14-i*4.2,1,i<3?C:i%4?Bc:C);r(x0+42,b-h-26,16,16,D);r(x0+42,b-h-26,16,1,Bc);r(x0+47,b-h-22,6,6,C);for(let i=0;i<9;i++)r(x0+41+i,b-h-27-i,18-i*2,1,C);r(x0+36,b-11,28,11,A);r(x0+47,b-9,7,9,C);r(0,b,160,2,C);for(let i=0;i<30;i++)r((i*53)%160,b+4+(i*7)%11,3,1,A);return c}}
+
+/* 21c OASIS — ランク5への移転(建物の絵と、資格の画面のボタン) */
+function palaceArt(){const c=document.createElement('canvas');c.width=160;c.height=120;const g=c.getContext('2d'),A='#0e5c26',Bc='#28b252',C='#84ffa4',D='#062e12',r=(x,y,w,h,k)=>{g.fillStyle=k;g.fillRect(Math.round(x),Math.round(y),w,h)};for(let i=0;i<40;i++)r((i*47)%160,(i*31)%46,1,1,i%3?A:C);for(let y=-7;y<=7;y++)for(let x=-7;x<=7;x++)if(x*x+y*y<50&&(x-3)*(x-3)+(y+2)*(y+2)>38)r(20+x,18+y,1,1,C);
+ for(let x=0;x<160;x++){const h=8+Math.sin(x*.045+1)*6+Math.sin(x*.11)*2;r(x,96-h,1,h,'#0a3a18');if(x%2)r(x,96-h,1,1,A)}
+ const b=104,dome=(x,y,R)=>{for(let j=0;j<=R*1.25;j++){const w=j<R*.3?R*(1+j/R*.15):R*1.045*Math.sqrt(Math.max(0,1-Math.pow((j-R*.3)/(R*.95),2)));r(x-w,y-j,w*2,1,j%4===0?C:Bc)}r(x-.5,y-R*1.25-7,1,8,C);r(x-1.5,y-R*1.25-4,3,2,C)},fl=(x,w,y,h,n)=>{r(x,y,w,h,D);r(x,y,w,1,C);for(let i=0;i<n;i++){const X=x+w/n*(i+.5)-2.5;r(X,y+5,5,7,(i*5+y)%4?C:A);r(X+1,y+4,3,1,(i*5+y)%4?C:A);r(X+2,y+4,1,8,D)}};
+ fl(26,108,b-17,17,11);fl(32,96,b-32,15,10);fl(38,84,b-47,15,8);fl(48,64,b-61,14,6);fl(60,40,b-73,12,4);for(const x of[24,132]){r(x-3,b-60,7,60,D);r(x-3,b-60,1,60,Bc);r(x+3,b-60,1,60,Bc);r(x-4,b-61,9,2,C);r(x-1,b-52,2,5,C);r(x-1,b-36,2,5,C);dome(x+.5,b-62,4)}dome(80,b-74,13);dome(54,b-62,6);dome(106,b-62,6);
+ r(70,b-15,20,15,A);for(let i=0;i<9;i++)r(71+i,b-15-Math.min(i,8)*.9,18-i*2,1,C);r(76,b-11,8,11,C);r(79.5,b-11,1,11,D);
+ const palm=(x,h)=>{for(let i=0;i<h;i++)r(x+Math.sin(i/h*1.4)*5,b+2-i,2,1,Bc);const X=x+5,Y=b+2-h;for(let k=0;k<7;k++){const a=-2.9+k*.45;for(let i=1;i<11;i++)r(X+Math.cos(a)*i,Y+Math.sin(a)*i*.6+i*i*.05,2,1,i%3?Bc:C)}};palm(6,40);palm(144,48);palm(152,32);r(0,b+2,160,1,Bc);for(let i=0;i<44;i++)r((i*53)%160,b+5+(i*7)%11,4,1,i%4?A:Bc);return c}
+$('certG').onclick=()=>moveStage(5);if(!RANKUP.open)$('certG').hidden=true;
 
 /* ============================================================
    共通60 HANDS — 自分の手・腕と、取る・置く・持ち替える・操作する動き(全ランク共通)

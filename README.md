@@ -16,6 +16,7 @@
 | `dist/inn.html` `dist/inn.js` | ランクアップ後に読み込む宿屋 |
 | `dist/hotel.html` `dist/hotel.js` | ランク3へ移るときに読み込むホテル |
 | `dist/resort.html` `dist/resort.js` | ランク4へ移るときに読み込むリゾート |
+| `dist/oasis.html` `dist/oasis.js` | ランク5へ移るときに読み込む宮殿 |
 | `dist/inn-standalone.html` `dist/hotel-standalone.html` | その建物だけで遊ぶ単独版 |
 
 ## 動かし方
@@ -32,8 +33,9 @@ python3 -m http.server -d dist
 ランク3へは、宿屋のフロントのパソコンから向かいます。ホテルのパソコンから、前の建物へいつでも戻れます。費用がかかるのは最初の1回だけです。
 
 ランク4「MONSTERS RESORT」へは、ホテルの評価★4.4以上と$5,000で、同じくパソコンから向かいます。
+ランク5「MONSTERS OASIS」へは、リゾートの評価★4.5以上と$10,000で、同じくパソコンから向かいます。
 
-`?stage=hotel` でランク3、`?stage=resort` でランク4を直接始められます（動作確認用。通常の記録とは別に保存されます）。
+`?stage=hotel` でランク3、`?stage=resort` でランク4、`?stage=oasis` でランク5を直接始められます（動作確認用。通常の記録とは別に保存されます）。
 
 `python3 -m http.server` では1人とBOTだけで遊べます。友達との協力プレーには、下のサーバーか Claude 上のページを使います。
 
@@ -61,3 +63,4 @@ npm start
 客は `ph`（いまの段階）から動きを作り直します。客の新しい行動を足したら、`resume()` にも再開のしかたを足してください。
 協力プレーは最大6人（BOTを含めて6人）。セーブはホストの端末に残ります。
 ランク4も `resort/src` を直接編集します。
+ランク5は `oasis/src` を編集し、`bash oasis/build.sh` のあとに `python3 build.py` を実行します（`oasis/dist/index.html` は、確認用メニューの付いた単体版です）。

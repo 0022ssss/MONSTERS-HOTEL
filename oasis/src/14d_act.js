@@ -65,7 +65,7 @@ function doAct0(a,key){const h=heldOf(a),p=key[0],id=key.slice(2);a.re=T+.35;
   dropI(a,h,q)
  }return}
  if(p==='R'){if(a.held2){const q=a.held;a.held=a.held2;a.held2=q;touchI()}return}
- if(p==='D'){if(a.kind!=='remote'||/^goal/.test(id))devCmd(id);return}if(p==='B'){buyUp(a,id);return}if(p==='O'){roleSet(id);return}if(p==='V'){if(id==='ff')voteFast(a);return}if(a.veh){vehAct(a,key);return}
+ if(p==='D'){if(/^goal,/.test(id)||DEV5&&a.kind!=='remote')devCmd(id);return}if(p==='B'){buyUp(a,id);return}if(p==='O'){roleSet(id);return}if(p==='V'){if(id==='ff')voteFast(a);return}if(a.veh){vehAct(a,key);return}
  if(p==='i'){const i=S.items[id];if(!i||i.by)return;const c=combo(h,i,a);if(c){c[2](a,h,i);return}const h2=held2Of(a),c2=combo(h2,i,a);if(c2){c2[2](a,h2,i);return}if(i.t==='tray'&&!h&&!trayCan(a,i))return;takeItem(a,id);return}
  if(p==='s'){const s=SRC[id];if(!s||S.tk[id])return;const f={id:'',t:s.t,d:s.t==='dish'?{f:s.f}:{},src:id},c=combo(h,f,a);if(c){usePortion(id);if(ING[s.t])S.used+=ING[s.t].c;const q=mkItem(s.t,s.t==='dish'?{f:s.f,q:1,s:id}:{s:id},{x:s.w.x,y:s.w.y,z:s.w.z,r:s.ry});c[2](a,h,q);return}takeSrc(a,id);return}
  if(p==='u'){HOTS[id]?.use?.(a,h);return}if(p==='g'){guestAct(a,id,h);return}if(p==='m'){monAct(a,id,h);return}if(p==='v'){vehAct(a,key);return}
