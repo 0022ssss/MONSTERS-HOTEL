@@ -11,7 +11,7 @@ for f in fs:
     if f.split('/')[-1]>'20' and book: L.append(book());book=None
     L.append(open(f).read())
 s=''.join(x+'\n' for x in L)
-open('dist/index.html','w').write(open('index.tpl.html').read().replace('/*__SRC__*/',s))
+open('dist/index.html','w').write(open('index.tpl.html').read().replace('/*__HOME__*/',open('../shared/home.js').read()).replace('/*__SRC__*/',s))
 open('dist/_check.mjs','w').write("import * as THREE from 'three';\n"+s)
 P
 node --check dist/_check.mjs && ls -la dist/index.html | awk '{print $5}'

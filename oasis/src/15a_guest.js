@@ -22,7 +22,7 @@ const SPOTS=[];const sp_=(k,n,x,y,z,yaw,an,dur,h0,h1,w=1,o={})=>SPOTS.push({k,n,
  sp_('fish','釣り場',-47.9,PIER.y,-13.6,-PI/2,'fish',50,6,19,.6,{out:1});for(const [x,z] of[[42.6,5],[42.6,12.6]])sp_('camel','らくだの柵',x,O(x,z),z,PI/2,'photo',24,8,18.5,.6,{out:1});sp_('orch','果樹園',-3.2,O(-3.2,-24),-24,-PI/2,'stand',20,8,18,.4,{out:1});
  const L6=F6.fy;for(let i=0;i<6;i++){const s=seatO('Pool_Lounger'+i,.05)||seatO('Pool_Lounger'+(i+1),.05);if(s)sp_('pool','プールサイド',s.x,s.y,s.z,s.yaw,'sit',44,9,22,.6,{sw:1})}for(const [x,z] of[[-11.6,1.6],[-13.2,3.4],[-11.4,5.6],[-12.6,-1.6]])sp_('pool','プール',x,L6-1.12,z,0,'swim',40,9,21.5,.8,{sw:1,via:{x:-9.4,y:L6,z}});
  for(const [x,z] of[[12.7,-1.2],[12.7,-2.2],[13.9,-1.7]])sp_('spa','ジャグジー',x,L6-.18,z,x>13.5?-PI/2:PI/2,'sit',44,10,24,.7,{sw:1,via:{x:11.2,y:L6,z:-1.7}});{const p=PLACES.Spa_Sauna.op;sp_('spa','サウナ',p.x+.6,L6,p.z-.2,PI,'sit',34,10,24,.5,{sw:1})}{const p=PLACES.Lounge_Bar.op;for(const d of[-.9,.9])sp_('bar','天空ラウンジ',clamp(p.x+d,9,14),L6,p.z+1.55,PI,'sip',34,17,24,.6)}
- {const p=PLACES.Star_Telescope.op;sp_('star','天体望遠鏡',p.x,FR.fy,p.z,p.yaw+PI,'photo',22,20,24,.7)}for(const T_ of TABLES)if(T_.kind==='star')for(const s of T_.s)sp_('star','星空レストラン',s.x,s.y,s.z,s.yaw,'sip',36,19,24,.3)}
+ {const p=PLACES.Star_Telescope.op;sp_('star','天体望遠鏡',p.x,FR.fy+.165,p.z,p.yaw+PI,'photo',22,20,24,.7)}for(const T_ of TABLES)if(T_.kind==='star')for(const s of T_.s)sp_('star','星空レストラン',s.x,s.y,s.z,s.yaw,'sip',36,19,24,.3)}
 const DESK=[11.92,13.68,15.46].map((z,i)=>({x:-5.05,y:F1.fy,z,yaw:-PI/2,i})),QP=i=>({x:-3.9+(i>3?1.0:0),y:F1.fy,z:12.6+(i%4)*1.05,yaw:PI});
 const DROP={x:0,y:.06,z:24.6};
 /* ---------- 車 ---------- */

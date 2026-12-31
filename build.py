@@ -25,7 +25,7 @@ def page(game):
     js = ''.join(open(f, encoding='utf-8').read() + '\n' for f in order(game)).replace('BOOK_STAGE', STAGE[game]) + shared(game)
     template = open(f'{game}/src/index.tpl.html', encoding='utf-8').read()
     template = template.replace('/*__LOAD_STYLE__*/', open('shared/loading.css', encoding='utf-8').read())
-    return template.replace('/*__DIR__*/', open('motel/src/director.js', encoding='utf-8').read()).replace('/*__SRC__*/', js)
+    return template.replace('/*__DIR__*/', open('motel/src/director.js', encoding='utf-8').read() + '\n' + open('shared/home.js', encoding='utf-8').read()).replace('/*__SRC__*/', js)
 
 def write(name, text):
     open(f'dist/{name}', 'w', encoding='utf-8').write(text)

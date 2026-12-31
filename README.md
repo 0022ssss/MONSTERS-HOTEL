@@ -64,3 +64,5 @@ npm start
 協力プレーは最大6人（BOTを含めて6人）。セーブはホストの端末に残ります。
 ランク4も `resort/src` を直接編集します。
 ランク5は `oasis/src` を編集し、`bash oasis/build.sh` のあとに `python3 build.py` を実行します（`oasis/dist/index.html` は、確認用メニューの付いた単体版です）。
+
+ホーム画面は全ランク共通で、`shared/home.js` にあります（絵・看板・各ステージのボタンへの受け渡し）。
